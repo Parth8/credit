@@ -18,7 +18,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Why switching is rare', '<p>Moving millions of card accounts with their history, balances, interest states and in-flight disputes from one processor to another is risky and slow. Contracts are long and migrations take years.</p>']
   ],
   facts: [['Real time', 'Authorisation, controls, tokens, alerts'], ['Batch', 'Posting, interest, cycling, statements, bureau reporting'], ['Also called', 'Card management system, credit card processing platform'], ['Typical buyers', 'Banks, fintechs, card programme managers']],
-  quiz: [['What is “open to buy”?', ['The credit limit minus the balance and pending holds', 'The minimum payment', 'The interest-free period'], ''], ['Launching a new card product on a modern processor is mainly…', ['Configuring parameters such as rates, fees and rules', 'Writing a new system', 'Issuing a new network licence'], '']],
+  quiz: [['What is “open to buy”?', ['The credit limit minus the balance and pending holds', 'The minimum payment', 'The interest-free period'], 'It is what remains available to approve, so pending holds reduce it even before they post.'], ['Launching a new card product on a modern processor is mainly…', ['Configuring parameters such as rates, fees and rules', 'Writing a new system', 'Issuing a new network licence'], 'Modern platforms expose product behaviour as settings, so most launches do not require new code or licences.']],
   see: ['ch23', 'ch31', 'card-programmes', 'core-banking']
 },
 'card-lifecycle': {
@@ -32,7 +32,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Closure', '<p>An account can be closed by you, by the issuer for inactivity or risk, or after charge-off. The record stays on your credit report. Closing a card does not cancel recurring payments by contract: tell the merchants too.</p>']
   ],
   reg: { in: 'RBI rules require cards to be issued only with consent, with no unsolicited cards or limit increases, and a card not activated within 30 days must be closed if the customer does not confirm. A request to close a card must be honoured within 7 working days, or the issuer pays ₹500 a day.', us: 'Unsolicited credit cards are banned; issuers may send pre-approved offers. Closing an account with a balance leaves the balance payable on the original terms.', uk: 'Unsolicited credit cards and unsolicited limit increases are banned. You can opt out of automatic limit increases.', au: 'Issuers may not offer unsolicited limit increases, and must let you reduce your limit or close the card online.' },
-  quiz: [['Why are new cards mailed inactive?', ['To limit fraud if the card is stolen in transit', 'To save postage', 'Because the chip needs charging'], ''], ['What usually changes when a card is renewed?', ['The expiry date and security code', 'The account number and credit history', 'Nothing'], '']],
+  quiz: [['Why are new cards mailed inactive?', ['To limit fraud if the card is stolen in transit', 'To save postage', 'Because the chip needs charging'], 'Activation confirms the right person has the card, so an intercepted one is not immediately usable.'], ['What usually changes when a card is renewed?', ['The expiry date and security code', 'The account number and credit history', 'Nothing'], 'The account carries on with its history, while new dates and codes retire the details on the old plastic.']],
   see: ['ch3', 'bins', 'stored-credentials', 'issuer-processor']
 },
 'bins': {
@@ -44,7 +44,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['BIN attacks', '<p>Because a BIN fixes the first digits and the last is a checksum, fraudsters can generate plausible card numbers and test them with small payments at weak merchants. Issuers and merchants detect the pattern: many attempts on sequential numbers, unusual merchants, tiny amounts.</p>']
   ],
   facts: [['Length', '6 to 8 digits (8 since 2022)'], ['Standard', 'ISO/IEC 7812'], ['Encodes', 'Network, issuer, product, country'], ['Owned by', 'Network members only']],
-  quiz: [['What is BIN sponsorship?', ['A licensed bank letting a programme manager issue cards on its BIN', 'A fee for printing numbers', 'A sponsorship deal with a network'], ''], ['Why did BINs grow to eight digits?', ['Six-digit ranges were running out', 'For extra security', 'To include the country code'], '']],
+  quiz: [['What is BIN sponsorship?', ['A licensed bank letting a programme manager issue cards on its BIN', 'A fee for printing numbers', 'A sponsorship deal with a network'], 'The programme manager gains the ability to issue without its own licence, while the bank stays accountable.'], ['Why did BINs grow to eight digits?', ['Six-digit ranges were running out', 'For extra security', 'To include the country code'], 'Growth in issuers was using up available ranges, and two extra digits create many more combinations.']],
   see: ['card-programmes', 'baas', 'ch3', 'fraud-types']
 },
 'underwriting': {
@@ -57,7 +57,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['When you are declined', '<p>Lenders must usually tell you the main reasons, or at least which bureau they used, so you can check your file. Applying again at once elsewhere adds hard enquiries; fix the cause first.</p>']
   ],
   reg: { in: 'Lenders must assess creditworthiness and cannot issue cards or raise limits without explicit consent. Digital lending rules require a key fact statement and limit how lenders and their partners may access your phone data.', us: 'The CARD Act requires issuers to consider ability to pay; under 21 you need your own income or a co-signer. A declined applicant receives an adverse action notice naming the main reasons.', uk: 'FCA rules require a proportionate creditworthiness and affordability assessment, including the limit as a whole.', au: 'Responsible lending law requires lenders to verify your finances and to assess whether you could repay the whole limit within three years.' },
-  quiz: [['What is a champion-challenger test?', ['Running a new credit strategy against the current one on part of the applicants', 'A competition between lenders', 'A second credit check'], ''], ['Why might a lender cut your limit without you missing a payment?', ['Its behaviour or bureau data shows rising risk elsewhere', 'It is not allowed to', 'To charge a fee'], '']],
+  quiz: [['What is a champion-challenger test?', ['Running a new credit strategy against the current one on part of the applicants', 'A competition between lenders', 'A second credit check'], 'Testing on a slice shows whether the new approach performs better before it is applied to everyone.'], ['Why might a lender cut your limit without you missing a payment?', ['Its behaviour or bureau data shows rising risk elsewhere', 'It is not allowed to', 'To charge a fee'], 'Lenders keep reviewing risk after approval, so signs of strain elsewhere can prompt a lower limit.']],
   see: ['ch2', 'credit-risk', 'credit-reports', 'collections']
 },
 'collections': {
@@ -70,7 +70,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Why lenders care how they collect', '<p>A customer helped early often repays in full; one pushed into default rarely does. Aggressive collection also brings complaints, fines and reputational damage. Good collections teams are measured on cure rates, not on how hard they push.</p>']
   ],
   facts: [['Stages', 'Reminder, early collections, hardship, late stage, recovery'], ['Non-performing', 'Around 90 days past due'], ['Charge-off', 'Around 180 days for cards'], ['Write-off', 'An accounting step, not forgiveness']],
-  quiz: [['A card balance is charged off after 180 days. Do you still owe it?', ['Yes, it can still be collected or sold', 'No, it is cancelled', 'Only half'], ''], ['What is a roll rate?', ['The share of accounts moving from one stage of lateness to the next', 'The interest rate on overdue balances', 'The rate at which cards are reissued'], '']],
+  quiz: [['A card balance is charged off after 180 days. Do you still owe it?', ['Yes, it can still be collected or sold', 'No, it is cancelled', 'Only half'], 'Charge-off is the lender’s accounting step, not forgiveness, so the debt remains owed.'], ['What is a roll rate?', ['The share of accounts moving from one stage of lateness to the next', 'The interest rate on overdue balances', 'The rate at which cards are reissued'], 'It shows how quickly debts are worsening, which helps a lender forecast losses before they happen.']],
   see: ['ch31', 'ch16', 'credit-risk', 'card-interest']
 },
 'card-programmes': {
@@ -82,7 +82,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Co-brands', '<p>In a co-brand the partner (an airline, retailer or app) brings customers and a reward currency; the bank brings the licence and the balance sheet. The partner is paid for each account and for each point issued.</p>']
   ],
   reg: { in: 'RBI’s rules on co-branded cards let the partner market the card but not access transaction data or take part in lending decisions. Card issuance by non-banks is limited; most fintech cards are issued through banks or as prepaid instruments.', us: 'Sponsor-bank programmes are common. Several sponsor banks received regulatory orders in 2024 over oversight of fintech partners, and the 2024 failure of a middleware firm left customers unable to reach their funds.', uk: 'Many cards are issued by e-money institutions or through principal-member banks. Safeguarding of customer funds is the central regulatory question.', au: 'Most programmes run through authorised deposit-taking institutions; payments licensing is being reformed to cover more non-bank providers.' },
-  quiz: [['A fintech card’s programme manager fails. Who remains responsible to the regulator for customer funds?', ['The issuing bank', 'The card network', 'Nobody'], ''], ['What does a co-brand partner usually contribute?', ['Customers and a reward currency', 'The banking licence', 'The processor'], '']],
+  quiz: [['A fintech card’s programme manager fails. Who remains responsible to the regulator for customer funds?', ['The issuing bank', 'The card network', 'Nobody'], 'The bank issues the cards under its licence, so its duties survive the programme manager’s failure.'], ['What does a co-brand partner usually contribute?', ['Customers and a reward currency', 'The banking licence', 'The processor'], 'The partner brings its brand’s audience and rewards, while the bank supplies the licence.']],
   see: ['bins', 'baas', 'issuer-processor', 'prepaid-cards']
 },
 'commercial-cards': {
@@ -94,7 +94,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Paying invoices by virtual card', '<p>Instead of a bank transfer, a company pays a supplier with a single-use card number for the exact invoice amount. The buyer gets extra days of credit and often a rebate funded by interchange; the supplier gets paid quickly but pays the acceptance fee. Whether suppliers accept depends on their margins.</p>'],
     ['Pricing', '<p>Commercial cards sit outside consumer interchange caps in many regions, so they cost merchants more. That pays for rebates to the corporate customer and expense-management software.</p>']
   ],
-  quiz: [['Why do companies like paying suppliers by virtual card?', ['Extra days of credit, rebates and automatic reconciliation', 'Suppliers are required to accept them', 'They are cheaper for the supplier'], ''], ['Under individual liability, who owes the card issuer?', ['The employee', 'The company', 'The supplier'], '']],
+  quiz: [['Why do companies like paying suppliers by virtual card?', ['Extra days of credit, rebates and automatic reconciliation', 'Suppliers are required to accept them', 'They are cheaper for the supplier'], 'The buyer pays the card bill later, earns a rebate and receives payment data that matches automatically.'], ['Under individual liability, who owes the card issuer?', ['The employee', 'The company', 'The supplier'], 'The card is in the employee’s name for payment purposes, even if the company later reimburses the spending.']],
   see: ['charge-cards', 'ch26', 'mcc', 'reconciliation']
 }
 });

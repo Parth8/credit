@@ -1,0 +1,157 @@
+terminals	0	Changed software may need approval from each network again, which makes every release slower to reach terminals.
+terminals	1	Encrypting from the terminal onwards means a breach of the merchant’s own systems does not expose usable card data.
+gateways	1	A temporary condition can clear later, whereas a lost, stolen or invalid card will keep failing however often you retry.
+mcc	0	Rewards follow the category code attached to the merchant, not what you personally bought there.
+mcc	1	The acquirer signs up the merchant and records what kind of business it is, so neither cardholder nor government chooses.
+stored-credentials	0	The gym starts each charge without you present, relying on the permission you gave when saving the card.
+stored-credentials	1	These services pass fresh card details or keep the token working, so the merchant never has to guess.
+reconciliation	0	The bank sees one combined payout after deductions, so it must be broken down before matching individual sales.
+reconciliation	1	Missing or late data stops a transaction qualifying for the cheaper rate, so the merchant pays more.
+payment-methods	0	The wallet sends a token standing in for your card, so the payment still travels over card rails.
+payment-methods	1	A bank payment usually moves your own money directly, without the dispute process that card networks provide.
+marketplaces	0	The merchant of record is the legal seller, so problems with the sale land on that party.
+marketplaces	1	Paying outside the platform leaves it with no record to protect and gives you no card dispute route.
+qr-payments	0	A PIN only ever authorises money leaving your account, so you never need it to receive a payment.
+qr-payments	1	A fresh code made for each sale can carry its details, so the payment can be matched to the order.
+surcharges	0	The UK ban covers consumer cards regardless of the amount, so a small fee or a sign changes nothing.
+surcharges	1	Network rules allow surcharging credit only, so debit is off limits even when a rewards or contactless credit card is not.
+monitoring-programmes	0	Settling a case before it becomes a dispute keeps it out, whereas winning a dispute afterwards does not.
+monitoring-programmes	1	The threshold needs both a high ratio and enough monthly cases, so a small merchant can fall below it.
+how-banks-work	0	The bank credits the borrower’s account as it lends, creating a new deposit alongside the new loan.
+how-banks-work	1	The bank owes that money back to you, which makes your savings its debt rather than its asset.
+ledgers	0	The statement is written from the bank’s side of the books, where money it owes you grows with a credit.
+ledgers	1	Posting an opposite entry corrects the balance while keeping the original visible, so the audit trail stays complete.
+core-banking	0	Migrating in stages limits how many customers are affected if something goes wrong.
+core-banking	1	The batch brings balances and records up to date after the day, while card approvals need an immediate answer.
+bian	0	It defines one thing a bank does, independent of whichever product or supplier delivers it.
+bian	1	BIAN is a shared reference model, so banks can apply it with whatever systems they choose.
+open-banking	0	Consented access can be limited and withdrawn, whereas a shared password gives a third party your whole login.
+open-banking	1	The aggregator only passes data between institutions that you have approved, and cannot read what it carries.
+baas	0	The licensed bank holds the deposits, so it cannot pass that duty to the app its customers see.
+baas	1	Without trustworthy records, customers’ money could not be allocated to them, even where the banks themselves had not failed.
+licences	0	Safeguarding keeps customer money apart so it can be returned, unlike deposits that a bank may lend.
+licences	1	Deposit taking with lending needs a banking licence, while payment firms must keep customer money safe instead.
+central-bank-money	0	A central bank cannot run short of its own currency, so the receiving bank is not exposed to failure.
+central-bank-money	1	Notes and coins are the public form, while reserves are accounts reserved for banks and similar institutions.
+basel-capital	0	With no property to recover, losses on card debt are likely to be heavier, so more capital is required.
+basel-capital	1	It stops a bank growing too large on assets that risk weights might treat as safer than they are.
+alm-treasury	0	Higher rates cut the bonds’ market value, and fleeing depositors forced that hidden loss to matter.
+alm-treasury	1	It shows how quickly a bank’s funding costs rise when market rates move, which shapes its margin.
+trade-finance	0	The bank deals in paperwork, so it pays when the documents meet the terms without inspecting the goods.
+trade-finance	1	The funder relies on the large buyer to pay, so the supplier benefits from that stronger credit standing.
+cash-management	0	The unique number identifies who paid, making matching easy without opening a separate balance for each payer.
+cash-management	1	Moving balances automatically puts cash where it is needed or useful, without anyone transferring it by hand.
+hsm-keys	0	Each custodian sees only a part, so misusing the key would require several people to collude.
+hsm-keys	1	The PIN stays encrypted outside tamper-resistant hardware, so merchants and networks never handle it in readable form.
+payments-engineering	0	The first request may have succeeded, so a fresh reference could move the money twice.
+payments-engineering	1	Explicit states and permitted moves stop late or repeated messages pushing a payment somewhere impossible.
+central-bank-access	0	Direct access removes reliance on a sponsor bank for settlement, but it does not grant banking powers or insurance.
+central-bank-access	1	A proposal can still change or be dropped, so it should not be described as settled or open access.
+debit-cards	0	The held money comes out of your current account, so you cannot spend it on other bills meanwhile.
+debit-cards	1	Credit scores reflect how you handle borrowed money, and debit spends your own.
+prepaid-cards	0	Genuine tax bodies do not collect bills in gift cards, which scammers favour because money is hard to recover.
+prepaid-cards	1	Money left unspent stays with others rather than the cardholder, which makes it different from a fault or damage.
+charge-cards	0	A charge card expects the whole balance each cycle, so there is no revolving option to carry it forward.
+charge-cards	1	No fixed ceiling is not unlimited spending, because the issuer still judges each purchase against your profile.
+bnpl	0	The higher fee can pay for itself when more shoppers complete a purchase or spend more.
+card-interest	0	Paying the previous statement in full keeps the grace period, so new purchases wait interest free until due.
+card-interest	1	Interest keeps building daily until your payment arrives, so it shows up on the following statement.
+rewards-economics	0	Those paying in full give the issuer no interest, so rewards lean on merchant fees and other borrowers.
+rewards-economics	1	Capping debit interchange removed much of the income that had paid for those rewards.
+credit-reports	0	Only applications for credit lead to hard searches; looking at your own file is not an application.
+credit-reports	1	Reports record how you manage credit, not what you earn or hold in savings.
+personal-loans	0	The loan clears the card but not the spending habit, so two debts can build up.
+personal-loans	1	It folds fees and interest into one comparable rate, whereas a low instalment can hide a longer, costlier term.
+mortgages	0	It compares borrowing with what the home is worth, showing how much cushion the lender has.
+mortgages	1	You could draw on those limits at any time, which would reduce what you can afford to repay.
+fix-credit-report	0	The bureau holds the file and the lender supplied the data, so both can act on the error.
+fix-credit-report	1	Accurate entries are not simply erased, but a note lets lenders see the circumstances behind them.
+why-consumers-lose	0	Once the money is collected or moved on, there is little route to pull it back.
+rights-by-method	0	That option is meant for people you trust, so using it for a purchase removes the wallet’s safeguards.
+rights-by-method	1	A card dispute offers a defined route to reverse the charge, which transfers and gift cards generally lack.
+scam-recovery	0	Fraudsters target earlier victims with promises of recovery, asking for money up front and delivering nothing.
+scam-recovery	1	Scammers move money quickly onwards, so an early report gives banks a chance to stop it.
+scam-reimbursement	0	Splitting the cost gives both sides a reason to stop fraud, including the firm receiving the money.
+scam-reimbursement	1	You approved the payment yourself, even though deceived, so rules for unauthorised transactions do not fit.
+misdirected-payments	1	A name check can reveal a wrong account before the money leaves, when fixing it is easiest.
+bank-dispute-ops	0	The legal duty to the customer remains, but authentication shifts chargeback liability away from the merchant.
+bank-dispute-ops	1	A wrong category can apply the wrong deadlines, protections and evidence requirements to the whole case.
+merchant-disputes	0	Monitoring counts disputes raised, not just those lost, so preventing them matters more than winning them.
+merchant-disputes	1	Many customers dispute charges they simply do not recognise, and a clear name lets them ask you first.
+consumer-law	1	The card route gives you another source of repayment when the failed seller cannot refund you.
+escalation	0	Stating what you want and by when makes the complaint actionable and easy to follow up.
+escalation	1	A written final answer records the firm’s position, which you can then take to the ombudsman.
+india-fraud-2027	0	The new framework counts calendar days, so weekends and holidays no longer pause the reporting window.
+stablecoins	0	If holders can swap a coin for a full dollar of backing, the market price has a firm anchor.
+stablecoins	1	Transfers generally settle finally on the ledger, with no built-in dispute process like a card network’s.
+cbdc	0	Without a cap, people could move savings quickly into central bank money, leaving banks short of funding.
+cbdc	1	Wholesale versions are for financial institutions settling among themselves, not for everyday public payments.
+agentic-commerce	0	If the agent misbehaves or is compromised, you can cut off its token while your card keeps working.
+agentic-commerce	1	It gives evidence of what you actually agreed to, which matters if the agent’s purchase is disputed.
+digital-euro	0	A provisional agreement is not yet law, so nothing has been issued on the strength of it.
+digital-euro	1	A holding cap keeps most savings with banks, so their funding cannot drain away suddenly.
+market-map	0	Interchange flows to the bank that gave you the card, not to the network carrying the message.
+market-map	1	NPCI runs the UPI system, while apps such as Google’s only provide a way into it.
+regulators-map	0	Conduct towards customers sits with the FCA, while the Bank of England focuses on stability.
+regulators-map	1	Interchange sits with the central bank’s payments board, not the conduct regulator or the complaints service.
+payments-history	0	BankAmericard spread the idea of carrying a balance across many merchants, unlike cards expecting full repayment.
+payments-history	1	Money could be stored and sent by phone, reaching people whom bank branches had not.
+financial-inclusion	0	Together they let people prove who they are, hold money and move it cheaply.
+financial-inclusion	1	Scammers exploit unfamiliarity, such as not knowing which actions send money rather than receive it.
+issuer-processor	0	It is what remains available to approve, so pending holds reduce it even before they post.
+issuer-processor	1	Modern platforms expose product behaviour as settings, so most launches do not require new code or licences.
+card-lifecycle	0	Activation confirms the right person has the card, so an intercepted one is not immediately usable.
+card-lifecycle	1	The account carries on with its history, while new dates and codes retire the details on the old plastic.
+bins	0	The programme manager gains the ability to issue without its own licence, while the bank stays accountable.
+bins	1	Growth in issuers was using up available ranges, and two extra digits create many more combinations.
+underwriting	0	Testing on a slice shows whether the new approach performs better before it is applied to everyone.
+underwriting	1	Lenders keep reviewing risk after approval, so signs of strain elsewhere can prompt a lower limit.
+collections	0	Charge-off is the lender’s accounting step, not forgiveness, so the debt remains owed.
+collections	1	It shows how quickly debts are worsening, which helps a lender forecast losses before they happen.
+card-programmes	0	The bank issues the cards under its licence, so its duties survive the programme manager’s failure.
+card-programmes	1	The partner brings its brand’s audience and rewards, while the bank supplies the licence.
+commercial-cards	0	The buyer pays the card bill later, earns a rebate and receives payment data that matches automatically.
+commercial-cards	1	The card is in the employee’s name for payment purposes, even if the company later reimburses the spending.
+network-models	0	Interchange passes from acquirer to issuer, and here there is no second party to pay.
+network-models	1	Interchange compensates the cardholder’s bank, while the network and acquirer charge their own separate fees.
+scheme-rules	0	The network contracts with the acquirer rather than the merchant, so penalties travel down that chain.
+scheme-rules	1	It stops a merchant taking some cards of a brand while refusing others of that same type.
+emv	0	A captured code cannot approve another payment, and copying the card’s data does not reveal its secret key.
+domestic-schemes	0	Domestic transactions were processed by the local switch, so they did not depend on the foreign networks.
+domestic-schemes	1	The extra network gives the payment a choice of route, without needing a second card or number.
+cross-border	0	Local acquiring turns cross-border sales into domestic ones, which issuers trust more and networks price lower.
+cross-border	1	It depends on where the two institutions sit, not where you stand or which currency is shown.
+instant-payments	1	The rail moves the money, while overlays add features that make it easier to use.
+upi	1	Policy sets the merchant charge to zero, although running the system still has a cost.
+india-rails	1	The mandate is your standing permission, so later debits can be collected without approving each one.
+sepa	0	The direct debit scheme gives this window without needing a reason, because the collector initiates the payment.
+sepa	1	SEPA rules require accounts from other participating countries to be accepted just like local ones.
+direct-debit	0	Cancelling changes how money is collected, but your agreement with the gym continues until properly ended.
+direct-debit	1	Automatic collection reduces missed payments and chasing, so some of that saving is shared with you.
+iso20022	1	Named fields carry richer information consistently, which helps automation, matching and screening.
+account-identifiers	1	The code identifies which institution to route to, while the account is identified separately.
+remittances	0	The margin is hidden inside the rate, so a low or zero fee can still be expensive.
+remittances	1	Connecting domestic systems removes intermediaries that each add fees and delay, though currency conversion still happens.
+payouts	0	The money is sent over card rails to the recipient’s debit card, so bank routing details are unnecessary.
+payouts	1	A payout to altered details goes straight to the criminal and can be hard to recover.
+atm-networks	0	Your bank pays the machine’s owner for serving its customer, which funds the cash and upkeep.
+atm-networks	1	The machine’s own conversion rate usually includes a markup, so local currency is normally cheaper.
+replacing-rails	1	The change raises how much one same-day payment can carry, so larger transfers can use that rail.
+fraud-types	0	You authorise the transfer yourself under deception, and no card or copied card is involved.
+fraud-types	1	Mixing genuine details with made-up ones creates someone who does not exist, so no victim notices quickly.
+kyc	0	Firms look past layers of ownership to find the real people who benefit or decide.
+kyc	1	Checks scale with risk, so those posing greater exposure receive closer scrutiny.
+aml	0	Splitting cash into smaller amounts is meant to dodge reporting, and can itself be an offence.
+aml	1	Tipping off the customer could let them move money or destroy evidence before investigators act.
+sanctions	0	Ownership of half or more by a sanctioned person brings the company within the restrictions, listed or not.
+sanctions	1	Knowing which field holds a name or place stops unrelated words triggering alerts.
+pci-dss	0	Its force comes from contracts in the card system, although breaking them can still be costly.
+pci-dss	1	Keeping the security code would let thieves who stole the data make online payments.
+credit-risk	0	The exposure that matters is what is owed at default, including further spending before then.
+credit-risk	1	Expected loss multiplies the three factors, so doubling one doubles the result.
+data-privacy	0	Data may only be used for a justified, declared reason, not merely because the organisation holds it.
+data-privacy	1	Criminals move between firms, so one institution alone may see only part of the pattern.
+op-resilience	0	It sets the limit a firm must be able to stay within when disruption happens.
+op-resilience	1	Many firms relying on the same supplier turns one failure into a sector-wide problem.
+conduct	0	The duty focuses on the results customers actually get, not on dictating particular prices or free services.
+conduct	1	Products must be aimed at a defined target market, so selling them to everyone would breach that.

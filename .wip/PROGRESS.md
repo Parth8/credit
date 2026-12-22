@@ -35,3 +35,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - release: bash .wip/release.sh "title" "body" squashes tree minus .wip onto main. Release 1 (accuracy + security) pushed first.
 - Next: W1 engine, W5/W6 labs, W8 quiz explanations in parallel; then W2 home, W3 map, W4 toolbox/letters; then judges; then CLAUDE.md/README; release 2.
 - [release 1 pushed 7d0096e]. Running: W1 engine, W5, W6, W8 (Sonnet).
+- [done] W8 explanations (157); accuracy judge to check quiz-explanations.tsv

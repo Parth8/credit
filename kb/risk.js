@@ -14,7 +14,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   facts: [['Largest card category', 'Card-not-present'], ['Fastest growing', 'Authorised push payment scams'], ['Hardest to prove', 'First-party fraud'], ['Key enabler', 'Mule accounts']],
   reg: { in: 'Report cyber fraud on 1930 or cybercrime.gov.in as fast as possible: the system can freeze funds in recipient accounts. RBI’s zero-liability rules cover unauthorised transactions. For fraud from 1 January 2027, small losses where you were tricked may get a one-time compensation of up to ₹25,000, if you report to 1930 and your bank within five calendar days.', us: 'Card fraud is covered by liability caps; most authorised scams paid by wire, Zelle or gift card are not. Report scams at reportfraud.ftc.gov.', uk: 'Since October 2024 payment firms must reimburse most victims of authorised push payment fraud on Faster Payments and CHAPS, up to £85,000, splitting the cost between sending and receiving firm.', au: 'From 1 July 2027 the Scams Prevention Framework places legal duties on banks, telcos and digital platforms to prevent, detect and respond to scams, with compensation possible where they fail. Until then, complain to your bank and then AFCA.' },
-  quiz: [['You are persuaded to transfer money to a “safe account”. What type of fraud is it?', ['Authorised push payment fraud', 'Card-not-present fraud', 'Counterfeit fraud'], ''], ['What is a synthetic identity?', ['A fake person built from real and invented details', 'A stolen identity', 'A business account'], '']],
+  quiz: [['You are persuaded to transfer money to a “safe account”. What type of fraud is it?', ['Authorised push payment fraud', 'Card-not-present fraud', 'Counterfeit fraud'], 'You authorise the transfer yourself under deception, and no card or copied card is involved.'], ['What is a synthetic identity?', ['A fake person built from real and invented details', 'A stolen identity', 'A business account'], 'Mixing genuine details with made-up ones creates someone who does not exist, so no victim notices quickly.']],
   see: ['ch10', 'ch29', 'kyc', 'aml']
 },
 'kyc': {
@@ -27,7 +27,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Proportionate, not maximal', '<p>Rules are risk-based. A small prepaid card needs less than a corporate account. Excessive demands exclude people with thin paperwork, which regulators also care about.</p>']
   ],
   reg: { in: 'Indian KYC rests on the PMLA and RBI’s KYC Master Direction: Aadhaar-based e-KYC, video-based customer identification, and the Central KYC Registry so you need not repeat the process at every institution. Periodic re-KYC is required, more often for higher-risk customers.', us: 'Banks run a customer identification programme under the Bank Secrecy Act and identify beneficial owners of legal entities under FinCEN’s due diligence rule.', uk: 'The Money Laundering Regulations 2017 and industry guidance from the JMLSG set the standard; Companies House reforms now require identity verification for directors.', au: 'The AML/CTF Act was overhauled in 2024, with new customer due diligence obligations from March 2026 and lawyers, accountants and real estate agents brought in from July 2026.' },
-  quiz: [['What is a beneficial owner?', ['A person who ultimately owns or controls a company', 'The company’s bank', 'The person who opened the account'], ''], ['When does a bank apply enhanced due diligence?', ['For higher-risk customers, such as politically exposed persons', 'For every customer', 'Only for businesses'], '']],
+  quiz: [['What is a beneficial owner?', ['A person who ultimately owns or controls a company', 'The company’s bank', 'The person who opened the account'], 'Firms look past layers of ownership to find the real people who benefit or decide.'], ['When does a bank apply enhanced due diligence?', ['For higher-risk customers, such as politically exposed persons', 'For every customer', 'Only for businesses'], 'Checks scale with risk, so those posing greater exposure receive closer scrutiny.']],
   see: ['aml', 'sanctions', 'licences', 'fraud-types']
 },
 'aml': {
@@ -40,7 +40,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['The global framework', '<p>The Financial Action Task Force sets international standards and lists countries with weak controls. Its “travel rule” requires originator and beneficiary information to travel with transfers, including crypto transfers between service providers.</p>']
   ],
   facts: [['Stages', 'Placement, layering, integration'], ['Report', 'Suspicious activity or transaction report to the FIU'], ['Tipping off', 'A criminal offence'], ['Standard setter', 'FATF']],
-  quiz: [['Someone deposits cash just below the reporting limit every day. What is it called?', ['Structuring', 'Layering', 'Integration'], ''], ['What must a bank never do after filing a suspicious activity report?', ['Tell the customer', 'Keep monitoring', 'Retain records'], '']],
+  quiz: [['Someone deposits cash just below the reporting limit every day. What is it called?', ['Structuring', 'Layering', 'Integration'], 'Splitting cash into smaller amounts is meant to dodge reporting, and can itself be an offence.'], ['What must a bank never do after filing a suspicious activity report?', ['Tell the customer', 'Keep monitoring', 'Retain records'], 'Tipping off the customer could let them move money or destroy evidence before investigators act.']],
   see: ['kyc', 'sanctions', 'fraud-types', 'swift']
 },
 'sanctions': {
@@ -52,7 +52,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Consequences', '<p>A payment involving a listed party is usually frozen, not returned; others that breach a programme may simply be rejected. Penalties for breaches run to billions of dollars for large banks. It is one of the main reasons correspondent banks cut ties with institutions in higher-risk regions.</p>']
   ],
   facts: [['Main lists', 'UN, OFAC, EU, UK Sanctions List'], ['When', 'Onboarding, list updates, every payment'], ['OFAC 50% rule', 'Majority-owned entities are covered too'], ['Big cost', 'False positives']],
-  quiz: [['A company is not on any list but is 60% owned by a sanctioned person. Under US rules it is…', ['Treated as sanctioned', 'Fine to deal with', 'Only partly restricted'], ''], ['Why does structured ISO 20022 data help screening?', ['Separate fields reduce false matches on free text', 'It encrypts names', 'It skips screening'], '']],
+  quiz: [['A company is not on any list but is 60% owned by a sanctioned person. Under US rules it is…', ['Treated as sanctioned', 'Fine to deal with', 'Only partly restricted'], 'Ownership of half or more by a sanctioned person brings the company within the restrictions, listed or not.'], ['Why does structured ISO 20022 data help screening?', ['Separate fields reduce false matches on free text', 'It encrypts names', 'It skips screening'], 'Knowing which field holds a name or place stops unrelated words triggering alerts.']],
   see: ['aml', 'swift', 'iso20022', 'kyc']
 },
 'pci-dss': {
@@ -65,7 +65,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Related standards', '<p>The same council publishes standards for PIN security, point-to-point encryption, 3-D Secure servers, software security and card production.</p>']
   ],
   facts: [['Current version', 'PCI DSS v4.0.1'], ['Enforced by', 'Networks, through acquirers'], ['Never store', 'Security code, PIN, full stripe data'], ['Best strategy', 'Reduce scope with tokens and hosted fields']],
-  quiz: [['Is PCI DSS a law?', ['No, it is a contractual standard enforced by the networks', 'Yes, worldwide', 'Only in the US'], ''], ['What may a merchant never store after authorisation?', ['The card security code', 'The last four digits', 'The cardholder name'], '']],
+  quiz: [['Is PCI DSS a law?', ['No, it is a contractual standard enforced by the networks', 'Yes, worldwide', 'Only in the US'], 'Its force comes from contracts in the card system, although breaking them can still be costly.'], ['What may a merchant never store after authorisation?', ['The card security code', 'The last four digits', 'The cardholder name'], 'Keeping the security code would let thieves who stole the data make online payments.']],
   see: ['ch27', 'ch28', 'terminals', 'gateways']
 },
 'credit-risk': {
@@ -78,7 +78,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Provisioning', '<p>Under IFRS 9 and the US CECL standard, banks book an allowance for expected losses, not only for losses already incurred. CECL covers the whole life of a loan from day one; IFRS 9 starts with 12 months and moves to lifetime losses once risk has risen significantly. A recession forecast increases provisions immediately, before a single extra default. India is moving its banks to an expected-loss approach too.</p>']
   ],
   facts: [['Expected loss', 'PD × LGD × EAD'], ['Card LGD', 'High, often 80%+'], ['Card EAD', 'Above current balance: unused limit gets drawn'], ['Accounting', 'CECL: lifetime losses from day one. IFRS 9: 12 months first, lifetime once risk rises']],
-  quiz: [['Why is exposure at default on a card usually larger than today’s balance?', ['Borrowers in trouble draw on their unused limit before defaulting', 'Interest is added', 'Fees are doubled'], ''], ['If PD doubles and nothing else changes, expected loss…', ['Doubles', 'Halves', 'Stays the same'], '']],
+  quiz: [['Why is exposure at default on a card usually larger than today’s balance?', ['Borrowers in trouble draw on their unused limit before defaulting', 'Interest is added', 'Fees are doubled'], 'The exposure that matters is what is owed at default, including further spending before then.'], ['If PD doubles and nothing else changes, expected loss…', ['Doubles', 'Halves', 'Stays the same'], 'Expected loss multiplies the three factors, so doubling one doubles the result.']],
   see: ['underwriting', 'ch31', 'collections', 'how-banks-work']
 }
 });
@@ -97,7 +97,7 @@ Object.assign(window.DCC_KB, {
     ['Fraud versus privacy', '<p>Fraud prevention needs data: devices, locations, behaviour, shared watch lists. Most laws allow this as a legitimate interest or legal obligation, within limits. The tension is real, and decides how much banks can share with each other about mule accounts.</p>'],
     ['Your rights in practice', '<p>Ask your bank or app what data it holds about you and with whom it shares it. Withdraw marketing consent. Check app permissions. Lenders must stick to the purposes and legal basis they told you about, and consent is only one such basis.</p>']
   ],
-  quiz: [['Under most privacy laws, what must an organisation have before using your data?', ['A lawful basis and a stated purpose', 'Your phone number', 'A licence from the central bank'], ''], ['Why do payment firms argue they need to share some data with each other?', ['To detect fraud and mule accounts across institutions', 'For marketing', 'To set interest rates'], '']],
+  quiz: [['Under most privacy laws, what must an organisation have before using your data?', ['A lawful basis and a stated purpose', 'Your phone number', 'A licence from the central bank'], 'Data may only be used for a justified, declared reason, not merely because the organisation holds it.'], ['Why do payment firms argue they need to share some data with each other?', ['To detect fraud and mule accounts across institutions', 'For marketing', 'To set interest rates'], 'Criminals move between firms, so one institution alone may see only part of the pattern.']],
   see: ['pci-dss', 'open-banking', 'kyc']
 },
 'op-resilience': {
@@ -108,7 +108,7 @@ Object.assign(window.DCC_KB, {
     ['Third-party concentration', '<p>When many banks use the same cloud provider or processor, one outage can hit them all. Regulators now ask firms to have exit plans and to understand which suppliers they share with others.</p>'],
     ['What it means for you', '<p>Keep more than one way to pay: a card from a second bank, a different app, a little cash. During an outage, do not repeat payments that seemed to fail; check your statement first.</p>']
   ],
-  quiz: [['What is an impact tolerance?', ['The maximum disruption a service may suffer before causing intolerable harm', 'A fee for outages', 'A credit limit'], ''], ['Why do regulators worry about cloud concentration?', ['One provider’s outage can hit many banks at once', 'Cloud is illegal for banks', 'It is too cheap'], '']],
+  quiz: [['What is an impact tolerance?', ['The maximum disruption a service may suffer before causing intolerable harm', 'A fee for outages', 'A credit limit'], 'It sets the limit a firm must be able to stay within when disruption happens.'], ['Why do regulators worry about cloud concentration?', ['One provider’s outage can hit many banks at once', 'Cloud is illegal for banks', 'It is too cheap'], 'Many firms relying on the same supplier turns one failure into a sector-wide problem.']],
   see: ['payments-engineering', 'core-banking', 'central-bank-money']
 },
 'conduct': {
@@ -119,7 +119,7 @@ Object.assign(window.DCC_KB, {
     ['Persistent debt', '<p>A card customer who pays more in interest and fees than they repay in principal for a long period is in persistent debt. UK rules require issuers to intervene after 18 and 36 months and, if necessary, offer a way to repay over a reasonable period.</p>'],
     ['Why it matters to you', '<p>If a product was sold to you unsuitably, or charges were unfair, conduct rules are often the basis for a complaint to the ombudsman, even if no specific rule was broken.</p>']
   ],
-  quiz: [['What does the UK Consumer Duty require?', ['Good outcomes for customers on products, price, understanding and support', 'Lower interest rates', 'Free banking'], ''], ['What do design and distribution obligations require in Australia?', ['Defining who a product is for and selling it to them', 'Selling to everyone', 'Government approval of every product'], '']],
+  quiz: [['What does the UK Consumer Duty require?', ['Good outcomes for customers on products, price, understanding and support', 'Lower interest rates', 'Free banking'], 'The duty focuses on the results customers actually get, not on dictating particular prices or free services.'], ['What do design and distribution obligations require in Australia?', ['Defining who a product is for and selling it to them', 'Selling to everyone', 'Government approval of every product'], 'Products must be aimed at a defined target market, so selling them to everyone would breach that.']],
   see: ['escalation', 'card-interest', 'collections', 'licences']
 }
 });

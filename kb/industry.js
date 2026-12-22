@@ -13,7 +13,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Infrastructure and services', '<p>Fraud and identity providers, credit bureaus, tokenisation and 3-D Secure providers, HSM and security vendors, core banking vendors, open-banking aggregators, banking-as-a-service platforms, dispute and chargeback specialists, cross-border and remittance firms, and stablecoin issuers.</p>'],
     ['How they make money', '<p>Networks: scheme fees. Issuers: interest, interchange and fees. Acquirers and processors: a margin per transaction. Wallets: a share of interchange or merchant fees, or none. Infrastructure: per-call, per-account or licence fees. The economics in chapters XXVI and XXXI explain why each layer fights for its slice.</p>']
   ],
-  quiz: [['Which layer earns interchange?', ['Issuers', 'Networks', 'Gateways'], ''], ['Who operates UPI?', ['NPCI', 'The RBI directly', 'Google'], '']],
+  quiz: [['Which layer earns interchange?', ['Issuers', 'Networks', 'Gateways'], 'Interchange flows to the bank that gave you the card, not to the network carrying the message.'], ['Who operates UPI?', ['NPCI', 'The RBI directly', 'Google'], 'NPCI runs the UPI system, while apps such as Google’s only provide a way into it.']],
   see: ['network-models', 'ch27', 'regulators-map', 'payments-history']
 },
 'regulators-map': {
@@ -25,7 +25,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Australia and New Zealand', '<p><strong>Reserve Bank of Australia</strong> and its Payments System Board: payment system regulation, interchange and surcharging. <strong>APRA</strong>: prudential supervision of banks and insurers. <strong>ASIC</strong>: conduct, licensing, consumer credit and the ePayments Code. <strong>ACCC</strong>: competition and consumer law. <strong>AUSTRAC</strong>: money laundering. <strong>OAIC</strong>: privacy. <strong>AFCA</strong>: complaints. In New Zealand, the Reserve Bank and the Commerce Commission, which regulates interchange.</p>'],
     ['Global standard setters', '<p>The <strong>Basel Committee</strong> (bank capital), the <strong>Financial Stability Board</strong> (systemic risk, the G20 cross-border payments targets), the <strong>BIS Committee on Payments and Market Infrastructures</strong> (payment system principles), <strong>FATF</strong> (money laundering), and industry bodies such as EMVCo and the PCI Security Standards Council.</p>']
   ],
-  quiz: [['In the UK, which body regulates how payment firms treat customers?', ['The Financial Conduct Authority', 'The Bank of England', 'HM Treasury'], ''], ['Which Australian body sets interchange caps?', ['The Reserve Bank’s Payments System Board', 'ASIC', 'AFCA'], '']],
+  quiz: [['In the UK, which body regulates how payment firms treat customers?', ['The Financial Conduct Authority', 'The Bank of England', 'HM Treasury'], 'Conduct towards customers sits with the FCA, while the Bank of England focuses on stability.'], ['Which Australian body sets interchange caps?', ['The Reserve Bank’s Payments System Board', 'ASIC', 'AFCA'], 'Interchange sits with the central bank’s payments board, not the conduct regulator or the complaints service.']],
   see: ['licences', 'escalation', 'market-map', 'conduct']
 },
 'payments-history': {
@@ -39,7 +39,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Now', '<p>Stablecoins settling card payments, central banks experimenting with digital currency, banks being broken into components, and software agents beginning to pay on people’s behalf.</p>']
   ],
   facts: [['1950', 'Diners Club'], ['1958', 'American Express card; BankAmericard'], ['1967', 'First cash machine'], ['1973', 'Swift founded'], ['1987', 'ISO 8583'], ['1990s', 'EMV chip standard'], ['2007', 'M-Pesa'], ['2008', 'UK Faster Payments'], ['2016', 'UPI'], ['2020', 'Pix'], ['2023', 'FedNow']],
-  quiz: [['Which card introduced revolving credit at scale and later became Visa?', ['BankAmericard', 'Diners Club', 'American Express'], ''], ['What did M-Pesa show in 2007?', ['A phone could act as a bank account for people without one', 'Chips beat stripes', 'Cards could be free'], '']],
+  quiz: [['Which card introduced revolving credit at scale and later became Visa?', ['BankAmericard', 'Diners Club', 'American Express'], 'BankAmericard spread the idea of carrying a balance across many merchants, unlike cards expecting full repayment.'], ['What did M-Pesa show in 2007?', ['A phone could act as a bank account for people without one', 'Chips beat stripes', 'Cards could be free'], 'Money could be stored and sent by phone, reaching people whom bank branches had not.']],
   see: ['charge-cards', 'emv', 'upi', 'market-map']
 },
 'financial-inclusion': {
@@ -52,7 +52,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Measuring it', '<p>The World Bank’s Global Findex survey, last published in 2025, is the standard measure. It found that 79% of adults worldwide have an account, and that mobile phones are increasingly how people in developing economies save and pay.</p>']
   ],
   facts: [['Adults with an account', '79% (Global Findex 2025)'], ['Without one', 'About 1.3 billion adults'], ['In 2011', 'About 51%'], ['Key enablers', 'Mobile money, digital ID, instant payments']],
-  quiz: [['What three things did India combine to drive inclusion?', ['Basic accounts, digital identity and an instant payment system', 'Cards, branches and ATMs', 'Cash subsidies only'], ''], ['Why are new account holders at higher risk of scams?', ['They are less familiar with digital payments and their warning signs', 'They have more money', 'Their accounts are uninsured'], '']],
+  quiz: [['What three things did India combine to drive inclusion?', ['Basic accounts, digital identity and an instant payment system', 'Cards, branches and ATMs', 'Cash subsidies only'], 'Together they let people prove who they are, hold money and move it cheaply.'], ['Why are new account holders at higher risk of scams?', ['They are less familiar with digital payments and their warning signs', 'They have more money', 'Their accounts are uninsured'], 'Scammers exploit unfamiliarity, such as not knowing which actions send money rather than receive it.']],
   see: ['upi', 'remittances', 'payments-history', 'rights-by-method']
 }
 });

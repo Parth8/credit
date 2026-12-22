@@ -15,7 +15,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['8. Not knowing the law beyond the card', '<p>Consumer law gives rights against the seller that exist whatever you paid with: refunds for faulty goods, cancellation periods for online purchases, protection when goods never arrive. A failed chargeback is not the end.</p>']
   ],
   facts: [['Most common fatal error', 'Paying a stranger by bank transfer'], ['Typical card dispute window', 'About 120 days'], ['Best evidence', 'Written messages, dated'], ['Free escalation', R.ombudsman]],
-  quiz: [['Why do scammers ask for gift cards or bank transfers?', ['Those payments are hard or impossible to reverse', 'They are cheaper', 'They are faster to set up'], ''], ['You call the bank and say “I don’t recognise this charge”, but you actually ordered it and it never came. What risk did you create?', ['It is handled as fraud, your card may be cancelled and the claim may fail', 'None', 'The merchant is fined'], 'Name the right category: goods not received.']],
+  quiz: [['Why do scammers ask for gift cards or bank transfers?', ['Those payments are hard or impossible to reverse', 'They are cheaper', 'They are faster to set up'], 'Once the money is collected or moved on, there is little route to pull it back.'], ['You call the bank and say “I don’t recognise this charge”, but you actually ordered it and it never came. What risk did you create?', ['It is handled as fraud, your card may be cancelled and the claim may fail', 'None', 'The merchant is fined'], 'Name the right category: goods not received.']],
   see: ['ch37', 'rights-by-method', 'scam-recovery', 'escalation']
 },
 'rights-by-method': {
@@ -30,7 +30,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Gift cards, vouchers, crypto, cash', '<p>Effectively none. Once spent or sent, it is gone. That is why they are the scammer’s favourite payment methods.</p>']
   ],
   facts: [['Strongest', 'Credit card'], ['Your own money at stake', 'Debit, transfers, wallets'], ['Weakest', 'Bank transfer to a stranger, gift cards, crypto, cash'], ['Always available', 'Consumer law against the seller']],
-  quiz: [['You pay a seller on a marketplace through a wallet’s “friends and family” option to avoid a fee. What did you give up?', ['Buyer protection', 'Nothing', 'Your credit score'], ''], ['Which is usually strongest when an online shop never delivers?', ['A credit card dispute', 'A bank transfer recall', 'A gift card complaint'], '']],
+  quiz: [['You pay a seller on a marketplace through a wallet’s “friends and family” option to avoid a fee. What did you give up?', ['Buyer protection', 'Nothing', 'Your credit score'], 'That option is meant for people you trust, so using it for a purchase removes the wallet’s safeguards.'], ['Which is usually strongest when an online shop never delivers?', ['A credit card dispute', 'A bank transfer recall', 'A gift card complaint'], 'A card dispute offers a defined route to reverse the charge, which transfers and gift cards generally lack.']],
   see: ['ch37', 'consumer-law', 'scam-reimbursement', 'ch12']
 },
 'scam-recovery': {
@@ -43,7 +43,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Without shame', '<p>Modern scams are run by organised groups using scripts, stolen data and cloned voices. Intelligent, careful people are caught every day. Reporting quickly helps you and helps the next victim.</p>']
   ],
   facts: [['First call', 'Your bank, on a number you already trust'], ['Report', R.helpline], ['Keep', 'Every message, number, account and reference'], ['Never pay', 'A “recovery” service']],
-  quiz: [['A website offers to recover your scam losses for a 10% upfront fee. What is it?', ['Very likely a second scam', 'A legitimate service', 'A government scheme'], ''], ['Why does speed matter after a bank transfer scam?', ['Funds can sometimes be frozen in the receiving account before they move on', 'The law requires reporting within an hour', 'It does not matter'], '']],
+  quiz: [['A website offers to recover your scam losses for a 10% upfront fee. What is it?', ['Very likely a second scam', 'A legitimate service', 'A government scheme'], 'Fraudsters target earlier victims with promises of recovery, asking for money up front and delivering nothing.'], ['Why does speed matter after a bank transfer scam?', ['Funds can sometimes be frozen in the receiving account before they move on', 'The law requires reporting within an hour', 'It does not matter'], 'Scammers move money quickly onwards, so an early report gives banks a chance to stop it.']],
   see: ['ch10', 'scam-reimbursement', 'fraud-types', 'escalation']
 },
 'scam-reimbursement': {
@@ -58,7 +58,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   facts: [['UK', 'Mandatory, up to £85,000, cost shared by sending and receiving banks'], ['EU', 'Bank-impersonation refunds under the new PSR, not yet in force'], ['Australia', 'Legal duties on banks, telcos and platforms, mostly from 1 July 2027'], ['India', 'Zero liability only for unauthorised; small-value compensation up to ₹25,000 for fraud from January 2027'], ['US', 'No general right; some voluntary Zelle refunds']],
   reg: { in: 'Report to 1930 immediately, then to your bank in writing. Ask specifically whether the RBI’s compensation framework for small-value digital fraud applies to you.', us: 'Report to your bank in writing, and ask whether any network reimbursement applies. Report to the FTC and IC3, and consider a complaint to the CFPB.', uk: 'Tell your bank and ask for the claim to be assessed under the PSR reimbursement rules. If they refuse, the Financial Ombudsman can review it.', au: 'Report to your bank and Scamwatch. If the bank does not help, AFCA can consider whether it acted fairly.' },
-  quiz: [['In the UK, who pays for a reimbursed APP scam?', ['The sending and receiving payment firms, split equally', 'The government', 'The victim pays half'], ''], ['Why are authorised scams treated differently from unauthorised fraud?', ['The customer made the payment, so traditional protections for unauthorised use do not apply', 'They are smaller', 'They are always international'], '']],
+  quiz: [['In the UK, who pays for a reimbursed APP scam?', ['The sending and receiving payment firms, split equally', 'The government', 'The victim pays half'], 'Splitting the cost gives both sides a reason to stop fraud, including the firm receiving the money.'], ['Why are authorised scams treated differently from unauthorised fraud?', ['The customer made the payment, so traditional protections for unauthorised use do not apply', 'They are smaller', 'They are always international'], 'You approved the payment yourself, even though deceived, so rules for unauthorised transactions do not fit.']],
   see: ['scam-recovery', 'fraud-types', 'instant-payments', 'ch36']
 },
 'misdirected-payments': {
@@ -70,7 +70,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Received money you did not expect', '<p>Do not spend it and do not send it back yourself to a number someone gives you: “accidental payment, please return it” is a known scam to recruit money mules or to pull money twice. Tell your bank and let it return the funds through the proper channel.</p>']
   ],
   facts: [['Stop it happening', 'Check the payee name before sending'], ['Wrong account', 'Report immediately; recovery needs the receiving bank and recipient'], ['Failed but debited', pick({ in: 'Automatic reversal within set deadlines, then ₹100 a day', us: 'Error investigation under Regulation E', uk: 'Ask the bank to trace and correct', au: 'Bank must investigate and correct' })], ['Unexpected credit', 'Do not return it yourself']],
-  quiz: [['Someone messages to say they sent you money by mistake and asks you to send it back to a different account. What should you do?', ['Tell your bank and let it handle the return', 'Send it back quickly', 'Keep it'], 'It may be a mule-recruitment or double-pull scam.'], ['What is the best protection against paying the wrong account?', ['Checking the account name before sending', 'Sending a test payment of everything', 'Using cash'], '']],
+  quiz: [['Someone messages to say they sent you money by mistake and asks you to send it back to a different account. What should you do?', ['Tell your bank and let it handle the return', 'Send it back quickly', 'Keep it'], 'It may be a mule-recruitment or double-pull scam.'], ['What is the best protection against paying the wrong account?', ['Checking the account name before sending', 'Sending a test payment of everything', 'Using cash'], 'A name check can reveal a wrong account before the money leaves, when fixing it is easiest.']],
   see: ['account-identifiers', 'instant-payments', 'upi', 'escalation']
 },
 'bank-dispute-ops': {
@@ -84,7 +84,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Automation', '<p>Large issuers now pre-fill disputes from transaction data, ask customers structured questions in the app, auto-resolve small claims, and route only complex cases to people. Networks run pre-dispute services that let merchants refund before a chargeback is ever filed.</p>']
   ],
   facts: [['Two rulebooks', 'Consumer law and network rules'], ['Network filing window', 'About 120 days, typically'], ['Escalation', 'Pre-arbitration, then network arbitration'], ['When the bank pays', 'Refunded by law, but no valid chargeback']],
-  quiz: [['A bank refunds a customer under the law, but its chargeback fails because the payment passed 3-D Secure. Who carries the loss?', ['The bank', 'The merchant', 'The customer'], ''], ['Why does the classification step matter so much?', ['It decides which legal duties and network reason codes apply', 'It sets the interest rate', 'It decides the card design'], '']],
+  quiz: [['A bank refunds a customer under the law, but its chargeback fails because the payment passed 3-D Secure. Who carries the loss?', ['The bank', 'The merchant', 'The customer'], 'The legal duty to the customer remains, but authentication shifts chargeback liability away from the merchant.'], ['Why does the classification step matter so much?', ['It decides which legal duties and network reason codes apply', 'It sets the interest rate', 'It decides the card design'], 'A wrong category can apply the wrong deadlines, protections and evidence requirements to the whole case.']],
   see: ['ch36', 'ch30', 'merchant-disputes', 'ch28']
 },
 'merchant-disputes': {
@@ -98,7 +98,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Why merchants lose winnable cases', '<p>Missing the response deadline. Sending evidence that does not match the reason code. Not having delivery confirmation or the customer’s acceptance of terms. And not having the data at all, because nobody kept it.</p>']
   ],
   facts: [['Cost of a dispute', 'Sale + fee + time + ratio'], ['Cheapest exit', 'Refund at the alert stage'], ['Response deadline', 'About 30–45 days'], ['Visa merchant threshold', '1.5% and at least 1,500 cases a month, in most regions (April 2026)']],
-  quiz: [['A merchant wins a chargeback. Does it still count against its dispute ratio?', ['Yes, in most monitoring programmes', 'No, wins are removed', 'Only above a set amount'], ''], ['What is the single cheapest way to cut friendly fraud?', ['A recognisable statement descriptor with a contact number', 'Higher prices', 'Blocking international cards'], '']],
+  quiz: [['A merchant wins a chargeback. Does it still count against its dispute ratio?', ['Yes, in most monitoring programmes', 'No, wins are removed', 'Only above a set amount'], 'Monitoring counts disputes raised, not just those lost, so preventing them matters more than winning them.'], ['What is the single cheapest way to cut friendly fraud?', ['A recognisable statement descriptor with a contact number', 'Higher prices', 'Blocking international cards'], 'Many customers dispute charges they simply do not recognise, and a clear name lets them ask you first.']],
   see: ['ch30', 'bank-dispute-ops', 'stored-credentials', 'ch28']
 },
 'consumer-law': {
@@ -111,7 +111,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Store policies versus the law', '<p>A shop’s return policy can give you more than the law, never less. “No refunds” signs do not remove statutory rights for faulty goods in the UK, EU, India or Australia.</p>']
   ],
   reg: { in: 'Use the National Consumer Helpline (1915 or the NCH app) for mediation, then the consumer commissions online through e-Daakhil. District commissions handle claims up to ₹50 lakh.', us: 'State attorneys general and consumer protection offices handle complaints; small claims court is often the practical route for modest amounts.', uk: 'Citizens Advice can help, and Trading Standards enforce the law. Many sectors have alternative dispute resolution schemes; small claims court is online.', au: 'State and territory fair trading agencies (and the ACCC) handle complaints; tribunals such as NCAT or VCAT hear small claims cheaply.' },
-  quiz: [['A shop’s sign says “no refunds”. Your new kettle breaks after a week. Do you have a right to a remedy?', ['Yes, statutory rights cannot be removed by a sign', 'No, the sign applies', 'Only with the original box'], 'True in the UK, EU, India and Australia. In the US, it depends on warranties and state law.'], ['Why does paying by credit card help when a seller goes bust?', ['A card dispute can recover money the seller can no longer return', 'The seller’s insurer pays', 'It does not help'], '']],
+  quiz: [['A shop’s sign says “no refunds”. Your new kettle breaks after a week. Do you have a right to a remedy?', ['Yes, statutory rights cannot be removed by a sign', 'No, the sign applies', 'Only with the original box'], 'True in the UK, EU, India and Australia. In the US, it depends on warranties and state law.'], ['Why does paying by credit card help when a seller goes bust?', ['A card dispute can recover money the seller can no longer return', 'The seller’s insurer pays', 'It does not help'], 'The card route gives you another source of repayment when the failed seller cannot refund you.']],
   see: ['rights-by-method', 'escalation', 'ch15', 'why-consumers-lose']
 },
 'escalation': {
@@ -124,7 +124,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Other levers', '<p>Regulators do not resolve individual cases but track complaints, and a pattern can trigger action. Public reviews and social media sometimes speed a response, but they are not a substitute for the formal route and can complicate it if you misstate facts.</p>']
   ],
   facts: [['Start with', 'A written complaint with a reference number'], ['Then', R.ombudsman], ['Typical wait before escalating', R.ombWait], ['Cost', 'Free for consumers']],
-  quiz: [['What should a complaint letter end with?', ['A specific request and a reply deadline', 'A threat to go to the media', 'A summary of your feelings'], ''], ['Why ask for a final response in writing?', ['It starts the regulated clock and is needed to escalate to the ombudsman', 'It is polite', 'It speeds up the refund automatically'], '']],
+  quiz: [['What should a complaint letter end with?', ['A specific request and a reply deadline', 'A threat to go to the media', 'A summary of your feelings'], 'Stating what you want and by when makes the complaint actionable and easy to follow up.'], ['Why ask for a final response in writing?', ['It starts the regulated clock and is needed to escalate to the ombudsman', 'It is polite', 'It speeds up the refund automatically'], 'A written final answer records the firm’s position, which you can then take to the ombudsman.']],
   see: ['ch16', 'why-consumers-lose', 'consumer-law', 'bank-dispute-ops']
 }
 });
@@ -145,7 +145,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   facts: [['Report to', 'Your bank, and 1930 or cybercrime.gov.in'], ['Window from 1 January 2027', '5 calendar days'], ['Earlier transactions', '3 working days'], ['Decision', '45 days; 60 if cross-border'], ['Compensation', '85% of net loss, up to ₹25,000, once; loss up to ₹50,000']],
   reg: { in: 'These are Reserve Bank of India rules. Check the date of your transaction before quoting them to your bank.', us: 'These rules are India only. In the US, report to your bank at once: the windows and caps under Regulation E and card law are different.', uk: 'These rules are India only. In the UK, unauthorised payments and authorised scams have their own rules.', au: 'These rules are India only. In Australia, start with your bank; AFCA handles unresolved complaints.' },
   myth: [['I have three days, so I can wait until Monday', 'Report the same day. Delay gives the money time to move, and your share of a loss can run until you report.']],
-  quiz: [['A fraud happens on 10 January 2027. How long is the key reporting window for zero liability on a third-party breach?', ['Five calendar days', 'Three working days', 'Thirty days'], ''], ['What must you do, besides telling your bank, to qualify for the one-time compensation?', ['Report to 1930 or the cybercrime portal', 'File a court case', 'Pay a processing fee'], 'Both reports are needed within five calendar days.']],
+  quiz: [['A fraud happens on 10 January 2027. How long is the key reporting window for zero liability on a third-party breach?', ['Five calendar days', 'Three working days', 'Thirty days'], 'The new framework counts calendar days, so weekends and holidays no longer pause the reporting window.'], ['What must you do, besides telling your bank, to qualify for the one-time compensation?', ['Report to 1930 or the cybercrime portal', 'File a court case', 'Pay a processing fee'], 'Both reports are needed within five calendar days.']],
   see: ['scam-recovery', 'ch37', 'escalation', 'scam-reimbursement']
 }
 });
