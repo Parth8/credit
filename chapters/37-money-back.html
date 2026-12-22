@@ -22,20 +22,30 @@
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 8px; margin-top: 8px; }
-.pick button { padding: 10px; border-radius: var(--r-md); border: 1.5px solid var(--border-strong); background: var(--white); font-size: .86rem; font-weight: 600; text-align: left; transition: all .2s; min-height: 48px; }
+.pick button { padding: 10px; border-radius: var(--r-md); border: 1.5px solid var(--border-strong); background: var(--white); font-size: .86rem; font-weight: 600; text-align: left; transition: transform .2s; min-height: 48px; }
+.pick button:active { transform: scale(.97); }
 .pick button span { font-size: 1.2rem; margin-right: 6px; }
 .pick button.on { border-color: var(--electric); background: var(--electric-soft); color: var(--electric); }
 .shield { display: flex; gap: 6px; margin-block: 10px; }
 .shield i { flex: 1; height: 14px; border-radius: 7px; background: var(--parchment); transition: background .4s; }
-.verdict3 { border-radius: var(--r-lg); padding: clamp(16px, 3vw, 26px); border: 2px solid var(--border-strong); background: var(--paper); transition: background .4s, border-color .4s; }
+.verdict3 { scroll-margin-top: calc(var(--nav-h) + 8px); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 26px); border: 2px solid var(--border-strong); background: var(--paper); transition: background .4s, border-color .4s; }
 .verdict3.l3 { background: var(--success-soft); border-color: var(--success); } .verdict3.l2 { background: var(--gold-soft); border-color: var(--gold); }
 .verdict3.l1 { background: var(--warm-soft); border-color: var(--warm); } .verdict3.l0 { background: var(--danger-soft); border-color: var(--danger); }
 .verdict3 h3 { font: 800 var(--step-2)/1.15 var(--font-display); margin-block: 6px 10px; }
 .verdict3 ol { margin: 8px 0 0 1.2em; } .verdict3 li + li { margin-top: 6px; }
 .grid9 { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 620px; }
 .grid9 th, .grid9 td { padding: 6px; text-align: center; border-bottom: 1px dashed var(--border-strong); }
-.grid9 th { font: 400 .62rem var(--font-mono); text-transform: uppercase; color: var(--ink-faint); } .grid9 td:first-child { text-align: left; font-weight: 600; }
-.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.grid9 th { font: 400 .75rem var(--font-mono); text-transform: uppercase; color: var(--ink-faint); } .grid9 td:first-child { text-align: left; font-weight: 600; }
+.dot { font: 1.05rem/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: .85rem; }
+.done1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; margin-top: 8px; border-radius: var(--r-md); border: 1.5px solid var(--electric); background: var(--electric-soft); font-weight: 600; text-align: left; }
+.done1 small { font-size: .78rem; color: var(--electric); }
+[hidden] { display: none !important; }
+.verdict3.go { animation: rise .3s var(--ease-out); }
+.strip { position: fixed; inset-inline: 0; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); z-index: 89; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; border: 0; border-top: 2px solid; background: var(--paper); font-size: .86rem; font-weight: 600; text-align: left; transition: transform .25s var(--ease-out), opacity .25s; }
+.strip.off { transform: translateY(100%); opacity: 0; pointer-events: none; }
+@media (min-width: 700px) { .strip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .verdict3.go { animation: none; } .strip { transition: none; } }
 .scroll { overflow-x: auto; margin-inline: calc(-1 * clamp(18px, 3.4vw, 40px)); padding-inline: clamp(18px, 3.4vw, 40px); }
 </style>
 </head>
@@ -51,8 +61,8 @@
   <h2 class="h2">How did you pay, and <em>what went wrong</em>?</h2>
   <div class="stage split">
     <div>
-      <label class="h4">1 · I paid with</label><div class="pick" id="pm"></div>
-      <label class="h4" style="display:block;margin-top:20px">2 · What happened</label><div class="pick" id="pb"></div>
+      <div class="h4">1 · I paid with</div><div class="pick" id="pm" role="group" aria-label="I paid with"></div>
+      <div class="h4" style="margin-top:20px">2 · What happened</div><div class="pick" id="pb" role="group" aria-label="What happened"></div>
     </div>
     <div class="sticky"><div class="verdict3" id="out" aria-live="polite"></div></div>
   </div>
@@ -62,7 +72,8 @@
   <div class="eyebrow">The whole picture</div>
   <h2 class="h2">Protection at a glance.</h2>
   <div class="stage"><div class="scroll"><table class="grid9" id="grid"></table></div>
-    <p class="small faint" style="margin-top:10px">● strong · ● partial · ● weak · ● none. Your rights against the seller under consumer law exist on top of all of these.</p></div>
+    <div class="legend" id="legend"></div>
+    <p class="small faint" style="margin-top:6px">Your rights against the seller under consumer law exist on top of all of these.</p></div>
 </section>
 
 <section class="sec">
@@ -82,8 +93,10 @@
   <p>Most people who lose a dispute lose it before it starts: wrong payment method, late report, no evidence. Read the guides in the Disputes track for the full rules.</p>
 </aside>
 </div></main>
+<button class="strip off" id="strip" hidden></button>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -112,9 +125,17 @@ function first(m, p) {
   return ['Write to the seller first, with a clear deadline. Keep the reply, or the silence.', `Then raise a dispute with your ${m === 'dd' ? 'bank' : 'card or payment provider'}, naming the reason: ${{ nd: 'not received', fa: 'not as described', su: 'cancelled recurring payment', bu: 'not received (merchant insolvent)' }[p]}.`];
 }
 const EVID = { un: 'The alert or statement line, and a note of when you noticed', nd: 'Order confirmation, promised delivery date, tracking, your messages', fa: 'Photos or video, the original listing, your messages', sc: 'Every message, number, website and payment reference', su: 'The cancellation confirmation, with its date', bu: 'Order confirmation and any administrator or insolvency notice' };
-let pm = 'cc', pb = 'nd';
-const btns = (el, arr, cur) => $(el).innerHTML = arr.map(([k, ic, l]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}"><span>${ic}</span>${l}</button>`).join('');
+let pm = null, pb = null, open = {};
+const ic = e => DCC.icon ? DCC.icon.of(e) : e;
+const GLYPH = ['✕', '○', '◐', '●'];
+const btns = (el, arr, cur) => { const x = arr.find(a => a[0] === cur); $(el).style.display = x && !open[el] ? 'block' : '';
+  $(el).innerHTML = x && !open[el] ? `<button class="done1" data-edit><span>${ic(x[1])} ${x[2]}</span><small>change</small></button>`
+    : arr.map(([k, e, l]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}"><span>${ic(e)}</span>${l}</button>`).join(''); };
+// letter for the letter builder, only where there is someone to write to
+const letter = () => ['ca', 'gc'].includes(pm) ? null : pb === 'un' ? 'unauthorised' : ['bt', 'ip'].includes(pm) ? (pb === 'sc' ? 'scam' : null) : 'goods';
 function out() {
+  const o = $('#out'), st = $('#strip');
+  if (!pm || !pb) { o.className = 'verdict3'; o.innerHTML = `<div class="eyebrow">Your position</div><p>${pm ? 'Now pick what happened.' : pb ? 'Now pick how you paid.' : 'Make both picks. Before you do, guess: would you get the money back?'}</p>`; st.hidden = true; return; }
   const lv = L[pm][pb], fam = ['cc', 'dc', 'wl', 'bn'].includes(pm) ? 'card' : pm === 'dd' ? 'dd' : ['bt', 'ip'].includes(pm) ? 'push' : null, f = first(pm, pb);
   const mN = M.find(x => x[0] === pm)[2], pN = P.find(x => x[0] === pb)[2];
   let extra = '';
@@ -122,17 +143,28 @@ function out() {
   if (pm === 'wl') extra = '<p class="small" style="margin-top:8px">Wallet protection usually covers purchases from businesses, not money sent to “friends and family”. Choosing that option to save a fee removes your protection.</p>';
   if (pm === 'bn') extra = '<p class="small" style="margin-top:8px">Raise it with the pay-later provider and ask them to pause repayments while it is investigated.</p>';
   if (['nd', 'fa', 'su', 'bu'].includes(pb)) extra += '<p class="small" style="margin-top:8px">Whatever you paid with, you still have <strong>consumer-law rights against the seller</strong>. See the refunds and returns guide.</p>';
-  const o = $('#out'); o.className = 'verdict3 l' + lv;
+  o.className = 'verdict3 l' + lv; void o.offsetWidth; o.classList.add('go');
+  const s = letter();
+  st.hidden = false; st.style.borderColor = LV[lv][1]; st.innerHTML = `<span><span class="dot" style="color:${LV[lv][1]}">${GLYPH[lv]}</span> ${LV[lv][0]} protection · ${mN}</span><span style="color:var(--electric);white-space:nowrap">see steps</span>`;
+  DCC.result && DCC.result(`Paid with ${mN}, “${pN}”: ${LV[lv][0].toLowerCase()} protection.`); DCC.markDone();
   o.innerHTML = `<span class="chip" style="background:${LV[lv][1]};color:#fff">${LV[lv][0]} protection</span><div class="shield">${[0, 1, 2].map(i => `<i style="background:${i < lv ? LV[lv][1] : ''}"></i>`).join('')}</div>
     <h3>${pN}</h3><p class="mono faint" style="margin:-4px 0 12px">Paid with: ${mN}</p>
     <div class="eyebrow">Do this first</div><ol>${f.map(x => `<li>${t(x)}</li>`).join('')}</ol>
     <div class="eyebrow" style="margin-top:14px">Evidence to gather</div><p class="small">${EVID[pb]}.</p>
-    ${fam ? `<div class="eyebrow" style="margin-top:14px">Deadlines</div><p class="small">${DL[fam]}</p>` : ''}${extra}`;
+    ${fam ? `<div class="eyebrow" style="margin-top:14px">Deadlines</div><p class="small">${DL[fam]}</p>` : ''}${extra}
+    ${s ? `<div class="row" style="margin-top:16px"><a class="btn btn--primary" href="../letters.html?s=${s}&r=${rid}">Write the letter →</a><a class="btn btn--ghost" href="../letters.html?s=rejected&r=${rid}">Already refused?</a></div>` : ''}`;
 }
-btns('#pm', M, pm); btns('#pb', P, pb); out();
-$('#pm').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pm = b.dataset.k; btns('#pm', M, pm); out(); L[pm][pb] >= 2 ? DCC.playSuccess() : DCC.playError(); DCC.markDone(); });
-$('#pb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pb = b.dataset.k; btns('#pb', P, pb); out(); DCC.playClick(); });
-$('#grid').innerHTML = `<thead><tr><th></th>${P.map(p => `<th>${p[1]}<br>${p[2]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><td>${m[1]} ${m[2]}</td>${P.map(p => `<td><span class="dot" title="${LV[L[m[0]][p[0]]][0]}" style="background:${LV[L[m[0]][p[0]]][1]}"></span></td>`).join('')}</tr>`).join('')}</tbody>`;
+const draw = () => { btns('#pm', M, pm); btns('#pb', P, pb); };
+draw(); out();
+const onPick = (el, set) => $(el).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-edit')) { open[el] = true; draw(); $(`${el} .on`).focus(); return; }
+  set(b.dataset.k); open[el] = false; draw(); out(); $(`${el} button`).focus({ preventScroll: true });
+  pm && pb ? (L[pm][pb] >= 2 ? DCC.playSuccess() : DCC.playError()) : DCC.playClick(); });
+onPick('#pm', k => pm = k); onPick('#pb', k => pb = k);
+$('#strip').onclick = () => $('#out').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' });
+new IntersectionObserver(([e]) => $('#strip').classList.toggle('off', e.intersectionRatio >= .3 || e.boundingClientRect.top > innerHeight && !(pm && pb)), { threshold: [0, .3] }).observe($('#out'));
+$('#legend').innerHTML = [3, 2, 1, 0].map(i => `<span><span class="dot" style="color:${LV[i][1]}" aria-hidden="true">${GLYPH[i]}</span> ${['Little or none', 'Weak', 'Partial', 'Strong'][i]}</span>`).join('');
+$('#grid').innerHTML = `<thead><tr><th></th>${P.map(p => `<th>${p[1]}<br>${p[2]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><td>${m[1]} ${m[2]}</td>${P.map(p => `<td><span class="dot" role="img" aria-label="${LV[L[m[0]][p[0]]][0]}" title="${LV[L[m[0]][p[0]]][0]}" style="color:${LV[L[m[0]][p[0]]][1]}">${GLYPH[L[m[0]][p[0]]]}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
 DCC.observe();
 }
 </script>

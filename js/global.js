@@ -1,18 +1,45 @@
 // ============================================================
-// DECODING CREDIT CARDS: Engine v3  (window.DCC)
-// region lens · progress memory · page chrome · shared interactions
+// DECODING CREDIT CARDS: Engine v4  (window.DCC)
+// region lens · earned progress · recall · page chrome · shared interactions
 // ============================================================
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   // own-property lookup: ids arrive from URLs and localStorage, so 'constructor' or '__proto__' must miss
   const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : undefined;
-  const kind = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
+  const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const REG = window.DCC_REGIONS;
+  const CAT = window.DCC_CATALOG || { domains: {}, guides: {}, tracks: {}, labDomain: {} };
+  const isId = s => /^ch\d+$/.test(s) ? +s.slice(2) >= 1 && +s.slice(2) <= CH.length : !!own(CAT.guides, s);
+  // one validator per stored key: returns the clean value, or undefined to reject. Also guards progress import.
+  const ints = (lo, hi) => v => Array.isArray(v) && v.length < 500 && v.every(n => Number.isInteger(n) && n >= lo && n <= hi) ? [...new Set(v)] : undefined;
+  const ids = ok => v => Array.isArray(v) && v.length < 2000 && v.every(s => typeof s === 'string') ? [...new Set(v.filter(ok))] : undefined;
+  const map = (ok, val) => v => plain(v) && Object.keys(v).length < 1000 && Object.values(v).every(val) ? Object.fromEntries(Object.entries(v).filter(([k]) => ok(k))) : undefined;
+  const short = n => s => typeof s === 'string' && s.length <= n;
+  const VALID = {
+    region: v => own(REG, v) ? v : undefined,
+    done: v => ints(1, CH.length)(v),
+    read: ids(s => !!own(CAT.guides, s)),
+    seen: ids(isId),
+    recall: map(isId, e => Array.isArray(e) && e.length === 2 && Number.isInteger(e[0]) && e[0] >= 0 && e[0] <= 3 && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 1e6),
+    track: v => v === null || own(CAT.tracks, v) ? v : undefined,
+    switches: ints(0, 99), pledge: ints(0, 99),
+    audit: map(short(20), short(20)),
+    name: v => short(80)(v) ? v : undefined,
+    mute: v => typeof v === 'boolean' ? v : undefined
+  };
   const store = {
-    // a stored value of a different type than the default (corrupt or tampered) falls back to the default
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem('dcc.' + k)); return v === null || (d != null && kind(v) !== kind(d)) ? d : v; } catch { return d; } },
+    // corrupt or tampered values fall back to the default
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem('dcc.' + k)); return (v === null ? undefined : own(VALID, k) ? VALID[k](v) : v) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('dcc.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
   };
+
+  // ---------- icons ----------
+  const ICONS = window.DCC_ICONS || {};
+  const svg = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  // accepts an icon name or a known emoji; anything else is returned as is
+  const icon = (name, cls) => { const n = own(ICONS, name) ? name : own(window.DCC_ICON_OF || {}, name); return n ? svg(n, cls) : name; };
+  icon.of = e => icon(e);
 
   // ---------- chapters ----------
   const CH = [
@@ -64,7 +91,6 @@
   const href = c => `${base}chapters/${c.slug}.html`;
 
   // ---------- region ----------
-  const REG = window.DCC_REGIONS;
   function guessRegion() {
     let tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* ignore */ }
@@ -104,25 +130,26 @@
     hits.forEach(nd => { nd.nodeValue = t(nd.nodeValue); });
   }
 
-  // ---------- progress ----------
-  const doneSet = new Set(store.get('done', []));
+  // ---------- progress: seen < passed (lab number in done, guide id in read) < kept (recalled later) ----------
+  const doneSet = new Set(store.get('done', [])), readSet = new Set(store.get('read', [])), seenSet = new Set(store.get('seen', []));
+  let memory = store.get('recall', {});
   const isDone = n => doneSet.has(n);
-  function markDone(n = chN) {
-    if (!n || doneSet.has(n)) return;
-    doneSet.add(n); store.set('done', [...doneSet]);
+  const itemDone = id => /^ch\d+$/.test(id) ? doneSet.has(+id.slice(2)) : readSet.has(id);
+  const state = id => itemDone(id) ? (own(memory, id)?.[0] >= 2 ? 'kept' : 'passed') : seenSet.has(id) ? 'seen' : 'new';
+  const markSeen = id => { if (isId(id) && !seenSet.has(id)) { seenSet.add(id); store.set('seen', [...seenSet]); } };
+  function markRead(id) { markSeen(id); if (readSet.has(id)) return; readSet.add(id); store.set('read', [...readSet]); }
+  function pass(n) {
+    if (doneSet.has(n)) return;
+    doneSet.add(n); store.set('done', [...doneSet]); markSeen('ch' + n);
     $$(`.toc a[data-n="${n}"]`).forEach(a => a.classList.add('done'));
   }
 
-  // ---------- catalog: labs + guides, tracks, reading progress ----------
-  const CAT = window.DCC_CATALOG || { domains: {}, guides: {}, tracks: {}, labDomain: {} };
-  const readSet = new Set(store.get('read', []));
+  // ---------- catalog: labs + guides, tracks ----------
   const item = id => {
     if (/^ch\d+$/.test(id)) { const c = CH[+id.slice(2) - 1]; return c && { id, type: 'lab', title: c.title, desc: c.desc, mins: c.mins, domain: CAT.labDomain[c.n], href: href(c), n: c.n }; }
     const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
   };
   const allItems = () => [...CH.map(c => item('ch' + c.n)), ...Object.keys(CAT.guides).map(item)];
-  const itemDone = id => /^ch\d+$/.test(id) ? doneSet.has(+id.slice(2)) : readSet.has(id);
-  function markRead(id) { if (readSet.has(id)) return; readSet.add(id); store.set('read', [...readSet]); }
   const track = id => { const t = own(CAT.tracks, id); return t && { id, icon: t[0], title: t[1], who: t[2], items: t[3].map(item).filter(Boolean) }; };
   const setTrack = id => store.set('track', id || null);
   // "next in track" block for the bottom of a lab or guide
@@ -130,8 +157,79 @@
     const tr = track(store.get('track', null)); if (!tr) return '';
     const i = tr.items.findIndex(x => x.id === curId); if (i < 0) return '';
     const nx = tr.items[i + 1], done = tr.items.filter(x => itemDone(x.id)).length;
-    return `<div class="track-next"><div><span class="mono">${tr.icon} TRACK · ${tr.title.toUpperCase()} · STEP ${i + 1} OF ${tr.items.length}</span><div class="meter"><i style="width:${done / tr.items.length * 100}%"></i></div></div>
+    return `<div class="track-next"><div><span class="mono">${icon(tr.icon)} TRACK · ${tr.title.toUpperCase()} · STEP ${i + 1} OF ${tr.items.length}</span><div class="meter"><i style="width:${done / tr.items.length * 100}%"></i></div></div>
       <div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Next: ${nx.title} →</a>` : `<a class="btn btn--primary" href="${base}tracks.html?t=${tr.id}">Track complete ✓</a>`}<a class="btn btn--ghost btn--sm" href="${base}tracks.html?t=${tr.id}">Track overview</a></div></div>`;
+  }
+
+  // ---------- spaced recall ----------
+  const BOXES = [1, 3, 7, 21];
+  const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
+  const loads = {};
+  const load = src => loads[src] || (loads[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + src; s.onload = ok; s.onerror = () => { delete loads[src]; no(new Error('Could not load ' + src)); }; document.head.appendChild(s); }));
+  const shuffled = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  async function bank() {
+    await Promise.all(['kb/recall-guides.js', 'kb/recall-labs.js'].map(load));
+    return (window.DCC_RECALL || []).filter(r => item(r[0])).map(([id, q, opts, why]) => {
+      const it = item(id);
+      return { id, q: t(pick(q)), opts: shuffled(pick(opts).map((o, i) => ({ t: t(o), ok: i === 0 }))), why: t(pick(why)), title: it.title, href: it.href, domain: it.domain };
+    });
+  }
+  async function due() {
+    const day = today(), pool = (await bank()).filter(x => itemDone(x.id) && !(own(memory, x.id)?.[1] > day));
+    pool.sort((a, b) => (own(memory, a.id)?.[1] ?? 1e6) - (own(memory, b.id)?.[1] ?? 1e6));
+    const out = [], used = {};
+    while (out.length < 5 && pool.length) { // oldest first, spread across subjects
+      const least = Math.min(...pool.map(x => used[x.domain] || 0)), k = pool.findIndex(x => (used[x.domain] || 0) === least), [x] = pool.splice(k, 1);
+      used[x.domain] = least + 1; out.push(x);
+    }
+    return out;
+  }
+  function answer(id, ok) {
+    if (!isId(id)) return null;
+    const day = today(), prev = own(memory, id);
+    // a right answer before the due day changes nothing, so a box cannot be farmed
+    if (!(ok && prev && prev[1] > day)) { const box = ok ? Math.min((prev ? prev[0] : 0) + 1, 3) : 0; memory = { ...memory, [id]: [box, day + BOXES[box]] }; store.set('recall', memory); }
+    return { box: memory[id][0], days: memory[id][1] - day };
+  }
+  const stats = () => { const all = Object.values(memory), day = today(), later = all.map(e => e[1] - day).filter(d => d > 0); return { asked: all.length, kept: all.filter(e => e[0] >= 2).length, boxes: BOXES.map((_, i) => all.filter(e => e[0] === i).length), nextDays: later.length ? Math.min(...later) : null }; };
+  const recall = { bank, due, answer, stats };
+
+  // ---------- export / import / reset ----------
+  const KEYS = Object.keys(VALID), PROGRESS = ['done', 'read', 'seen', 'recall', 'track', 'switches', 'pledge', 'audit', 'name'];
+  function reload() { [[doneSet, 'done'], [readSet, 'read'], [seenSet, 'seen']].forEach(([set, k]) => { set.clear(); store.get(k, []).forEach(x => set.add(x)); }); memory = store.get('recall', {}); }
+  function exportProgress() {
+    const data = {};
+    KEYS.forEach(k => { const v = store.get(k); if (v !== undefined) data[k] = v; });
+    const file = { app: 'decoding-credit-cards', v: 1, data }, a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
+    a.download = 'decoding-cards-progress.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return file;
+  }
+  // replaces progress with the file's; rejects the whole file if anything in it is malformed
+  async function importProgress(file) {
+    const bad = () => { throw new Error('That file is not a progress export from this site.'); };
+    if (!file || file.size > 2e5) bad();
+    let o; try { o = JSON.parse(await file.text()); } catch { bad(); }
+    if (!plain(o) || o.app !== 'decoding-credit-cards' || o.v !== 1 || !plain(o.data)) bad();
+    const clean = Object.entries(o.data).map(([k, v]) => { const c = own(VALID, k) && VALID[k](v); if (!own(VALID, k) || c === undefined) bad(); return [k, c]; });
+    resetProgress(); clean.forEach(([k, v]) => store.set(k, v)); reload();
+  }
+  function resetProgress() { try { PROGRESS.forEach(k => localStorage.removeItem('dcc.' + k)); } catch { /* private mode */ } reload(); }
+
+  // ---------- payoff: one month-by-month calculation for lab 06, home and toolbox ----------
+  // mode 'min' | 'fixed' | 'full'; opts { apr, fixed, minPct, minFloor, tax }
+  function payoff(balance, mode = 'min', { apr = R.apr, fixed = 0, minPct = R.minPct, minFloor = R.minFloor, tax = R.feeTax } = {}) {
+    if (mode === 'full') return { months: 1, interest: 0, first: balance, total: balance, series: [balance, 0] };
+    const r = apr / 1200; let bal = balance, interest = 0, months = 0, first = 0; const series = [balance];
+    while (bal > .5 && months < 720) {
+      const i = bal * r * (1 + tax);
+      const pay = mode === 'min' ? Math.min(bal + i, Math.max(minFloor, rid === 'au' ? bal * minPct / 100 : bal * minPct / 100 + i)) : Math.min(fixed, bal + i);
+      if (!months) first = pay;
+      if (mode !== 'min' && pay <= i + .01) return { never: true, months: Infinity, interest: i, first: pay, series: [] };
+      interest += i; bal += i - pay; months++; series.push(Math.max(bal, 0));
+    }
+    return { months, interest, first, total: balance + interest, series };
   }
 
   // ---------- sound + haptics ----------
@@ -194,17 +292,19 @@
   }
 
   // ---------- chrome ----------
+  let picker, drawer, lastFocus;
+  // native dialog: focus trap and Escape come free; focus goes back to the opener on close
   function sheet(cls, title, body) {
-    const s = document.createElement('div');
-    s.className = 'sheet ' + cls; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title);
+    const s = document.createElement('dialog');
+    s.className = 'sheet ' + cls; s.setAttribute('aria-label', title);
     s.innerHTML = `<div class="sheet-head"><b>${title}</b><button class="nav-btn" data-close aria-label="Close">✕</button></div>${body}`;
+    s.addEventListener('close', () => { if (lastFocus && !$('dialog[open]')) { lastFocus.focus({ preventScroll: true }); lastFocus = null; } });
     document.body.appendChild(s); return s;
   }
-  let scrim, picker, drawer, lastFocus;
-  function openSheet(s) { closeSheets(); lastFocus = document.activeElement; scrim.classList.add('open'); s.classList.add('open'); const f = $('button, a', s); f && f.focus({ preventScroll: true }); }
-  function closeSheets() { $$('.sheet.open').forEach(s => s.classList.remove('open')); scrim && scrim.classList.remove('open'); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); lastFocus = null; }
+  const closeSheets = () => $$('dialog.sheet[open]').forEach(s => s.close());
+  function openSheet(s) { const from = lastFocus || document.activeElement; closeSheets(); lastFocus = from; s.showModal(); }
   const openRegions = () => openSheet(picker), openChapters = () => openSheet(drawer);
-  const tocHtml = () => `<nav class="toc">${CH.map(c => `${c.n === 1 || CH[c.n - 2].part !== c.part ? `<div class="toc-part">${PARTS[c.part]}</div>` : ''}<a href="${href(c)}" data-n="${c.n}" class="${c.n === chN ? 'here' : ''} ${isDone(c.n) ? 'done' : ''}"><span class="n">${c.roman}</span><span class="t">${c.title}</span><span class="s">✓</span></a>`).join('')}</nav>`;
+  const tocHtml = () => `<nav class="toc" aria-label="All labs">${CH.map(c => `${c.n === 1 || CH[c.n - 2].part !== c.part ? `<div class="toc-part">${PARTS[c.part]}</div>` : ''}<a href="${href(c)}" data-n="${c.n}" class="${c.n === chN ? 'here' : ''} ${state('ch' + c.n) === 'new' ? '' : isDone(c.n) ? 'done' : 'seen'}"><span class="n">${c.roman}</span><span class="t">${c.title}</span><span class="s">✓</span></a>`).join('')}</nav>`;
 
   function toast(html, ms = 7000) {
     const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.innerHTML = html;
@@ -213,69 +313,158 @@
     setTimeout(kill, ms); el.addEventListener('click', kill); return el;
   }
 
+  const soundHtml = () => `${icon(muted ? 'mute' : 'sound')}<span>Sound ${muted ? 'off' : 'on'}</span>`;
+  const LINKS = [['index.html', 'card', 'Home'], ['library.html', 'book', 'Library'], ['map.html', 'map', 'Map'], ['toolbox.html', 'tools', 'Toolbox'], ['letters.html', 'letter', 'Letters'], ['tracks.html', 'rails', 'Tracks'], ['glossary.html', 'search', 'Glossary']];
+
   function buildChrome() {
+    const main = $('main');
+    if (main) { main.id = main.id || 'main'; main.tabIndex = -1; }
     const nav = document.createElement('header');
     nav.className = 'nav';
     nav.innerHTML = `<a class="nav-brand" href="${base}index.html" aria-label="Decoding Credit Cards, home">Decoding<i> · Credit Cards</i> <span>※</span></a>
       <div class="nav-actions">
-        <button class="nav-btn region" data-open="regions" aria-label="Region: ${R.name}. Change">${R.flag} <span>${R.label}</span> ▾</button>
-        <button class="nav-btn" data-mute aria-label="Toggle sound">${muted ? '🔇' : '🔊'}</button>
-        <a class="nav-btn nav-lib" href="${base}library.html" aria-label="Library">📚 <span class="lbl">Library</span></a>
-        <button class="nav-btn" data-open="chapters" aria-label="Menu and all chapters">☰ <span class="lbl">Menu</span></button>
+        <button class="nav-btn region" data-open="regions" aria-label="Region: ${R.name}. Change">${icon('globe')}<span>${R.label}</span></button>
+        ${[['library.html', 'book', 'Library'], ['map.html', 'map', 'Map'], ['toolbox.html', 'tools', 'Toolbox']].map(([u, i, l]) => `<a class="nav-btn nav-wide" href="${base}${u}">${icon(i)}<span>${l}</span></a>`).join('')}
+        <button class="nav-btn" data-open="chapters" aria-label="Menu">${icon('menu')}<span class="lbl">Menu</span></button>
       </div>`;
     document.body.prepend(nav);
     const line = document.createElement('div'); line.className = 'progress-line'; document.body.prepend(line);
+    if (main) document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#${main.id}">Skip to content</a>`);
     addEventListener('scroll', () => {
       nav.classList.toggle('scrolled', scrollY > 24);
       const max = document.documentElement.scrollHeight - innerHeight;
       line.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
     }, { passive: true });
 
-    scrim = document.createElement('div'); scrim.className = 'scrim'; document.body.appendChild(scrim);
-    picker = sheet('picker', 'Choose your edition', Object.values(REG).map(r =>
-      `<button class="region-opt ${r.id === rid ? 'on' : ''}" data-region="${r.id}"><span class="flag">${r.flag}</span><span><b>${r.name}</b><small>${r.sub}</small></span></button>`).join('') +
-      `<p class="small muted" style="padding:14px 20px">Every example, amount, law and regulator on the site switches to the edition you pick.</p>`);
-    drawer = sheet('drawer', 'Menu', `<nav class="menu-links"><a href="${base}index.html">🏠 Home</a><a href="${base}tracks.html">🛤️ Learning tracks</a><a href="${base}library.html">📚 Library</a><a href="${base}glossary.html">🔤 Glossary</a></nav>` + tocHtml());
+    picker = sheet('picker', 'Choose your edition', `<div class="region-grid">${Object.values(REG).map(r =>
+      `<button class="region-opt ${r.id === rid ? 'on' : ''}" data-region="${r.id}" aria-pressed="${r.id === rid}"><b>${r.name}</b><small>${r.sub}</small></button>`).join('')}</div>
+      <p class="small muted sheet-note">Every example, amount, law and regulator on the site switches to the edition you pick.</p>`);
+    drawer = sheet('drawer', 'Menu', `<nav class="menu-links" aria-label="Tools">${LINKS.map(([u, i, l]) => `<a href="${base}${u}">${icon(i)}<span>${l}</span></a>`).join('')}<button data-mute aria-pressed="${muted}">${soundHtml()}</button></nav>` + tocHtml());
+    drawer.addEventListener('click', e => { if (e.target.closest('a')) drawer.close(); });
 
     document.addEventListener('click', e => {
+      if (e.target.matches('dialog.sheet')) return e.target.close(); // the backdrop
       const b = e.target.closest('[data-open],[data-close],button[data-region],[data-mute]');
-      if (e.target === scrim) return closeSheets();
       if (!b) return;
       if (b.dataset.open === 'regions') openRegions();
       else if (b.dataset.open === 'chapters') openChapters();
       else if ('close' in b.dataset) closeSheets();
       else if (b.dataset.region) setRegion(b.dataset.region);
-      else if ('mute' in b.dataset) { muted = !muted; store.set('mute', muted); $$('[data-mute]').forEach(x => x.textContent = muted ? '🔇' : '🔊'); if (!muted) playClick(); }
+      else if ('mute' in b.dataset) { muted = !muted; store.set('mute', muted); $$('[data-mute]').forEach(x => { x.innerHTML = soundHtml(); x.setAttribute('aria-pressed', muted); }); if (!muted) playClick(); }
     });
-    addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
 
     const foot = document.createElement('footer');
     foot.className = 'footer';
     foot.innerHTML = `<div class="footer-brand">Decoding · Credit Cards <span>※</span></div>
       <p>No tracking · No ads · No card recommendations · Free forever</p>
-      <p>${R.flag} ${R.name} edition · figures checked ${R.asOf}. General education, not financial advice: rules and rates change, so confirm with your issuer.</p>
+      <p>${R.name} edition · figures checked ${R.asOf}. General education, not financial advice: rules and rates change, so confirm with your issuer.</p>
       <div class="hand">Built with love, coffee (and Claude) by <a href="https://parth8.github.io/portfolio/" target="_blank" rel="noopener">Parth</a></div>
       <div class="footer-links"><a href="https://linkedin.com/in/aggarwalparth" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://parth8.github.io/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a><a href="https://parthaggarwal8.medium.com/" target="_blank" rel="noopener">Medium ↗</a></div>`;
     document.body.appendChild(foot);
 
+    // .on is how every page marks a chosen toggle; mirror it for screen readers
+    const press = () => $$('.seg button, button.tile, .filters button').forEach(b => {
+      if (b.hasAttribute('aria-expanded') || !(b.hasAttribute('aria-pressed') || b.parentElement.querySelector(':scope > .on'))) return;
+      const v = String(b.classList.contains('on'));
+      if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v);
+    });
+    new MutationObserver(press).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
+    const link = document.createElement('link'); link.rel = 'manifest'; link.href = base + 'manifest.webmanifest'; document.head.appendChild(link);
+    if (location.protocol === 'https:' && navigator.serviceWorker) navigator.serviceWorker.register(base + 'sw.js').catch(() => { /* offline copy is optional */ });
+
     if (chN) buildChapter();
-    if (guessed) { store.set('region', rid); setTimeout(() => toast(`${R.flag} Showing the ${R.name} edition <button data-open="regions">Change</button>`), 900); }
+    if (guessed) { store.set('region', rid); setTimeout(() => toast(`Showing the ${R.name} edition <button data-open="regions">Change</button>`), 900); }
+  }
+
+  // ---------- earning a lab: reach the checkpoint AND do the work ----------
+  let cp, worked = false, reached = false, onScreen = false, stamped = false, outcome = '';
+  function markDone(n = chN) {
+    if (!n) return;
+    if (n !== chN || !cp) return pass(n);
+    worked = true; settle();
+  }
+  function result(s) { outcome = String(s); const el = $('.cp-result'); if (el) el.textContent = outcome; }
+  function settle() {
+    if (!reached) return;
+    const had = doneSet.has(chN);
+    if (worked && !had) { pass(chN); if (onScreen) stamp(true); else cp.dataset.fresh = ''; }
+    else if (had) { if (!stamped && onScreen) stamp('fresh' in cp.dataset); }
+    else if (!$('.cp-todo', cp)) $('.row', cp).insertAdjacentHTML('beforebegin', '<div class="cp-todo"><p><b>You’ve read it. Do the lab to earn it.</b></p><button class="btn btn--outline" data-cp-back>Back to the lab</button></div>');
+  }
+  function stampSvg(roman, label) {
+    const a = 'M 22 80 A 58 58 0 0 1 138 80', b = 'M 14 80 A 66 66 0 0 0 146 80', seed = Math.ceil(Math.random() * 90);
+    return `<svg class="stamp" viewBox="0 0 160 160" role="img" aria-label="${label}" style="--rot:${(Math.random() * 16 - 8).toFixed(1)}deg">
+      <defs><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><path id="st-a" d="${a}"/><path id="st-b" d="${b}"/></defs>
+      <g filter="url(#ink)" fill="currentColor"><g fill="none" stroke="currentColor"><circle cx="80" cy="80" r="76" stroke-width="3.5"/><circle cx="80" cy="80" r="71" stroke-width="1"/><circle cx="80" cy="80" r="46" stroke-width="1.5"/></g>
+      <text class="stamp-ring"><textPath href="#st-a" startOffset="50%" text-anchor="middle">DECODING CARDS</textPath></text><text class="stamp-ring"><textPath href="#st-b" startOffset="50%" text-anchor="middle">★ PASSED ★</textPath></text>
+      <text class="stamp-num" x="80" y="${roman.length > 4 ? 88 : 92}" text-anchor="middle" style="font-size:${roman.length > 4 ? 24 : 36}px">${roman}</text></g></svg>`;
+  }
+  function thud() {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + .16;
+      o.frequency.setValueAtTime(130, at); o.frequency.exponentialRampToValueAtTime(45, at + .16);
+      g.gain.setValueAtTime(.22, at); g.gain.exponentialRampToValueAtTime(.001, at + .22);
+      o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + .24);
+      setTimeout(() => buzz(28), 160);
+    } catch { /* no audio */ }
+  }
+  function stamp(fresh) {
+    stamped = true;
+    const c = CH[chN - 1];
+    $('.cp-todo', cp)?.remove(); $('.cp-slot', cp)?.remove();
+    cp.classList.add('earned'); if (fresh) cp.classList.add('press');
+    cp.insertAdjacentHTML('afterbegin', `<div class="cp-moment">${stampSvg(c.roman, `Stamped: lab ${c.roman} passed`)}<p class="cp-result" aria-live="polite"></p></div>`);
+    $('.cp-result', cp).textContent = outcome || (fresh ? `You did it. ${c.title} is yours.` : 'Already stamped. This one is yours.');
+    if (fresh) { thud(); askRecall('ch' + chN); }
+  }
+  async function askRecall(id) {
+    let q; try { q = (await bank()).find(x => x.id === id); } catch { return; }
+    if (!q) return;
+    $('.row', cp).insertAdjacentHTML('beforebegin', `<div class="cp-recall"><h4>One to remember</h4><p>${q.q}</p>${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABC'[k]}</b><span>${o.t}</span></button>`).join('')}<div class="cp-why" aria-live="polite"></div></div>`);
+    $('.cp-recall', cp).addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.classList.contains('locked')) return;
+      const o = q.opts[+b.dataset.k], res = answer(id, o.ok);
+      $$('.cp-recall .opt', cp).forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : x === b ? 'wrong' : 'dim'); });
+      o.ok ? playSuccess() : playError();
+      $('.cp-why', cp).innerHTML = `<div class="fb ${o.ok ? 'good' : 'bad'}"><p>${q.why}</p><p class="mono">Comes back ${res.days === 1 ? 'tomorrow' : `in ${res.days} days`}.</p></div>`;
+    });
+  }
+  // five different controls, used for real, also count as doing the lab
+  function watchWork() {
+    const touched = new Set(), goal = +document.body.dataset.goal || 5;
+    const note = e => {
+      if (!e.isTrusted || worked) return;
+      const el = e.target.closest?.('button,input,select,textarea,summary,[role=button],[tabindex="0"]');
+      if (!el || !el.closest('main') || el.closest('.checkpoint,.ch-nav,.track-next,[data-quiz]')) return;
+      touched.add(el.id || `${el.className}|${el.getAttribute('aria-label') || el.textContent.slice(0, 40) || [...el.parentElement.children].indexOf(el)}`);
+      if (touched.size >= goal) markDone();
+    };
+    document.addEventListener('click', note, true); document.addEventListener('input', note, true);
+    document.addEventListener('flowend', () => markDone(), true);
   }
 
   function buildChapter() {
     const c = CH[chN - 1], prev = CH[chN - 2], next = CH[chN];
     const head = $('.ch-head');
-    head && head.insertAdjacentHTML('afterbegin', `<div class="ch-meta"><b>Chapter ${c.roman}</b><span>${c.n} of ${CH.length} · ~${c.mins} min · ${R.flag} ${R.label}</span></div>`);
-    const cp = $('.checkpoint');
-    if (cp) {
-      cp.classList.add('reveal');
-      cp.insertAdjacentHTML('afterbegin', `<div class="icon">${cp.dataset.icon || '※'}</div>`);
-      cp.insertAdjacentHTML('beforeend', `<div class="row"><a class="btn btn--ghost" href="${base}index.html#chapters">← all chapters</a>${next
-        ? `<a class="btn btn--primary btn--lg" href="${next.slug}.html">Chapter ${next.roman}: ${next.title} →</a>`
-        : `<a class="btn btn--primary btn--lg" href="${base}index.html">Back to the start →</a>`}</div>`);
-      new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { markDone(); o.disconnect(); } }), { threshold: .6 }).observe(cp);
-    }
+    head && head.insertAdjacentHTML('afterbegin', `<div class="ch-meta"><b>Chapter ${c.roman}</b><span>${c.n} of ${CH.length} · ~${c.mins} min · ${R.label}</span></div>`);
+    cp = $('.checkpoint');
     const wrap = $('main .wrap') || $('main');
+    if (cp) {
+      const tr = track(store.get('track', null)), i = tr ? tr.items.findIndex(x => x.id === 'ch' + chN) : -1, nx = i >= 0 && tr.items[i + 1];
+      const [to, label] = nx ? [nx.href, `Next: ${nx.title}`] : next ? [`${next.slug}.html`, `Chapter ${next.roman}: ${next.title}`] : [`${base}map.html`, 'See your map'];
+      cp.classList.add('reveal');
+      cp.insertAdjacentHTML('afterbegin', `<div class="cp-slot" aria-hidden="true">${icon('stamp')}</div>`);
+      cp.insertAdjacentHTML('beforeend', `<div class="row"><a class="btn btn--primary btn--lg" href="${to}">${label} →</a><a class="btn btn--ghost" href="${base}library.html?k=lab">All labs</a></div>`);
+      cp.addEventListener('click', e => { if (e.target.closest('[data-cp-back]')) ($('main .stage') || wrap).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
+      new IntersectionObserver(es => es.forEach(e => {
+        onScreen = e.isIntersecting;
+        if (onScreen) { reached = true; markSeen('ch' + chN); settle(); }
+      }), { threshold: .2 }).observe(cp);
+      watchWork();
+    }
     wrap.insertAdjacentHTML('beforeend', trackNav('ch' + chN));
     wrap.insertAdjacentHTML('beforeend', `<nav class="ch-nav" aria-label="Chapter navigation">
       <a href="${prev ? prev.slug + '.html' : base + 'index.html'}"><small>← ${prev ? 'Previous' : 'Back'}</small><b>${prev ? prev.title : 'Home'}</b></a>
@@ -294,18 +483,19 @@
     const n = nodes.length, pos = k => (k + .5) / n * 100 + '%';
     el.classList.add('flow');
     el.innerHTML = `<div class="flow-track" style="--n:${n}"><div class="flow-line"></div><div class="flow-seg"></div><div class="flow-pkt"></div>
-      ${nodes.map(([ic, nm, role]) => `<div class="flow-node"><i>${ic}</i><b>${nm}</b><small>${role || ''}</small></div>`).join('')}</div>
+      ${nodes.map(([ic, nm, role]) => `<div class="flow-node"><i>${icon.of(ic)}</i><b>${nm}</b><small>${role || ''}</small></div>`).join('')}</div>
       <div class="flow-say panel" aria-live="polite"><span class="hand">press play ▶</span></div>
       <div class="row row--between flow-ctl"><span class="dots">${steps.map(() => '<i></i>').join('')}</span>
       <div class="row"><button class="btn btn--ghost btn--sm" data-f="back" disabled>← back</button><button class="btn btn--outline btn--sm" data-f="play">▶ play</button><button class="btn btn--primary btn--sm" data-f="next">next →</button></div></div>`;
     const pkt = $('.flow-pkt', el), seg = $('.flow-seg', el), nodesEl = $$('.flow-node', el);
+    // positions are custom properties so CSS can run the track across (wide) or down (phone)
+    const place = (e, k, v) => e.style.setProperty(k, v);
     const go = k => {
       if (k < 0 || k >= steps.length) return; i = k; const st = steps[k];
-      const a = Math.min(st.from, st.to), b = Math.max(st.from, st.to);
-      seg.style.left = pos(a); seg.style.width = `calc(${pos(b)} - ${pos(a)})`; seg.dataset.kind = st.kind || 'req';
+      place(seg, '--a', pos(Math.min(st.from, st.to))); place(seg, '--b', pos(Math.max(st.from, st.to))); seg.dataset.kind = st.kind || 'req';
       pkt.dataset.kind = st.kind || 'req'; pkt.textContent = st.tag || '';
-      pkt.style.transition = 'none'; pkt.style.left = pos(st.from); pkt.style.opacity = 1;
-      requestAnimationFrame(() => requestAnimationFrame(() => { pkt.style.transition = ''; pkt.style.left = pos(st.to); }));
+      pkt.style.transition = 'none'; place(pkt, '--p', pos(st.from)); pkt.style.opacity = 1;
+      requestAnimationFrame(() => requestAnimationFrame(() => { pkt.style.transition = ''; place(pkt, '--p', pos(st.to)); }));
       nodesEl.forEach((x, j) => { x.classList.toggle('lit', (st.lit || [st.from, st.to]).includes(j)); x.classList.toggle('bad', st.kind === 'fail' && j === st.to); });
       $('.flow-say', el).innerHTML = `<div class="row" style="margin-bottom:6px"><span class="chip is-accent">${k + 1} / ${steps.length}</span><b class="h4">${st.title}</b></div><p class="small">${t(st.body)}</p>`;
       $$('.dots i', el).forEach((d, j) => d.className = j < k ? 'done' : j === k ? 'on' : '');
@@ -317,23 +507,25 @@
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
       if (f === 'next') { stop(); go(i + 1 >= steps.length ? 0 : i + 1); } else if (f === 'back') { stop(); go(i - 1); }
       else if (timer) stop(); else { if (i >= steps.length - 1) i = -1; go(i + 1); b.textContent = '❚❚ pause'; timer = setInterval(() => go(i + 1), calm ? 1200 : 2600); } });
-    return { go, reset() { stop(); i = -1; pkt.style.opacity = 0; seg.style.width = 0; nodesEl.forEach(x => x.classList.remove('lit', 'bad')); } };
+    return { go, reset() { stop(); i = -1; pkt.style.opacity = 0; place(seg, '--a', pos(0)); place(seg, '--b', pos(0)); nodesEl.forEach(x => x.classList.remove('lit', 'bad')); } };
   }
 
   // ---------- shared quiz runner ----------
   // items: [{ kicker, title, body, opts:[{t, ok, why}], explain }]
   function quiz(el, { items, label = 'Round', nextLabel = 'Next →', endLabel = 'See result →', onEnd, onAnswer, shuffle }) {
-    let i = 0, score = 0; const marks = [];
+    let i = 0, score = 0, first = true; const marks = [];
+    el.dataset.quiz = '';
     if (shuffle) items.forEach(q => { for (let k = q.opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q.opts[k], q.opts[j]] = [q.opts[j], q.opts[k]]; } });
     const show = () => {
-      if (i >= items.length) return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; show(); });
+      if (i >= items.length) { if (chN && el.closest('main')) markDone(); return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; show(); }); }
       const q = items[i];
       el.innerHTML = `<div class="row row--between" style="margin-bottom:18px"><span class="mono faint">${label} ${i + 1} of ${items.length}</span>
           <span class="dots">${items.map((_, k) => `<i class="${k === i ? 'on' : marks[k] === true ? 'done' : marks[k] === false ? 'bad' : ''}"></i>`).join('')}</span></div>
         ${q.kicker ? `<div class="eyebrow c-accent">${q.kicker}</div>` : ''}<h3 class="h3">${q.title}</h3>${q.body ? `<div class="quiz-body">${q.body}</div>` : ''}
         <div class="quiz-opts" style="margin-top:20px" role="group" aria-label="Answers">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABCDEF'[k]}</b><span>${o.t}</span></button>`).join('')}</div>
         <div aria-live="polite" class="quiz-fb"></div>`;
-      el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      if (!first) el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      first = false;
     };
     el.addEventListener('click', e => {
       const b = e.target.closest('.opt'); const nx = e.target.closest('[data-next]');
@@ -354,7 +546,8 @@
 
   // ---------- boot ----------
   window.DCC = { $, $$, R, rid, regions: REG, chapters: CH, money, num, t, pick, setRegion, openRegions, openChapters, localize, observe, fillAll,
-    isDone, markDone, catalog: CAT, item, allItems, itemDone, markRead, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
+    isDone, markDone, markSeen, markRead, state, result, recall, payoff, icon, exportProgress, importProgress, resetProgress,
+    catalog: CAT, item, allItems, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
   localize();
   buildChrome();
   fillAll(); observe();

@@ -25,6 +25,16 @@
 .pbar i { flex: 1; height: 6px; border-radius: 3px; background: var(--parchment); transition: background .4s; }
 .pbar i.on { background: var(--electric); } .pbar i.done { background: var(--success); }
 .clock { font: 400 var(--step--1) var(--font-mono); color: var(--ink-faint); }
+.case { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.case .pbar { flex: 0 0 110px; margin: 0; }
+.trail { list-style: none; padding: 0; margin: 0 0 12px; }
+.trail li { font-size: .88rem; padding: 4px 0; border-bottom: 1px dashed var(--border-strong); color: var(--ink-muted); }
+.trail li::before { content: '✓ '; color: var(--success); font-weight: 700; }
+.now, .nope { animation: rise .3s var(--ease-out); }
+.now { margin-bottom: 14px; }
+.moves { display: grid; gap: 8px; margin-top: 8px; }
+.moves .opt { min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { .now, .nope { animation: none; } }
 </style>
 </head>
 <body data-ch="12">
@@ -42,6 +52,7 @@
 <section class="sec">
   <div class="eyebrow">Pick a situation</div>
   <h2 class="h2">What <em>went wrong</em>?</h2>
+  <p class="lede">Pick one, then run it yourself. A move in the wrong order costs days.</p>
   <div class="grid" id="cases" style="--min:210px;margin-top:22px"></div>
   <div class="stage" id="flow" hidden></div>
 </section>
@@ -64,10 +75,12 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
-const { $, $$, R, rid, t, pick } = DCC;
+const { $, $$, R, t, pick } = DCC;
+const ic = e => DCC.icon ? DCC.icon.of(e) : e;
 $('#rights').innerHTML = pick({
   in: [['Unauthorised use', 'For transactions from <strong>1 January 2027</strong>: zero liability if the bank was at fault, or if you report a third-party breach within <strong>5 calendar days</strong>. Credit cards get a provisional credit within 5 days, and the bank must decide within 45 days (60 for cross-border). Earlier transactions follow the 2017 rules: 3 working days to report, credit within 10 working days, settled within 90 days.'], ['Goods and services', 'A chargeback under Visa, Mastercard or RuPay rules, usually within 120 days of the purchase or expected delivery. This is a network rule, not a law.'], ['If the bank stalls', 'After 30 days without a satisfactory answer, complain free to the RBI Integrated Ombudsman at cms.rbi.org.in, within the next 90 days.']],
   us: [['Unauthorised use', 'The Fair Credit Billing Act caps your liability at <strong>$50</strong>; every major network makes it zero.'], ['Billing errors and non-delivery', 'Dispute in writing within <strong>60 days</strong> of the statement that shows the charge. The issuer must acknowledge within 30 days and resolve within two billing cycles. You need not pay the disputed amount meanwhile.'], ['Poor quality', 'For purchases over $50 you may also raise “claims and defenses” against the issuer after trying the merchant in good faith. By law this covers purchases in your home state or within 100 miles, and only the amount you have not yet paid. Unresolved? File with the CFPB.']],
@@ -102,20 +115,43 @@ const C = [
     ['Block the merchant', 'Ask the issuer to stop future charges from that merchant' + pick({ in: ', and delete the e-mandate in the bank’s mandate hub; RBI rules require a 24-hour pre-debit alert on recurring payments.', us: '. Do not rely on a new card number: networks pass updated numbers to subscription merchants automatically.', uk: '. You have a legal right to cancel a continuous payment authority directly with your card provider.', au: '. Banks must act on a request to cancel a recurring card payment.' }), '5 minutes'],
     ['Outcome', 'Refund for the charges after cancellation, and no more billing.', 'Refund + stop']]]
 ];
-$('#cases').innerHTML = C.map((c, i) => `<button class="tile" data-i="${i}"><span class="tile-icon">${c[0]}</span><span class="tile-name">${c[1]}</span><span class="tile-sub">${c[2]}</span></button>`).join('');
-let ci = -1, si = 0;
+$('#cases').innerHTML = C.map((c, i) => `<button class="tile" data-i="${i}" aria-pressed="false"><span class="tile-icon">${ic(c[0])}</span><span class="tile-name">${c[1]}</span><span class="tile-sub">${c[2]}</span></button>`).join('');
+// per case: why each later step cannot come earlier, and one move that hurts
+const WHY = [
+  [['', 'Lock the card first, so nothing more goes out while you are on the phone.', 'There is no temporary credit until the issuer has your report.', 'The issuer cannot investigate a report it has not had.'],
+    ['Wait and see whether it reverses itself', 'Every day you wait counts against you: report deadlines run, and more charges can follow.']],
+  [['', 'The issuer will ask whether you gave the merchant a chance. Do that first.', 'Provisional credit only follows a filed dispute.', 'The merchant is asked for proof only once a dispute exists.'],
+    ['Report it as a charge you never made', 'You did make it. A false “unauthorised” claim is checked against login and delivery records, and you lose.']],
+  [['', 'Record the evidence first, before anything is sent back or the listing changes.', 'The issuer wants your photos and the seller’s refusal, which you do not have yet.', 'Sending it back before the dispute is on file leaves you nothing to attach it to.'],
+    ['Throw the item away', 'You usually have to return the goods, or show you tried. Without them the claim is weak.']],
+  [['', 'Capture your proof of cancelling first: the notice and the dispute both lean on it.', 'Give one written notice first: it shows you tried the merchant.', 'Blocking is the follow-up to a filed dispute.'],
+    ['Just ask for a new card number', 'A new number may not stop it: networks can pass updated numbers to subscription merchants.']]
+];
+const ODDS = ['Shaky', 'Fair', 'Strong'];
+let ci = -1, si = 0, lost = 0, slips = 0, nope = '', moves = [];
+const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function draw() {
-  const c = C[ci], s = c[3][si], last = si === c[3].length - 1;
+  const c = C[ci], n = c[3].length - 1, over = si >= n, odds = Math.max(1, 3 - slips), s = c[3][over ? n : si - 1];
   $('#flow').hidden = false;
-  $('#flow').innerHTML = `<div class="pbar">${c[3].map((_, k) => `<i class="${k < si ? 'done' : k === si ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="row row--between"><span class="eyebrow c-accent" style="margin:0">${c[0]} ${c[1]} · ${last ? 'outcome' : 'step ' + (si + 1) + ' of ' + (c[3].length - 1)}</span><span class="clock">⏱ ${s[2]}</span></div>
-    <h3 class="h3" style="margin-block:12px 10px">${s[0]}</h3><p aria-live="polite">${t(s[1])}</p>
-    <div class="row row--between" style="margin-top:22px"><button class="btn btn--ghost" data-a="pick">↺ different situation</button><div class="row">${si ? '<button class="btn btn--outline" data-a="back">← back</button>' : ''}<button class="btn btn--primary" data-a="next">${last ? 'done ✓' : 'next →'}</button></div></div>`;
+  $('#flow').innerHTML = `<div class="case"><span class="eyebrow c-accent" style="margin:0">${ic(c[0])} ${c[1]} · ${over ? 'outcome' : si + ' of ' + n + ' done'}</span>
+      <span class="clock">Days lost: <b>${lost}</b> · case: <b>${ODDS[odds - 1]}</b></span><span class="pbar" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < odds ? (odds === 3 ? 'done' : 'on') : ''}"></i>`).join('')}</span></div>
+    <ul class="trail">${c[3].slice(0, over ? n : Math.max(0, si - 1)).map(x => `<li>${x[0]}</li>`).join('')}</ul>
+    <div aria-live="polite">${s ? `<div class="now"><h3 class="h4">${s[0]} <span class="clock">· ${s[2]}</span></h3><p class="small" style="margin-top:6px">${t(s[1])}</p></div>` : ''}${nope ? `<div class="callout is-danger nope">${nope}</div>` : ''}</div>
+    ${over ? '' : `<div class="h4" style="margin-top:14px">${si ? 'What comes next?' : 'What do you do first?'}</div><div class="moves">${moves.filter(k => k < 0 || k >= si).map(k => `<button class="opt" data-k="${k}"><span>${k < 0 ? WHY[ci][1][0] : c[3][k][0]}</span></button>`).join('')}</div>`}
+    <div class="row" style="margin-top:18px"><button class="btn btn--ghost" data-a="pick">↺ different situation</button></div>`;
 }
-$('#cases').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; ci = +b.dataset.i; si = 0; $$('#cases .tile').forEach((x, k) => x.classList.toggle('on', k === ci)); draw(); DCC.playClick(); $('#flow').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-$('#flow').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, n = C[ci][3].length;
-  if (a === 'back') si--; else if (a === 'next' && si < n - 1) si++; else { if (a === 'next') { $$('#cases .tile')[ci].classList.add('done'); DCC.playSuccess(); if ($$('#cases .tile.done').length === C.length) DCC.markDone(); } $('#flow').hidden = true; $$('#cases .tile').forEach(x => x.classList.remove('on')); $('#cases').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  draw(); si === n - 1 ? DCC.playSuccess() : DCC.playClick(); });
+const sc = (el, block) => el.scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block });
+$('#cases').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; ci = +b.dataset.i; si = lost = slips = 0; nope = ''; moves = mix([...C[ci][3].slice(0, -1).keys(), -1]);
+  $$('#cases .tile').forEach((x, k) => { x.classList.toggle('on', k === ci); x.setAttribute('aria-pressed', k === ci); }); draw(); DCC.playClick(); sc($('#flow'), 'start'); });
+$('#flow').addEventListener('click', e => {
+  if (e.target.closest('[data-a]')) { $('#flow').hidden = true; $$('#cases .tile').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', false); }); sc($('#cases'), 'center'); return; }
+  const b = e.target.closest('.opt'); if (!b) return; const k = +b.dataset.k, c = C[ci], n = c[3].length - 1;
+  if (k === si) { si++; nope = ''; } else { slips++; lost += 3; nope = `<b>${k < 0 ? 'That hurts your case' : 'Too soon'} · 3 days gone</b>${k < 0 ? WHY[ci][1][1] : WHY[ci][0][k]}`; }
+  draw();
+  if (k !== si - 1) return DCC.playError();
+  if (si < n) return DCC.playClick();
+  $$('#cases .tile')[ci].classList.add('done'); DCC.playSuccess();
+  DCC.result && DCC.result(`You ran “${c[1]}” yourself and lost ${lost} days to ${slips} wrong move${slips === 1 ? '' : 's'}.`); DCC.markDone(); });
 DCC.observe();
 }
 </script>

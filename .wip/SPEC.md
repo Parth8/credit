@@ -58,3 +58,6 @@ Every one calls DCC.result(...) and DCC.markDone() when the core task is finishe
 
 ## W7 content
 kb/recall.js for all labs and guides (scenario based, answerable from that item, one clearly correct option), and the new guides listed in PROGRESS.md (catalog entries + track placement).
+
+## Engine as built (W1 done)
+payoff(balance, mode, {apr,fixed,minPct,minFloor,tax}) -> {months,interest,series,first,total} or {never:true} · recall item {id,q,opts:[{t,ok}] shuffled,why,title,href,domain}; recall.answer(id,ok)->{box,days}; recall.stats()->{asked,kept,boxes,nextDays} sync · exportProgress() downloads; importProgress(file) rejects with Error · resetProgress() (caller confirms) · markSeen(id) · state(id) · icon(name)

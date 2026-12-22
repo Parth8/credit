@@ -21,19 +21,21 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
-.journey { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 18px; }
-.journey div { text-align: center; padding: 8px 4px; border-radius: var(--r-md); background: var(--paper); font-size: clamp(.58rem, 2vw, .8rem); line-height: 1.25; transition: background .4s; }
+.journey { scroll-margin-top: calc(var(--nav-h) + 8px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 18px; }
+.journey div { text-align: center; padding: 8px 1px; border-radius: var(--r-md); background: var(--paper); font-size: .75rem; min-width: 0; line-height: 1.25; transition: background .4s; }
 .journey div i { display: block; font-style: normal; font-size: 1.3rem; }
 .journey .on { background: var(--electric-soft); font-weight: 700; } .journey .ok { background: var(--success-soft); }
-.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-top: 14px; }
-.chipbtn { text-align: left; padding: 14px; border-radius: var(--r-md); border: 1.5px solid var(--border-strong); background: var(--white); transition: all .25s var(--ease-out); width: 100%; }
-.chipbtn b { display: block; font: 700 1rem var(--font-display); } .chipbtn small { color: var(--ink-muted); font-size: .84rem; }
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; margin-top: 14px; }
+.chipbtn { text-align: left; padding: 12px 14px; min-height: 48px; border-radius: var(--r-md); border: 1.5px solid var(--border-strong); background: var(--white); transition: transform .2s var(--ease-out); width: 100%; }
+.chipbtn b { display: block; font: 700 1rem var(--font-display); } .chipbtn small { display: none; color: var(--ink-muted); font-size: .84rem; }
+.chipbtn.locked small { display: block; }
+.chipbtn:active { transform: scale(.98); }
 .chipbtn.sel { border-color: var(--electric); background: var(--electric-soft); }
 .chipbtn.right { border-color: var(--success); background: var(--success-soft); } .chipbtn.wrong { border-color: var(--danger); background: var(--danger-soft); }
 .chipbtn.locked { pointer-events: none; }
 .map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
 .area { background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 14px; }
-.area h4 { font: 400 .66rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+.area h4 { font: 400 .75rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
 .area span { display: inline-block; margin: 3px 4px 3px 0; padding: 4px 9px; border-radius: 999px; background: var(--paper); font-size: .78rem; }
 .area span.lit { background: var(--electric); color: #fff; }
 </style>
@@ -69,6 +71,7 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -97,24 +100,38 @@ const ST = [
 ];
 let si = 0, score = 0;
 const all = Object.keys(SD);
+// what breaks when a needed domain is not wired in
+const GAP = {
+  'Party Reference Data Directory': 'there is no master record of who applied.', 'Party Lifecycle Management': 'nobody runs the checks, approvals or KYC.',
+  'Customer Offer': 'there is no offer for the customer to accept.', 'Customer Credit Rating': 'you are lending without assessing anyone.',
+  'Credit Card': 'there is no account to hold the limit, balance or statement.', 'Issued Device Administration': 'the customer never gets a card or PIN.',
+  'Card Authorization': 'no one says yes or no at the till.', 'Fraud Evaluation': 'out-of-pattern payments go through unchecked.',
+  'Card Clearing': 'cleared transactions from the network are never matched.', 'Card Financial Settlement': 'the money owed to the network is never settled.',
+  'Card Case': 'the dispute has nowhere to go.', 'Card Collections': 'overdue accounts are never chased.'
+};
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function journey() { $('#journey').innerHTML = ST.map((s, i) => `<div class="${i < si ? 'ok' : i === si ? 'on' : ''}"><i>${s[0]}</i>${s[1]}</div>`).join(''); }
 function step() {
   journey();
-  if (si >= ST.length) { $('#step').innerHTML = `<h3 class="h3">${score} of 12 <em>placed correctly</em>.</h3><p class="lede">Your card business runs on twelve BIAN service domains.</p>`; showMap(); DCC.playSuccess(); DCC.burstConfetti(); DCC.markDone(); return; }
-  const s = ST[si], decoys = shuffle(all.filter(x => !s[3].includes(x))).slice(0, 2), opts = shuffle([...s[3], ...decoys]);
+  if (si >= ST.length) { $('#step').innerHTML = `<h3 class="h3">${score} of 12 <em>placed correctly</em>.</h3><p class="lede">Your card business runs on twelve BIAN service domains.</p>`; showMap(); DCC.playSuccess(); DCC.result && DCC.result(`You wired ${score} of 12 domains correctly.`); DCC.markDone(); return; }
+  const s = ST[si], decoys = shuffle(all.filter(x => !s[3].includes(x))).slice(0, 3), opts = shuffle([...s[3], ...decoys]);
   $('#step').innerHTML = `<div class="eyebrow c-accent">Step ${si + 1} · ${s[1]}</div><h3 class="h3">${s[2]}</h3><p class="small muted" style="margin-top:6px">Pick the <strong>two</strong> service domains that do this work.</p>
-    <div class="chips">${opts.map(o => `<button class="chipbtn" data-o="${o}"><b>${o}</b><small>${SD[o]}</small></button>`).join('')}</div><div id="fb"></div>`;
+    <div class="chips">${opts.map(o => `<button class="chipbtn" data-o="${o}" aria-pressed="false"><b>${o}</b><small>${SD[o]}</small></button>`).join('')}</div><div id="fb"></div>`;
 }
 $('#step').addEventListener('click', e => {
   const nx = e.target.closest('[data-next]'); if (nx) { si++; step(); return; }
   const b = e.target.closest('.chipbtn'); if (!b) return;
-  b.classList.toggle('sel'); DCC.playClick();
+  if (b.classList.contains('locked')) return;
+  b.classList.toggle('sel'); b.setAttribute('aria-pressed', b.classList.contains('sel')); DCC.playClick();
   const sel = $$('.chipbtn.sel'); if (sel.length < 2) return;
   const s = ST[si]; let n = 0;
   $$('.chipbtn').forEach(x => { x.classList.add('locked'); const ok = s[3].includes(x.dataset.o); if (ok) x.classList.add('right'); else if (x.classList.contains('sel')) x.classList.add('wrong'); if (ok && x.classList.contains('sel')) n++; });
   score += n;
-  $('#fb').innerHTML = `<div class="fb ${n === 2 ? 'good' : 'bad'}"><div class="fb-title">${n === 2 ? '✓ Both right' : n === 1 ? 'One of two' : 'Not these'}</div><p>${s[3].map(x => `<strong>${x}</strong>: ${SD[x]}`).join('<br>')}</p><div class="row"><button class="btn btn--primary" data-next>${si < ST.length - 1 ? 'Next step →' : 'See the map →'}</button></div></div>`;
+  const wrong = sel.map(x => x.dataset.o).filter(x => !s[3].includes(x)), gaps = s[3].filter(x => !sel.some(y => y.dataset.o === x));
+  $('#fb').innerHTML = `<div class="fb ${n === 2 ? 'good' : 'bad'}"><div class="fb-title">${n === 2 ? '✓ Wired correctly' : n === 1 ? 'One wire is wrong' : 'Nothing connects'}</div>
+    ${n === 2 ? '<p>Both domains are in place.</p>' : `<p>${gaps.map(x => `Without <strong>${x}</strong>, ${GAP[x]}`).join('<br>')}</p><p style="margin-top:6px">${wrong.map(x => `<strong>${x}</strong> has another job: ${SD[x].charAt(0).toLowerCase() + SD[x].slice(1)}`).join('<br>')}</p>`}
+    <div class="row"><button class="btn btn--primary" data-next>${si < ST.length - 1 ? 'Next step →' : 'See the map →'}</button></div></div>`;
+  $('#fb').scrollIntoView({ block: 'nearest', behavior: DCC.calm ? 'auto' : 'smooth' });
   n === 2 ? DCC.playSuccess() : DCC.playError();
 });
 function showMap() {

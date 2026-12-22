@@ -28,12 +28,24 @@
 .headline em { font-style: italic; font-weight: 300; }
 .headline.bad em { color: var(--danger); } .headline.mid em { color: var(--gold); } .headline.good em { color: var(--success); }
 .chart { width: 100%; height: auto; display: block; margin-top: 18px; overflow: visible; }
-.chart text { font: 400 10px var(--font-mono); fill: var(--ink-faint); }
+.chart text { font: 400 17px var(--font-mono); fill: var(--ink-faint); }
+@media (min-width: 700px) { .chart text { font-size: 11px; } }
 .chart .min { fill: none; stroke: var(--danger); stroke-width: 2; stroke-dasharray: 5 4; opacity: .7; }
 .chart .you { fill: none; stroke: var(--electric); stroke-width: 3; stroke-linecap: round; }
 .chart .area { fill: var(--electric-soft); }
 .bar2 { display: flex; height: 34px; border-radius: 8px; overflow: hidden; font: 700 .72rem var(--font-mono); color: #fff; }
 .bar2 span { display: grid; place-items: center; white-space: nowrap; overflow: hidden; transition: width .6s var(--ease-out); }
+#mode button { min-height: 44px; }
+.guess-val { font: 800 clamp(3rem, 12vw, 5rem)/1 var(--font-display); letter-spacing: -.04em; color: var(--electric); font-variant-numeric: tabular-nums; }
+.race { display: grid; gap: 4px; margin: 16px 0 8px; font: 400 .8rem var(--font-mono); }
+.race i { display: block; height: 18px; border-radius: 4px; background: var(--electric); transform-origin: left; transition: transform .45s var(--ease-out); margin-bottom: 8px; }
+.race i.real { background: var(--danger); }
+.leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 .75rem var(--font-mono); color: var(--ink-muted); margin-top: 8px; }
+.leg i { display: inline-block; width: 18px; border-top: 3px solid var(--electric); vertical-align: middle; margin-right: 6px; }
+.leg i.m { border-top: 2px dashed var(--danger); }
+.mini { font: 700 .85rem var(--font-mono); background: var(--ink); color: var(--cream); border-radius: var(--r-md); padding: 10px 14px; }
+@media (max-width: 899px) { .mini { position: sticky; top: calc(var(--nav-h) + 4px); z-index: 3; margin-bottom: 14px; } }
+@media (min-width: 900px) { .mini { display: none; } }
 .vs { --min: 280px; }
 .vs .panel { border-top: 4px solid var(--c); background: var(--white); border-inline: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
 </style>
@@ -42,25 +54,32 @@
 <main class="ch"><div class="wrap">
 <header class="ch-head">
   <h1>The <em>Minimum Payment Trap</em></h1>
-  <p>The minimum payment was not designed to help you. It was designed to keep you paying. Drag the sliders and watch what it does to a perfectly ordinary balance.</p>
+  <p>The minimum payment was not designed to help you. It was designed to keep you paying. Make your guess first, then drag the sliders and watch what it does to a perfectly ordinary balance.</p>
 </header>
 
 <section class="sec">
   <div class="eyebrow" id="h-eyebrow"></div>
-  <h2 class="h2">Pay only the minimum and <em>this</em> is what happens.</h2>
-  <div class="grid horror" id="horror"></div>
-  <p class="lede" id="h-compare" style="margin-top:18px"></p>
+  <h2 class="h2">Guess how long {$debt} takes at the <em>minimum</em>.</h2>
+  <div class="field" style="margin-top:20px;max-width:520px"><div class="guess-val" id="g-v"></div><input type="range" id="guess" min="1" max="40" value="4" aria-label="Your guess in years"></div>
+  <button class="btn btn--primary btn--lg" id="lock">Lock in my guess</button>
+  <div id="truth" hidden>
+    <div class="race" aria-live="polite"><span id="r-you-t"></span><i id="r-you"></i><span id="r-real-t"></span><i class="real" id="r-real"></i></div>
+    <h3 class="h3" style="margin-top:20px">Pay only the minimum and <em>this</em> is what happens.</h3>
+    <div class="grid horror" id="horror"></div>
+    <p class="lede" id="h-compare" style="margin-top:18px"></p>
+  </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="sim" hidden>
   <div class="eyebrow">The simulator</div>
   <h2 class="h2">Now use <em>your own numbers</em>.</h2>
   <p class="lede">No calculate button. Touch a control and the line redraws. The dashed red line is the minimum-payment path; the blue line is you.</p>
   <div class="stage split split--r">
     <div>
+      <div class="mini" id="mini" aria-hidden="true"></div>
       <div class="field"><div class="field-top"><label for="bal">Balance you owe</label><span class="val" id="bal-v"></span></div><input type="range" id="bal"></div>
       <div class="field"><div class="field-top"><label for="apr">Interest rate (APR)</label><span class="val c-danger" id="apr-v"></span></div><input type="range" id="apr" class="is-danger" step="1"><div class="field-ends"><span id="apr-lo"></span><span>typical here: {aprTypical}</span><span id="apr-hi"></span></div></div>
-      <div class="field"><label>How will you pay?</label><div class="seg" id="mode" style="margin-top:6px"><button data-v="min" class="on">Minimum only</button><button data-v="fixed">Fixed amount</button><button data-v="full">In full</button></div></div>
+      <div class="field"><label>How will you pay?</label><div class="seg" id="mode" style="margin-top:6px"><button data-v="min" class="on" aria-pressed="true">Minimum only</button><button data-v="fixed" aria-pressed="false">Fixed amount</button><button data-v="full" aria-pressed="false">In full</button></div></div>
       <div class="field" id="fixed-wrap" hidden><div class="field-top"><label for="fix">Every month I pay</label><span class="val" id="fix-v"></span></div><input type="range" id="fix"></div>
       <p class="small faint" style="margin-top:18px" id="assume"></p>
     </div>
@@ -68,6 +87,7 @@
       <div class="eyebrow">If you keep doing this</div>
       <div class="headline" id="head"></div>
       <svg class="chart" id="chart" viewBox="0 0 400 190" role="img" aria-label="Balance over time"></svg>
+      <div class="leg" id="leg"></div>
       <div class="grid" style="--min:130px;margin-top:16px">
         <div class="stat"><div class="stat-k">Interest you pay</div><div class="stat-v c-danger" id="s-int"></div></div>
         <div class="stat"><div class="stat-k">Total repaid</div><div class="stat-v" id="s-tot"></div></div>
@@ -104,22 +124,15 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
 const tax = 1 + R.feeTax;
-// one month of the issuer's minimum-payment formula for this region
-const minDue = (bal, interest) => Math.min(bal + interest, Math.max(R.minFloor, rid === 'au' ? bal * R.minPct / 100 : bal * R.minPct / 100 + interest));
-function run(bal0, apr, mode, fixed) {
-  const r = apr / 1200; let bal = bal0, int = 0, m = 0, first = 0; const pts = [bal0];
-  while (bal > .5 && m < 720) {
-    const i = bal * r * tax; let pay = mode === 'min' ? minDue(bal, i) : Math.min(fixed, bal + i);
-    if (m === 0) first = pay;
-    if (pay <= i + .01 && mode !== 'min') return { never: true, first: pay, interest: i };
-    int += i; bal = bal + i - pay; m++; pts.push(Math.max(bal, 0));
-  }
-  return { months: m, int, first, pts, total: bal0 + int };
+function run(b, apr, mode, fixed) {
+  const o = DCC.payoff(b, mode, { apr, fixed });
+  return o.never ? o : { months: o.months, int: o.interest, pts: o.series, first: o.first, total: o.total };
 }
 const span = m => { if (m < 12) return `${m} month${m === 1 ? '' : 's'}`; const y = (m / 12).toFixed(1).replace('.0', ''); return `${y} year${y === '1' ? '' : 's'}`; };
 
@@ -136,6 +149,20 @@ $('#design-extra').innerHTML = pick({
   uk: 'The FCA’s “persistent debt” rules make issuers step in after 18–36 months of you paying more in interest than principal, which tells you how common it is',
   au: 'Statements must carry a minimum-repayment warning showing the years and interest involved: read it once' });
 
+const yrs = base.months / 12, gs = $('#guess'), sayY = n => `${n} year${n === 1 ? '' : 's'}`;
+const showG = () => $('#g-v').textContent = sayY(+gs.value);
+gs.max = Math.max(40, Math.ceil(yrs) + 5); gs.addEventListener('input', showG); showG();
+function reveal(g) {
+  $('#truth').hidden = false; $('#sim').hidden = false;
+  if (!g) return;
+  const top = Math.max(g, yrs), real = +yrs.toFixed(1);
+  $('#r-you-t').textContent = `Your guess: ${sayY(g)}`; $('#r-real-t').textContent = `At the minimum: ${span(base.months)}`;
+  for (const [id, v] of [['#r-you', g], ['#r-real', yrs]]) { const el = $(id); el.style.transform = 'scaleX(0)'; el.offsetWidth; el.style.transform = `scaleX(${v / top})`; }
+  DCC.markDone(); DCC.result && DCC.result(`You guessed ${sayY(g)}. It was ${real}.`);
+}
+$('#lock').onclick = () => { const g = +gs.value; gs.disabled = true; $('#lock').hidden = true; reveal(g); g >= yrs * .8 && g <= yrs * 1.2 ? DCC.playSuccess() : DCC.playError(); };
+if (location.hash) reveal();
+
 const bal = $('#bal'), apr = $('#apr'), fix = $('#fix'); let mode = 'min';
 const stepv = pick({ in: 1000, us: 100, uk: 50, au: 100 });
 bal.min = d0 / 10; bal.max = d0 * 10; bal.step = stepv; bal.value = d0;
@@ -143,13 +170,13 @@ apr.min = R.aprLow; apr.max = R.aprHigh; apr.value = R.apr; $('#apr-lo').textCon
 fix.min = stepv / 2; fix.max = d0 * 2; fix.step = stepv / 2; fix.value = alt;
 
 function chart(you, min) {
-  const W = 400, H = 150, L = 6, months = Math.max(min.pts.length, you.pts ? you.pts.length : 2, 13), top = Math.max(...min.pts);
+  const W = 400, H = 150, L = 22, months = Math.max(min.pts.length, you ? you.pts.length : 2, 13), top = Math.max(...min.pts);
   const x = i => L + i / (months - 1) * (W - L * 2), y = v => 8 + (1 - v / top) * H;
   const line = p => p.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-  const yrs = Math.ceil(months / 12), every = Math.max(1, Math.ceil(yrs / 6));
-  let ticks = ''; for (let k = 0; k <= yrs; k += every) ticks += `<text x="${x(Math.min(k * 12, months - 1))}" y="${H + 26}" text-anchor="middle">${k ? k + 'y' : 'now'}</text>`;
-  const yp = you.pts || [top, top];
-  $('#chart').innerHTML = `<line x1="${L}" x2="${W - L}" y1="${H + 8}" y2="${H + 8}" stroke="var(--border-strong)"/><path class="area" d="${line(yp)} L${x(yp.length - 1)} ${H + 8} L${L} ${H + 8}Z"/><path class="min" d="${line(min.pts)}"/><path class="you" d="${line(yp)}"/>${ticks}<text x="${W - L}" y="12" text-anchor="end">– you   - - minimum only</text>`;
+  const yrs = Math.ceil(months / 12), every = Math.max(1, Math.ceil(yrs / 4));
+  let ticks = ''; for (let k = 0; k <= yrs; k += every) ticks += `<text x="${x(Math.min(k * 12, months - 1))}" y="${H + 30}" text-anchor="middle">${k ? k + 'y' : 'now'}</text>`;
+  $('#chart').innerHTML = `<line x1="${L}" x2="${W - L}" y1="${H + 8}" y2="${H + 8}" stroke="var(--border-strong)"/>${you ? `<path class="area" d="${line(you.pts)} L${x(you.pts.length - 1)} ${H + 8} L${L} ${H + 8}Z"/>` : ''}<path class="min" d="${line(min.pts)}"/>${you ? `<path class="you" d="${line(you.pts)}"/>` : ''}${ticks}`;
+  $('#leg').innerHTML = `${you ? '<span><i></i>you</span>' : ''}<span><i class="m"></i>minimum only${mode === 'min' ? ' (that is you)' : ''}</span>`;
 }
 function update() {
   const b = +bal.value, a = +apr.value, f = +fix.value;
@@ -162,7 +189,7 @@ function update() {
     ins.className = 'callout is-danger'; ins.innerHTML = `<b>Debt spiral</b>${money(you.first)} a month does not even cover the ${money(you.interest)} of interest charged in month one. The balance grows every month you pay.`;
     $('#s-int').textContent = $('#s-tot').textContent = '∞'; $('#s-pay').textContent = money(you.first);
     $('#b-pri').style.width = '0%'; $('#b-int').style.width = '100%'; $('#b-pri').textContent = ''; $('#b-int').textContent = 'all interest';
-    chart({ pts: null }, min); return;
+    $('#mini').textContent = 'Never cleared: the balance grows'; chart(null, min); return;
   }
   const cls = you.months <= 1 ? 'good' : you.months <= 24 ? 'mid' : 'bad';
   head.className = 'headline ' + cls;
@@ -174,10 +201,11 @@ function update() {
   ins.innerHTML = mode === 'full' ? '<b>This is the way</b>Clear the statement balance by the due date and the interest is zero. You keep the rewards and the bank earns nothing from you.'
     : mode === 'min' ? `<b>The trap</b>Your first minimum is ${money(you.first)}, of which ${money(b * a / 1200 * tax)} is interest. And because the minimum shrinks as the balance shrinks, the finish line keeps moving away: <strong>${span(you.months)}</strong> and ${money(you.int)} in interest.`
     : `<b>A fixed payment changes everything</b>${money(f)} every month clears it in ${span(you.months)}, against ${span(min.months)} on the minimum, and saves <strong>${money(min.int - you.int)}</strong> in interest.`;
-  chart(you, min);
+  $('#mini').textContent = `${span(you.months)} · ${money(you.int)} interest`;
+  chart(mode === 'min' ? null : you, min);
 }
 document.addEventListener('input', e => e.target.type === 'range' && update());
-$('#mode').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; mode = bt.dataset.v; $$('#mode button').forEach(x => x.classList.toggle('on', x === bt)); mode === 'full' ? DCC.playSuccess() : DCC.playClick(); update(); });
+$('#mode').addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; mode = bt.dataset.v; $$('#mode button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); }); mode === 'full' ? DCC.playSuccess() : DCC.playClick(); update(); });
 update();
 
 $('#exits').innerHTML = pick({

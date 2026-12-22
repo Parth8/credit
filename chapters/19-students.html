@@ -26,13 +26,19 @@
 .dd { --min: 220px; margin-top: 16px; }
 .dd div { border-radius: var(--r-md); padding: 14px 16px; font-size: .92rem; }
 .dd .do { background: var(--success-soft); } .dd .dont { background: var(--danger-soft); }
-.dd b { display: block; font: 400 .7rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.dd b { display: block; font: 400 .75rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
 .dd .do b { color: var(--success); } .dd .dont b { color: var(--danger); }
 .pledge { background: var(--ink); color: var(--cream); border-radius: var(--r-lg); padding: clamp(22px, 4vw, 40px); }
 .pledge .sw { display: grid; grid-template-columns: 30px 1fr; gap: 12px; width: 100%; padding: 14px 4px; border-bottom: 1px solid rgba(255,255,255,.12); color: inherit; }
 .pledge .sw i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); display: grid; place-items: center; font-style: normal; color: transparent; font-weight: 700; transition: all .3s var(--ease-spring); }
 .pledge .sw.on i { background: var(--success); border-color: var(--success); color: #fff; transform: scale(1.15); }
 .pledge .sw.on span { opacity: .6; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); }
+.m90 { border-top: 1px solid var(--border-strong); padding-block: 14px; }
+.m90 .moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin-top: 10px; }
+.m90 .opt { min-height: 48px; }
+.after { animation: rise .3s var(--ease-out); margin-top: 10px; }
+.trend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 700 .8rem var(--font-mono); margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .after { animation: none; } }
 </style>
 </head>
 <body data-ch="19">
@@ -45,8 +51,15 @@
 <section class="sec">
   <div class="eyebrow">Step zero</div>
   <h2 class="h2">Which describes <em>you</em>?</h2>
-  <div class="seg" id="who" style="margin-top:20px"></div>
+  <div class="seg" id="who" style="margin-top:20px;flex-wrap:wrap"></div>
   <div class="stage" id="route" aria-live="polite"></div>
+</section>
+
+<section class="sec">
+  <div class="eyebrow">Before the advice</div>
+  <h2 class="h2">Live your first <em>90 days</em>.</h2>
+  <p class="lede">The card has a {$limit} limit. Three months, three calls. Make them before you read the playbook.</p>
+  <div class="stage" id="sim"></div>
 </section>
 
 <section class="sec">
@@ -71,6 +84,7 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -91,8 +105,8 @@ const ROUTE = pick({
         first: ['A no-annual-fee, low-rate card at a low limit', 'Ask for a limit of $1,000–$2,000 even if more is offered. Remember that any limit, used or not, reduces what a bank will lend you for a home.'],
         rebuild: ['A basic low-limit card, after checking your file', 'Get your free reports from Equifax and Experian. Repayment history clears after two years and defaults after five; then a small card paid in full rebuilds it.'] }
 });
-$('#who').innerHTML = WHO.map(([k, l], i) => `<button data-k="${k}" class="${i === 1 ? 'on' : ''}">${l}</button>`).join('');
-const route = k => { const r = ROUTE[k]; $$('#who button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#route').innerHTML = `<div class="eyebrow c-accent">Your way in · ${R.flag} ${R.name}</div><h3 class="h3">${r[0]}</h3><p style="margin-top:10px">${r[1]}</p>`; };
+$('#who').innerHTML = WHO.map(([k, l], i) => `<button data-k="${k}" class="${i === 1 ? 'on' : ''}" aria-pressed="${i === 1}">${l}</button>`).join('');
+const route = k => { const r = ROUTE[k]; $$('#who button').forEach(b => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k); }); $('#route').innerHTML = `<div class="eyebrow c-accent">Your way in · ${R.flag} ${R.name}</div><h3 class="h3">${r[0]}</h3><p style="margin-top:10px">${r[1]}</p>`; };
 $('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { route(b.dataset.k); DCC.playClick(); } }); route('first');
 
 $('#steps').innerHTML = [
@@ -103,11 +117,40 @@ $('#steps').innerHTML = [
   ['Read the statement <em>once a month</em>', 'Five minutes: every line, looking for charges you do not recognise, subscriptions you forgot, and fees. It catches fraud early and shows you where your money really goes.', 'A recurring five-minute calendar entry.', 'Waiting until something feels wrong. By then it is three months old.']
 ].map(([h, p, d, x], i) => `<div class="pstep reveal"><div class="n">0${i + 1}</div><div><h3 class="h3">${h}</h3><p style="margin-top:8px">${p}</p><div class="grid dd"><div class="do"><b>Do</b>${d}</div><div class="dont"><b>Don’t</b>${x}</div></div></div></div>`).join('');
 
+// [month, question, options: [label, score arrow, cost, why]]; first option is the good one
+const M = [
+  ['Month 1', 'Your first statement is coming. How do you set up payment?', [
+    ['Autopay the full statement balance', '↑', 'No interest', 'Paid on time and in full: the record starts clean and it costs nothing.'],
+    ['Autopay the minimum', '→', 'Interest on what you carry', 'You are on time, but the rest carries over and earns interest. That is the trap with a bow on it.'],
+    ['No autopay, I will remember', '↓', 'Late fee and interest', 'One forgotten due date and you pay for it; a late payment can reach your credit file.']]],
+  ['Month 2', 'You need something that costs most of the limit. What now?', [
+    [`Keep the balance under ${lim} when the statement closes`, '↑', 'No extra cost', 'Pay some early or wait: lenders see a card used lightly.'],
+    ['Put it all on and let the statement close near the limit', '↓', 'No fee, if paid in full', 'You may afford the bill, but the bureau still sees a card near its limit.']]],
+  ['Month 3', 'A friend says two more cards means more rewards. You?', [
+    ['Stay with one card', '↑', 'No extra cost', 'Three quiet months of one card paid on time is exactly what builds a record.'],
+    ['Apply for both this week', '↓', 'New fees possible', 'Several applications close together leave marks on your file and look like a need for credit.']]]
+];
+const sel = [];
+const sim = () => {
+  $('#sim').innerHTML = `${sel.length ? `<div class="trend">${sel.map((k, i) => { const a = M[i][2][k][1]; return `<span class="${a === '↑' ? 'c-success' : a === '↓' ? 'c-danger' : ''}" style="color:var(--${a === '↑' ? 'success' : a === '↓' ? 'danger' : 'ink-muted'})">${M[i][0]} score ${a}</span>`; }).join('')}</div>` : ''}
+    ${M.slice(0, sel.length + 1).map(([m, q, o], i) => { const k = sel[i], done = k !== undefined; return `<div class="m90"><div class="eyebrow c-accent">${m}</div><h3 class="h4">${q}</h3>
+      ${done ? `<div class="after callout ${o[k][1] === '↑' ? 'is-success' : o[k][1] === '↓' ? 'is-danger' : 'is-warm'}"><b>${o[k][0]}</b>Score ${o[k][1]} · ${o[k][2]}. ${o[k][3]}</div>`
+        : `<div class="moves">${o.map((x, j) => `<button class="opt" data-i="${i}" data-k="${j}"><span>${x[0]}</span></button>`).join('')}</div>`}</div>`; }).join('')}
+    ${sel.length === M.length ? `<div class="after"><h3 class="h3">${good()} of 3 months <em>built your record</em>.</h3><button class="btn btn--ghost" id="again" style="margin-top:10px">↺ live them again</button></div>` : ''}`;
+};
+const good = () => sel.filter(k => !k).length;
+$('#sim').addEventListener('click', e => {
+  if (e.target.closest('#again')) { sel.length = 0; sim(); return; }
+  const b = e.target.closest('.opt'); if (!b) return; sel[+b.dataset.i] = +b.dataset.k; sim(); +b.dataset.k ? DCC.playError() : DCC.playSuccess();
+  if (sel.length === M.length) { DCC.result && DCC.result(`Your first 90 days: ${good()} of 3 months built your record.`); DCC.markDone(); }
+});
+sim();
+
 const PL = ['I will start with one simple card and learn it properly.', 'I will set autopay to the full statement balance before I spend anything.', 'I will keep my balance under 30% of my limit.', 'I will never take cash out on the card.', 'I will read my statement for five minutes every month.'];
 const on = new Set(store.get('pledge', []));
 const draw = () => { $('#pledge').innerHTML = PL.map((p, i) => `<button class="sw ${on.has(i) ? 'on' : ''}" data-i="${i}" aria-pressed="${on.has(i)}"><i>✓</i><span>${p}</span></button>`).join(''); $('#pcount').textContent = on.size === PL.length ? 'All five. Screenshot this and come back in a year.' : `${on.size} of ${PL.length} committed`; };
 $('#pledge').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; const i = +b.dataset.i; on.has(i) ? on.delete(i) : on.add(i); store.set('pledge', [...on]); draw();
-  if (on.size === PL.length) { DCC.playSuccess(); DCC.burstConfetti(); DCC.markDone(); } else DCC.playClick(); });
+  if (on.size === PL.length) { DCC.playSuccess(); DCC.markDone(); } else DCC.playClick(); });
 draw(); DCC.observe();
 }
 </script>
