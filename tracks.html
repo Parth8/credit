@@ -38,6 +38,7 @@
 <script>
 {
 const { $, $$, catalog, track, itemDone } = DCC;
+addEventListener('dccsync', () => location.reload());
 const tid = new URLSearchParams(location.search).get('t'), tr = tid && track(tid), root = $('#root');
 document.head.insertAdjacentHTML('beforeend', `<link rel="canonical" href="https://parth8.github.io/credit/tracks.html${tr ? '?t=' + tr.id : ''}">`);
 const prog = x => { const d = x.items.filter(i => itemDone(i.id)).length; return [d, x.items.length, x.items.reduce((a, i) => a + i.mins, 0)]; };

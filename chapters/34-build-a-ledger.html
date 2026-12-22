@@ -58,8 +58,8 @@
       <div class="taccts" id="accts" style="margin-top:14px"></div>
     </div>
     <div class="sticky">
-      <div class="eyebrow">Trial balance</div>
-      <div class="tb"><div class="stat"><div class="stat-k">Total debits</div><div class="stat-v" id="td"></div></div><div class="stat"><div class="stat-k">Total credits</div><div class="stat-v" id="tc"></div></div></div>
+      <div class="eyebrow">Do the books balance?</div>
+      <div class="tb"><div class="stat"><div class="stat-k">Debits posted</div><div class="stat-v" id="td"></div></div><div class="stat"><div class="stat-k">Credits posted</div><div class="stat-v" id="tc"></div></div></div>
       <div class="callout" id="bal" style="margin-top:12px"></div>
       <div class="eyebrow" style="margin-top:16px">Journal</div><div class="log" id="log"></div>
     </div>
@@ -89,7 +89,7 @@
 {
 const { $, $$, R, money, pick } = DCC;
 const u = pick({ in: 1000, us: 25, uk: 20, au: 30 });  // one unit, scaled to the region
-const m = v => money(v * u, Math.abs(v * u) % 1 > 1e-9);
+const m = v => money(v * u, Math.abs(v * u - Math.round(v * u)) > 1e-6);
 const A = { cash: ['Asset', 'Cash and reserves', 1], loans: ['Asset', 'Loans', 1], asha: ['Liability', 'Asha’s account', -1], ben: ['Liability', 'Ben’s account', -1], clear: ['Liability', 'Outgoing clearing', -1], fees: ['Income', 'Fee income', -1] };
 const EV = [
   ['Asha deposits cash at the branch', 10, 'cash', 'asha', 'The bank now holds more cash (asset up: debit) and owes Asha more (liability up: credit).'],
@@ -110,7 +110,7 @@ function drawEv() {
   const w = why ? `<div class="why">${why}</div>` : '';
   if (ei >= EV.length) { $('#ev').innerHTML = `<span class="mono">ALL SIX POSTED</span><h2>The books balance.</h2><p class="small" style="margin-top:6px;opacity:.85">Assets ${m(bal.cash + bal.loans)} = liabilities and income ${m(bal.asha + bal.ben + bal.clear + bal.fees)}.</p>${w}`; return; }
   const e = EV[ei];
-  const hint = pickD ? `<span class="d">Debit: ${A[pickD][1]}</span> · now ${ei < 2 ? 'tap the account to <span class="c">credit</span>' : '<span class="c">credit</span>?'}` : ei < 2 ? 'Tap the account to <span class="d">debit</span>' : 'Two taps.';
+  const hint = pickD ? `<span class="d">Debit: ${A[pickD][1]}</span> (tap again to undo) · now ${ei < 2 ? 'tap the account to <span class="c">credit</span>' : '<span class="c">credit</span>?'}` : ei < 2 ? 'Tap the account to <span class="d">debit</span>' : 'Two taps.';
   $('#ev').innerHTML = `<span class="mono">EVENT ${Math.min(ei + 1, 6)} OF 6</span><h2>${ei < 5 ? `${e[0]}: ${m(e[1])}` : `${e[0]}: ${m(e[1])}`}</h2>
     ${ei === 5 ? '<p class="small" style="margin-top:6px;opacity:.85">Settlement was posted wrongly. The journal shows Dr Outgoing clearing / Cr Fee income. The totals still agree, yet no cash left the bank. Cancel that entry first.</p>' : ''}<div class="step-hint ${ei >= 2 && !pickD ? 'faded' : ''}">${hint}</div>${w}`;
 }
@@ -123,12 +123,14 @@ function drawTB() {
 }
 function post(d, c, v, label) {
   bal[d] += A[d][2] * v; bal[c] -= A[c][2] * v; TD += v; TC += v;
-  log.unshift([label, `Dr ${A[d][1].split(' ')[0]} / Cr ${A[c][1].split(' ')[0]} ${m(v)}`]);
+  const nm = k => A[k][1].replace('’s account', '').replace(' and reserves', '');
+  log.unshift([label, `Dr ${nm(d)} / Cr ${nm(c)} ${m(v)}`]);
 }
 $('#accts').addEventListener('click', e => {
   const b = e.target.closest('.tac'); if (!b || ei >= EV.length) return; const k = b.dataset.k, ev = EV[ei];
   if (!pickD) { pickD = k; drawAccts(); drawEv(); DCC.playClick(); return; }
   const d = pickD; pickD = null; why = '';
+  if (d === k) { drawAccts(); drawEv(); DCC.playClick(); return; }  // tap the same account again to undo the pick
   if (d === ev[2] && k === ev[3]) {
     post(d, k, ev[1], ev[0].split(':')[0]); ei++; why = `✓ ${ev[4]}`;
     if (ei === 5 && !bad) { bad = true; post('clear', 'fees', 2, 'Settlement (wrong)'); why = ''; }
@@ -136,7 +138,7 @@ $('#accts').addEventListener('click', e => {
     DCC.playSuccess();
     if (ei >= EV.length) { $('#break').hidden = false; DCC.result && DCC.result(`You posted all six events, repaired a bad entry and made ${slips} wrong posting${slips === 1 ? '' : 's'}.`); DCC.markDone(); }
   }
-  else { slips++; drawAccts(); why = `✗ Not quite: ${ev[2] === d ? 'right debit, wrong credit.' : ev[3] === k ? 'right credit, wrong debit.' : 'think about which balance rises and which falls.'} Tap the debit again.`; DCC.playError(); }
+  else { slips++; drawAccts(); why = `✗ Not quite: ${ev[2] === d ? 'right debit, wrong credit.' : ev[3] === k ? 'right credit, wrong debit.' : d === ev[3] && k === ev[2] ? 'the right two accounts, the wrong way round.' : 'think about which balance rises and which falls.'} Start again with the debit.`; DCC.playError(); }
   drawEv(); drawTB();
 });
 drawAccts(); drawEv(); drawTB();
@@ -145,15 +147,15 @@ drawAccts(); drawEv(); drawTB();
 let idem = false, retried = 0; const keys = new Set(['tx-7f3a']);
 $('#idem').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; idem = b.dataset.v === '1'; $$('#idem button').forEach(x => x.classList.toggle('on', x === b)); DCC.playClick(); });
 $('#retry').onclick = () => {
-  if (idem && keys.has('tx-7f3a')) { $('#brk').className = 'callout is-success'; $('#brk').innerHTML = '<b>Duplicate ignored</b>The retry carried the same idempotency key, <code>tx-7f3a</code>. The ledger recognised it, returned the original result and posted nothing. Asha is charged once.'; DCC.playSuccess(); return; }
+  if (idem && keys.has('tx-7f3a')) { $('#brk').className = 'callout is-success'; $('#brk').innerHTML = '<b>Duplicate ignored</b>The retry carried the same idempotency key, <code>tx-7f3a</code>. The ledger recognised it, returned the original result and posted nothing. ' + (retried ? `The ${retried === 1 ? 'earlier duplicate is' : `${retried} earlier duplicates are`} still in the books, though: a key stops new ones, it does not undo old ones. Run reconciliation.` : 'Asha is charged once.'); DCC.playSuccess(); return; }
   retried++; post('asha', 'clear', 2, 'Retry (duplicate)'); drawAccts(); drawTB();
   $('#brk').className = 'callout is-danger'; $('#brk').innerHTML = `<b>Posted again</b>Without a key the ledger cannot tell a retry from a new payment. Asha has now been debited ${retried + 1} times for one transfer, and the clearing account says the bank owes the other bank ${m(2 * retried)} more than it will ever settle. The books still balance: <strong>a balanced ledger can still be wrong.</strong>`;
   DCC.playError();
 };
 $('#recon').onclick = () => {
   const diff = bal.clear; $('#brk').className = 'callout ' + (diff ? 'is-warm' : 'is-success');
-  $('#brk').innerHTML = diff ? `<b>Reconciliation break: ${m(diff)}</b>The clearing account should be zero after settlement, but ${m(diff)} is stuck there with nothing on the other bank’s side to match it. An operations analyst will find the duplicate, post a <em>reversing entry</em> (never a delete), and refund Asha. The fix for next time is the idempotency key.` : '<b>Reconciled</b>The clearing account is back to zero: everything sent was settled, and nothing was posted twice.';
-  if (diff) DCC.markDone(); DCC.playClick();
+  $('#brk').innerHTML = diff ? `<b>Reconciliation break: ${m(diff)}</b>The clearing account should be zero after settlement, but ${m(diff)} was stuck there with nothing on the other bank’s side to match it. An operations analyst has traced the duplicate${retried === 1 ? '' : 's'} and posted a <em>reversing entry</em>, never a delete: debit clearing, credit Asha. She has her money back, and both entries stay in the journal. The fix for next time is the idempotency key.` : '<b>Reconciled</b>The clearing account is back to zero: everything sent was settled, and nothing is left unmatched.';
+  if (diff) { post('clear', 'asha', diff, 'Reversal of duplicate'); retried = 0; drawAccts(); drawTB(); DCC.markDone(); } DCC.playClick();
 };
 }
 </script>

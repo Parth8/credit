@@ -250,7 +250,7 @@ new MutationObserver(() => { last = cur(); }).observe($('#map'), { childList: tr
 // ---------- daily five ----------
 let set = [], at = 0, log = [];
 const when = days => days === 1 ? 'tomorrow' : `in ${days} days`;
-const date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(R.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+const date = days => { const d = new Date(); d.setDate(d.getDate() + days); return d.toLocaleDateString(R.locale, { weekday: 'short', day: 'numeric', month: 'short' }); };
 const nextLab = () => { const x = DCC.chapters.find(c => !itemDone('ch' + c.n)); return x && item('ch' + x.n); };
 const labBtn = () => { const x = nextLab(); return x ? `<a class="btn btn--primary" href="${x.href}">${icon('flask')} Next lab: ${x.title}</a>` : ''; };
 function ask(focus) {
@@ -293,6 +293,8 @@ $('#file').addEventListener('change', async e => {
 $('#rst').addEventListener('click', () => { if (!confirm('Erase all progress on this device? This cannot be undone.')) return; DCC.resetProgress(); draw(); five(); say('Progress reset.'); });
 
 draw(); five();
+// progress changed in another tab, or before a press of the back button; leave a round that is under way alone
+addEventListener('dccsync', () => { draw(); if (!log.length || at >= set.length) five(); });
 }
 </script>
 </body>

@@ -92,7 +92,7 @@ const moments = [
 ];
 $('#moments').innerHTML = moments.map(([h, calc, list]) => `<section class="moment"><h2>${h}</h2>${calc}<ul class="tools">${list.map(tool).join('')}</ul></section>`).join('');
 const n = id => { const v = +$('#' + id).value.replace(/[^\d.]/g, ''); return Number.isFinite(v) ? Math.min(v, 1e9) : 0; };
-const span = m => m >= 720 ? 'more than 60 years' : m < 24 ? `${m} month${m === 1 ? '' : 's'}` : `${(m / 12).toFixed(1)} years`;
+const span = o => o.cap ? 'Over 60 years' : (m => m < 24 ? `${m} month${m === 1 ? '' : 's'}` : `${(m / 12).toFixed(1)} years`)(o.months), sum = o => money(Math.round(o.interest)) + (o.cap ? '+' : '');
 const say = (id, big, rest) => { const p = $(id), s = document.createElement('strong'); s.textContent = big; p.replaceChildren(s, rest); };
 function fx() {
   const spend = n('fx-spend'), fee = n('fx-fee'), rate = R.fx / 100 * (1 + R.feeTax), cost = spend * rate, at = `At ${R.fx}%${R.feeTax ? ' plus ' + R.tax : ''}`;
@@ -105,7 +105,7 @@ function min() {
   const bal = n('m-bal'), apr = Math.min(n('m-apr'), 100), fixed = n('m-fix');
   if (!bal) return say('#m-out', 'Enter a balance', 'to see the cost.');
   const a = DCC.payoff(bal, 'min', { apr }), b = fixed ? DCC.payoff(bal, 'fixed', { apr, fixed }) : null;
-  say('#m-out', `${span(a.months)}, ${money(Math.round(a.interest))} extra`, `First minimum about ${money(Math.round(a.first))}. ${!b ? '' : b.never ? `${money(fixed)} a month never clears it: interest is larger.` : `Paying ${money(fixed)} a month: ${span(b.months)}, ${money(Math.round(b.interest))} extra.`}`);
+  say('#m-out', a.never ? 'The minimum never clears it' : `${span(a)}, ${sum(a)} extra`, `${a.never ? `Interest of about ${money(Math.round(a.interest))} a month is as much as the minimum, or more. ` : ''}First minimum about ${money(Math.round(a.first))}. ${!b ? '' : b.never ? `${money(fixed)} a month never clears it: interest is larger.` : `Paying ${money(fixed)} a month: ${span(b).toLowerCase()}, ${sum(b)} extra.`}`);
 }
 $('#fx-spend').closest('.calc').addEventListener('input', fx);
 $('#m-bal').closest('.calc').addEventListener('input', min);

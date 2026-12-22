@@ -46,7 +46,7 @@ const { $, item } = DCC, G = (window.DCC_GLOSSARY || []).slice().sort((a, b) => 
 let q = new URLSearchParams(location.search).get('q') || ''; $('#q').value = q;
 $('#count').textContent = `${G.length} terms from cards, payments and banking, in plain language. Where a term has a lab or a guide, it links to it.`;
 function draw() {
-  const w = q.toLowerCase().trim(), hit = G.filter(g => !w || (g[0] + ' ' + g[1]).toLowerCase().includes(w));
+  const w = q.toLowerCase().trim(), hit = !w ? G : G.map(g => [g, DCC.rank(w.split(/\s+/), g[0], g[1])]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   let last = '';
   $('#out').innerHTML = hit.length ? hit.map(g => { const L = g[0][0].toUpperCase(), x = g[2] && item(g[2]); const head = L !== last && !w ? `<div class="letter" id="L-${L}">${L}</div>` : ''; last = L;
     return `${head}<dt>${g[0]}</dt><dd>${g[1]}${x ? `<a href="${x.href}">${x.type === 'lab' ? 'lab' : 'guide'}: ${x.title} →</a>` : ''}</dd>`; }).join('') : `<p class="lede" style="margin-top:24px">No term matches. Try the <a href="library.html?q=${encodeURIComponent(q)}">library search</a>.</p>`;

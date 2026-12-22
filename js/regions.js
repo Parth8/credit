@@ -5,7 +5,7 @@
 // ============================================================
 window.DCC_REGIONS = {
   in: {
-    id: 'in', flag: '🇮🇳', name: 'India', label: 'India', sub: 'RBI rules · CIBIL · UPI · ₹',
+    id: 'in', flag: '🇮🇳', name: 'India', inName: 'India', label: 'India', sub: 'RBI rules · CIBIL · UPI · ₹',
     locale: 'en-IN', cur: '₹', curCode: 'INR', asOf: 'Dec 2026',
     issuer: 'HDFC Bank', issuers: 'HDFC, SBI Card, ICICI, Axis', gateway: 'Razorpay', acqBank: 'Axis Bank',
     network: 'Visa', networks: 'Visa, Mastercard, RuPay, Amex', localNet: 'RuPay',
@@ -17,7 +17,7 @@ window.DCC_REGIONS = {
     instant: 'UPI', tax: 'GST', feeTax: 0.18, id_doc: 'PAN and Aadhaar', incomeDoc: 'salary slips or ITR',
     apr: 42, aprLow: 18, aprHigh: 52, aprTypical: '36–45%', aprCash: 45,
     minPct: 5, minFloor: 200, minRule: '5% of the balance plus that month’s interest, fees and GST',
-    lateFee: 950, lateRule: 'tiered by balance, roughly ₹500–₹1,300', graceDays: 20, freeDays: 50,
+    lateFee: 1100, lateRule: 'tiered by balance, roughly ₹500–₹1,300', graceDays: 20, freeDays: 50,
     fx: 3.5, cashFeePct: 2.5, cashFeeMin: 500, btFee: null,
     contactless: '₹5,000', homeCur: 'INR', bankSite: 'hdfcbank.bank.in', fakeSite: 'hdfc-secure-verify.in',
     phone: '+91 98XXX 41207', sms: 'VM-HDFCBK-S', helpline: 'your bank, then the RBI Ombudsman; cyber fraud helpline 1930',
@@ -26,7 +26,7 @@ window.DCC_REGIONS = {
     people: ['Rohan', 'Priya', 'Arjun'], caller: 'Anjali', you: 'Ravi', city: 'Mumbai', abroad: 'Bali', abroadCur: 'IDR'
   },
   us: {
-    id: 'us', flag: '🇺🇸', name: 'United States', label: 'USA', sub: 'CARD Act · FICO · Zelle · $',
+    id: 'us', flag: '🇺🇸', name: 'United States', inName: 'the United States', label: 'USA', sub: 'CARD Act · FICO · Zelle · $',
     locale: 'en-US', cur: '$', curCode: 'USD', asOf: 'Dec 2026',
     issuer: 'Chase', issuers: 'Chase, Capital One, Citi, American Express', gateway: 'Stripe', acqBank: 'Wells Fargo',
     network: 'Visa', networks: 'Visa, Mastercard, American Express, Discover', localNet: 'Discover',
@@ -47,7 +47,7 @@ window.DCC_REGIONS = {
     people: ['Tyler', 'Maya', 'Marcus'], caller: 'Jessica', you: 'Sam', city: 'Miami', abroad: 'Lisbon', abroadCur: 'EUR'
   },
   uk: {
-    id: 'uk', flag: '🇬🇧', name: 'UK & Europe', label: 'EMEA', sub: 'FCA · Section 75 · SCA · £ (with EU notes)',
+    id: 'uk', flag: '🇬🇧', name: 'UK & Europe', inName: 'the UK and Europe', label: 'EMEA', sub: 'FCA · Section 75 · SCA · £ (with EU notes)',
     locale: 'en-GB', cur: '£', curCode: 'GBP', asOf: 'Dec 2026',
     issuer: 'Barclaycard', issuers: 'Barclaycard, Lloyds, NatWest, HSBC, American Express', gateway: 'Worldpay', acqBank: 'Barclays',
     network: 'Visa', networks: 'Visa, Mastercard, American Express', localNet: 'Cartes Bancaires (France)',
@@ -68,7 +68,7 @@ window.DCC_REGIONS = {
     people: ['Callum', 'Aisha', 'James'], caller: 'Sarah', you: 'Alex', city: 'Manchester', abroad: 'Bangkok', abroadCur: 'THB'
   },
   au: {
-    id: 'au', flag: '🇦🇺', name: 'Australia & NZ', label: 'ANZ', sub: 'ASIC · RBA · PayID · A$ (with NZ notes)',
+    id: 'au', flag: '🇦🇺', name: 'Australia & NZ', inName: 'Australia and New Zealand', label: 'ANZ', sub: 'ASIC · RBA · PayID · A$ (with NZ notes)',
     locale: 'en-AU', cur: '$', curCode: 'AUD', asOf: 'Dec 2026',
     issuer: 'CommBank', issuers: 'CommBank, Westpac, NAB, ANZ, American Express', gateway: 'Tyro', acqBank: 'NAB',
     network: 'Visa', networks: 'Visa, Mastercard, American Express, eftpos', localNet: 'eftpos',

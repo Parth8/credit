@@ -45,7 +45,7 @@
 </header>
 
 <section class="sec">
-  <div class="eyebrow">Your rights in {name}</div>
+  <div class="eyebrow">Your rights in {inName}</div>
   <div class="grid" id="rights" style="--min:230px"></div>
 </section>
 
@@ -84,7 +84,7 @@ const ic = e => DCC.icon ? DCC.icon.of(e) : e;
 $('#rights').innerHTML = pick({
   in: [['Unauthorised use', 'For transactions from <strong>1 January 2027</strong>: zero liability if the bank was at fault, or if you report a third-party breach within <strong>5 calendar days</strong>. Credit cards get a provisional credit within 5 days, and the bank must decide within 45 days (60 for cross-border). These 2027 rules are addressed to banks: if a non-bank company issued your card, ask which rule it follows. Earlier transactions follow the 2017 rules: 3 working days to report, credit within 10 working days, settled within 90 days.'], ['Goods and services', 'A chargeback under Visa, Mastercard or RuPay rules, usually within 120 days of the purchase or expected delivery. This is a network rule, not a law.'], ['If the bank stalls', 'After 30 days without a satisfactory answer, complain free to the RBI Integrated Ombudsman at cms.rbi.org.in, within the next 90 days.']],
   us: [['Unauthorised use', 'The Fair Credit Billing Act caps your liability at <strong>$50</strong>; every major network makes it zero.'], ['Billing errors and non-delivery', 'Dispute in writing within <strong>60 days</strong> of the statement that shows the charge. The issuer must acknowledge within 30 days and resolve within two billing cycles. You need not pay the disputed amount meanwhile.'], ['Poor quality', 'For purchases over $50 you may also raise “claims and defenses” against the issuer after trying the merchant in good faith. By law this covers purchases in your home state or within 100 miles, and only the amount you have not yet paid. Unresolved? File with the CFPB.']],
-  uk: [['Section 75', 'For anything costing <strong>over £100 and up to £30,000</strong>, the card provider is jointly liable with the seller for breach of contract or misrepresentation, even if you paid only the deposit by card. It is law, and there is no 120-day clock.'], ['Chargeback', 'A scheme rule, not a legal right, covering purchases of any size, credit or debit, usually within 120 days.'], ['If the provider says no', 'Complain; after 8 weeks or a final response, take it free to the Financial Ombudsman Service.']],
+  uk: [['Section 75', 'For anything costing <strong>over £100 and up to £30,000</strong>, the card provider is jointly liable with the seller for breach of contract or misrepresentation, even if you paid only the deposit by credit card. It is law, and there is no 120-day clock.'], ['Chargeback', 'A scheme rule, not a legal right, covering purchases of any size, credit or debit, usually within 120 days.'], ['If the provider says no', 'Complain; after 8 weeks or a final response, take it free to the Financial Ombudsman Service.']],
   au: [['Unauthorised use', 'Under the ePayments Code you usually owe nothing, or at most $150 where a passcode was used, unless you contributed to the loss, for example by sharing a PIN or code or delaying your report.'], ['Chargeback', 'A card-scheme rule your bank must use where one is available: time limits apply, commonly 120 days. Your consumer guarantees under Australian Consumer Law apply as well.'], ['If the bank says no', 'Complain to the bank, then free to AFCA, typically after 30 days.']]
 }).map(([h, p], i) => `<div class="panel reveal" style="--i:${i};background:var(--white);border:1px solid var(--border-strong)"><h3 class="h4" style="margin-bottom:6px">${h}</h3><p class="small">${p}</p></div>`).join('');
 
@@ -111,16 +111,16 @@ const C = [
   ['🔁', 'A subscription that will not die', 'You cancelled. The charges keep coming.', [
     ['Capture the cancellation', 'The confirmation email, or screenshots of each attempt with dates.', '10 minutes'],
     ['Send one final notice', '“I cancelled on [date]. Refund the charge of [date] and stop billing me, or I will dispute it with my card issuer.”', '5 minutes'],
-    ['File “cancelled recurring payment”', 'Both networks have a specific dispute reason for this. Attach the cancellation proof.', '20 minutes'],
-    ['Block the merchant', 'Ask the issuer to stop future charges from that merchant' + pick({ in: ', and delete the e-mandate in the bank’s mandate hub; RBI rules require a 24-hour pre-debit alert on recurring payments.', us: '. Do not rely on a new card number: networks pass updated numbers to subscription merchants automatically.', uk: '. You have a legal right to cancel a continuous payment authority directly with your card provider.', au: '. Banks must act on a request to cancel a recurring card payment.' }), '5 minutes'],
+    ['File “cancelled recurring payment”', 'The card networks have a specific dispute reason for this. Attach the cancellation proof.', '20 minutes'],
+    ['Block the merchant', 'Ask the issuer to stop future charges from that merchant' + pick({ in: ', and delete the e-mandate in the bank’s mandate hub; RBI rules require a 24-hour pre-debit alert on recurring payments.', us: '. Do not rely on a new card number: networks pass updated numbers to subscription merchants automatically.', uk: '. You have a legal right to cancel a continuous payment authority directly with your card provider.', au: '. Banks must cancel a direct debit from your account when you ask, but not every bank will stop a recurring card payment, so keep your written notice to the merchant.' }), '5 minutes'],
     ['Outcome', 'Refund for the charges after cancellation, and no more billing.', 'Refund + stop']]]
 ];
 $('#cases').innerHTML = C.map((c, i) => `<button class="tile" data-i="${i}" aria-pressed="false"><span class="tile-icon">${ic(c[0])}</span><span class="tile-name">${c[1]}</span><span class="tile-sub">${c[2]}</span></button>`).join('');
 // per case: why each later step cannot come earlier, and one move that hurts
 const WHY = [
-  [['', 'Lock the card first, so nothing more goes out while you are on the phone.', 'There is no temporary credit until the issuer has your report.', 'The issuer cannot investigate a report it has not had.'],
+  [['', 'Lock the card first, so nothing more goes out while you are on the phone.', 'There is no temporary credit until the issuer has your report.', 'The investigation can take weeks. Report it and get the temporary credit first, so you are not out of pocket while it runs.'],
     ['Wait and see whether it reverses itself', 'Every day you wait counts against you: report deadlines run, and more charges can follow.']],
-  [['', 'The issuer will ask whether you gave the merchant a chance. Do that first.', 'Provisional credit only follows a filed dispute.', 'The merchant is asked for proof only once a dispute exists.'],
+  [['', 'The issuer will ask whether you gave the merchant a chance. Do that first.', 'Provisional credit only follows a filed dispute.', 'The merchant is asked for proof only after you file, and has weeks to answer. The temporary credit normally comes before that.'],
     ['Report it as a charge you never made', 'You did make it. A false “unauthorised” claim is checked against login and delivery records, and can sink a claim you would have won.']],
   [['', 'Record the evidence first, before anything is sent back or the listing changes.', 'The issuer wants your photos and the seller’s refusal, which you do not have yet.', 'Do not post it yet. Wait for the seller or issuer to say how to return it, then use tracked post so you can prove it.'],
     ['Throw the item away', 'You usually have to return the goods, or show you tried. Without them the claim is weak.']],
@@ -131,12 +131,12 @@ const ODDS = ['Shaky', 'Fair', 'Strong'];
 let ci = -1, si = 0, lost = 0, slips = 0, nope = '', moves = [];
 const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function draw() {
-  const c = C[ci], n = c[3].length - 1, over = si >= n, odds = Math.max(1, 3 - slips), s = c[3][over ? n : si - 1];
+  const c = C[ci], n = c[3].length - 1, over = si >= n, odds = Math.max(1, 3 - slips), now = over ? [c[3][n - 1], c[3][n]] : si ? [c[3][si - 1]] : [];
   $('#flow').hidden = false;
   $('#flow').innerHTML = `<div class="case"><span class="eyebrow c-accent" style="margin:0">${ic(c[0])} ${c[1]} · ${over ? 'outcome' : si + ' of ' + n + ' done'}</span>
       <span class="clock">Exercise days lost: <b>${lost}</b> · case: <b>${ODDS[odds - 1]}</b></span><span class="pbar" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < odds ? (odds === 3 ? 'done' : 'on') : ''}"></i>`).join('')}</span></div>
-    <ul class="trail">${c[3].slice(0, over ? n : Math.max(0, si - 1)).map(x => `<li>${x[0]}</li>`).join('')}</ul>
-    <div aria-live="polite">${s ? `<div class="now"><h3 class="h4">${s[0]} <span class="clock">· ${s[2]}</span></h3><p class="small" style="margin-top:6px">${t(s[1])}</p></div>` : ''}${nope ? `<div class="callout is-danger nope">${nope}</div>` : ''}</div>
+    <ul class="trail">${c[3].slice(0, Math.max(0, si - 1)).map(x => `<li>${x[0]}</li>`).join('')}</ul>
+    <div aria-live="polite">${now.map(s => `<div class="now"><h3 class="h4">${s[0]} <span class="clock">· ${s[2]}</span></h3><p class="small" style="margin-top:6px">${t(s[1])}</p></div>`).join('')}${over && slips ? `<div class="callout is-warm"><b>What the wrong move${slips === 1 ? '' : 's'} cost</b>${lost} exercise days and a “${ODDS[odds - 1]}” case. You got there here, but in real life a missed deadline or a false claim can lose the money.</div>` : ''}${nope ? `<div class="callout is-danger nope">${nope}</div>` : ''}</div>
     ${over ? '' : `<div class="h4" style="margin-top:14px">${si ? 'What comes next?' : 'What do you do first?'}</div><div class="moves">${moves.filter(k => k < 0 || k >= si).map(k => `<button class="opt" data-k="${k}"><span>${k < 0 ? WHY[ci][1][0] : c[3][k][0]}</span></button>`).join('')}</div>`}
     <div class="row" style="margin-top:18px"><button class="btn btn--ghost" data-a="pick">↺ different situation</button></div>`;
 }

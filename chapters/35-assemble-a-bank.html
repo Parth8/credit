@@ -59,7 +59,7 @@
 <section class="sec" id="mapsec" hidden>
   <div class="eyebrow">Your card business, on the BIAN map</div>
   <h2 class="h2">Twelve domains <em>out of hundreds</em>.</h2>
-  <p class="lede">The ones you used are highlighted among their neighbours. A real bank also runs current accounts, mortgages, payments, treasury, compliance and much more on the same map.</p>
+  <p class="lede">The ones you used are highlighted among their neighbours, grouped simply here rather than by BIAN’s own business areas. A real bank also runs current accounts, mortgages, payments, treasury, compliance and much more on the same map.</p>
   <div class="map" id="map" style="margin-top:18px"></div>
   <div class="callout" style="margin-top:18px"><b>Why architects care</b>When each capability has a clear owner and a standard interface, a bank can replace one, say Card Authorization, without touching the others. That is the promise of a componentised, or “coreless”, bank. The names here follow BIAN’s Service Landscape; check the current version for exact titles and scope.</div>
 </section>
@@ -90,9 +90,10 @@ const SD = {
   'Card Case': 'Handles a customer’s card case, typically a disputed charge, through chargeback and arbitration.',
   'Card Collections': 'Manages overdue card accounts and recovery.'
 };
+// step: icon, name, story, the two right domains, domains too close to use as decoys
 const ST = [
-  ['🙋', 'Apply', 'A customer applies for your new card in the app.', ['Party Reference Data Directory', 'Party Lifecycle Management']],
-  ['🧮', 'Decide', 'The bank decides whether to approve, and with what limit.', ['Customer Credit Rating', 'Customer Offer']],
+  ['🙋', 'Apply', 'A new customer applies in the app. The bank records who they are and runs its identity checks.', ['Party Reference Data Directory', 'Party Lifecycle Management'], ['Customer Offer', 'Customer Credit Rating']],
+  ['🧮', 'Decide', 'The bank assesses the risk, then makes the customer an offer with a limit.', ['Customer Credit Rating', 'Customer Offer'], ['Party Lifecycle Management', 'Credit Card']],
   ['💳', 'Issue', 'The account opens and a card is produced and activated.', ['Credit Card', 'Issued Device Administration']],
   ['⚡', 'Pay', 'The customer taps the card at ' + R.merchant + '.', ['Card Authorization', 'Fraud Evaluation']],
   ['🏦', 'Settle', 'Overnight, the transaction clears and the money is settled with the network.', ['Card Clearing', 'Card Financial Settlement']],
@@ -115,7 +116,7 @@ function step() {
   journey();
   if (si) $('#journey').scrollIntoView({ block: 'start' });
   if (si >= ST.length) { $('#step').innerHTML = `<h3 class="h3">${score} of 12 <em>placed correctly</em>.</h3><p class="lede">Your card business runs on twelve BIAN service domains.</p>`; showMap(); DCC.playSuccess(); DCC.result && DCC.result(`You wired ${score} of 12 domains correctly.`); DCC.markDone(); return; }
-  const s = ST[si], decoys = shuffle(all.filter(x => !s[3].includes(x))).slice(0, 3), opts = shuffle([...s[3], ...decoys]);
+  const s = ST[si], decoys = shuffle(all.filter(x => !s[3].includes(x) && !(s[4] || []).includes(x))).slice(0, 3), opts = shuffle([...s[3], ...decoys]);
   $('#step').innerHTML = `<div class="eyebrow c-accent">Step ${si + 1} · ${s[1]}</div><h3 class="h3">${s[2]}</h3><p class="small muted" style="margin-top:6px">Pick the <strong>two</strong> service domains that do this work.</p>
     <div class="chips">${opts.map(o => `<button class="chipbtn" data-o="${o}" aria-pressed="false"><b>${o}</b><small>${SD[o]}</small></button>`).join('')}</div><div id="fb"></div>`;
 }

@@ -31,7 +31,7 @@
 .tape .sum { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; }
 .ratio { height: 18px; border-radius: 9px; background: linear-gradient(90deg, var(--success-soft) 0 60%, var(--gold-soft) 60% 100%); position: relative; margin-top: 8px; }
 .ratio i { position: absolute; top: -4px; width: 4px; height: 26px; border-radius: 2px; background: var(--ink); transition: left .7s var(--ease-out); }
-.ratio b { position: absolute; left: 60%; top: 22px; font: 400 .62rem var(--font-mono); color: var(--danger); transform: translateX(-50%); white-space: nowrap; }
+.ratio b { position: absolute; left: 60%; top: 22px; font: 400 .75rem var(--font-mono); color: var(--danger); transform: translateX(-50%); white-space: nowrap; }
 </style>
 </head>
 <body data-ch="30">
@@ -61,7 +61,7 @@
 
 <aside class="checkpoint" data-icon="⚖">
   <h3>You have seen the dispute <em>from both sides</em>.</h3>
-  <p>For the cardholder it is a safety net; for the merchant it is a cost to be managed with evidence, speed and a clear head. Last chapter: the business that sits behind your card.</p>
+  <p>For the cardholder it is a safety net; for the merchant it is a cost to be managed with evidence, speed and a clear head. Next: the business that sits behind your card.</p>
 </aside>
 </div></main>
 <script src="../js/regions.js"></script>
@@ -86,8 +86,8 @@ const fee = pick({ in: 750, us: 25, uk: 20, au: 30 }), arb = pick({ in: 45000, u
 // each case: stages as a decision tree keyed by choice
 const CASES = [
   { icon: '🎧', title: 'Order #4471, headphones', amt: Math.round(L * .3), reason: 'Fraud, “I did not make this purchase”',
-    evid: [['y', 'Delivered to the address on the account, signed for'], ['y', 'Same device and IP address as two earlier orders that were never disputed'], ['y', 'The customer logged in and tracked the parcel'], ['n', 'No 3-D Secure on the payment']],
-    alert: 'fight', cb: 'fight', truth: 'This is <strong>friendly fraud</strong>: a real customer who forgot the purchase, did not recognise the name on the statement, or is trying it on. Network rules now accept “compelling evidence”, to overturn a fraud claim. Visa’s version needs two earlier undisputed purchases, at least 120 days old, that share details such as the device or IP address.',
+    evid: [['y', 'Delivered to the address on the account, signed for'], ['y', 'Same device and IP address as two earlier orders, five and eight months old, never disputed'], ['y', 'The customer logged in and tracked the parcel'], ['n', 'No 3-D Secure on the payment']],
+    alert: 'fight', cb: 'fight', truth: 'This is <strong>friendly fraud</strong>: a real customer who forgot the purchase, did not recognise the name on the statement, or is trying it on. Network rules now accept “compelling evidence” to overturn a fraud claim. Visa’s version needs two earlier undisputed purchases, at least 120 days old, that share details such as the device or IP address.',
     won: true },
   { icon: '💻', title: 'Order #4502, a laptop', amt: L, reason: 'Fraud, “My card details were stolen”',
     evid: [['n', 'Shipped to a freight-forwarding address never used before'], ['n', 'First order from this account, created ten minutes earlier'], ['n', 'No 3-D Secure, so no liability shift'], ['y', 'Security code matched']],
@@ -101,7 +101,7 @@ const CASES = [
 let ci = 0, stage, tape, results = [];
 const line = (label, v, cls) => tape.push([label, v, cls]);
 const total = () => tape.reduce((a, x) => a + x[1], 0);
-const sgn = v => (v < 0 ? '−' : '+') + money(Math.abs(v));
+const sgn = v => (v < 0 ? '−' : v > 0 ? '+' : '') + money(Math.abs(v));
 function show(actionsHtml, note) {
   const c = CASES[ci], n = results.length;
   $('#game').innerHTML = `<div class="row row--between" style="margin-bottom:14px"><span class="mono faint">Dispute ${ci + 1} of ${CASES.length}</span><span class="dots">${CASES.map((_, k) => `<i class="${k < ci ? (results[k].good ? 'done' : 'bad') : k === ci ? 'on' : ''}"></i>`).join('')}</span></div>
@@ -112,15 +112,15 @@ function show(actionsHtml, note) {
 }
 const btns = a => `<div class="row" style="margin-top:14px">${a.map(([k, l, p]) => `<button class="btn ${p ? 'btn--primary' : 'btn--outline'}" data-a="${k}">${l}</button>`).join('')}</div>`;
 function start() { const c = CASES[ci]; stage = 'alert'; tape = []; line('Sale banked', c.amt);
-  show(btns([['refund', 'Refund the customer now', 1], ['ignore', 'Ignore the alert']]), `<div class="callout"><b>Stage 1 · Pre-dispute alert</b>The issuer warns you that the cardholder has complained. You have 72 hours. Refund voluntarily and no chargeback is filed: nothing counts against your dispute ratio.</div>`); }
-function finish(good, text) { const c = CASES[ci]; results.push({ good, net: total(), cb: tape.some(x => x[0].startsWith('Chargeback')) });
+  show(btns([['refund', 'Refund the customer now', 1], ['ignore', 'Ignore the alert']]), `<div class="callout"><b>Stage 1 · Pre-dispute alert</b>The issuer warns you that the cardholder has complained. You have 72 hours. Refund voluntarily and no chargeback is filed: no dispute is added to your ratio.</div>`); }
+function finish(good, text) { const c = CASES[ci]; if (ci < 2 && total() <= 0) line('Goods not returned (cost not counted)', 0); results.push({ good, net: total(), cb: tape.some(x => x[0].startsWith('Chargeback')) });
   show(btns([['next', ci < CASES.length - 1 ? 'Next dispute →' : 'See the month →', 1]]), `<div class="fb ${good ? 'good' : 'bad'}"><div class="fb-title">${good ? '✓ The right call' : '✗ That cost more than it had to'} · net ${sgn(total())}</div><p>${text}</p><p style="margin-top:8px">${c.truth}</p></div>`);
   good ? DCC.playSuccess() : DCC.playError(); }
 $('#game').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, c = CASES[ci];
   if (a === 'again') { ci = 0; results = []; return start(); }
   if (a === 'next') { ci++; return ci < CASES.length ? start() : end(); }
   if (stage === 'alert') {
-    if (a === 'refund') { line('Refund issued', -c.amt); if (c.won) line('Goods not returned', 0); return finish(!c.won, c.won ? 'You gave away a sale you could have defended, though refunding at the alert stage is never a disaster: no fee, no mark on your ratio.' : 'Refunding at the alert is the cheapest exit: you lose the sale, but pay no chargeback fee and your dispute ratio is untouched.'); }
+    if (a === 'refund') { line('Refund issued', -c.amt); return finish(!c.won, c.won ? 'You gave away a sale you could have defended, though refunding at the alert stage is never a disaster: no fee, no mark on your ratio.' : 'Refunding at the alert is the cheapest exit: you lose the sale, but pay no chargeback fee and your dispute ratio is untouched.'); }
     stage = 'cb'; line('Chargeback: sale reversed', -c.amt); line('Chargeback fee', -fee);
     DCC.playError(); return show(btns([['fight', 'Fight it: submit evidence', 1], ['accept', 'Accept the chargeback']]), `<div class="callout is-danger"><b>Stage 2 · Chargeback</b>The money has been taken back and a fee charged. You have 20 days to respond, and it now counts in your dispute ratio whatever happens next.</div>`); }
   if (stage === 'cb') {
@@ -130,13 +130,13 @@ $('#game').addEventListener('click', e => { const b = e.target.closest('[data-a]
     stage = 'pre'; DCC.playError(); return show(btns([['accept', 'Back down', 1], ['fight', 'Take it to arbitration']]), `<div class="callout is-danger"><b>Stage 3 · Pre-arbitration</b>The issuer has rejected your evidence and the cardholder is standing firm. Escalating means the network decides, and the loser pays an arbitration fee of ${money(arb)}.</div>`); }
   if (stage === 'pre') {
     if (a === 'accept') return finish(false, 'You stopped before arbitration, which was sensible, but the fight was unwinnable from the start and cost you time on top of the fee.');
-    line('Arbitration lost: filing fee', -arb); return finish(false, 'The network ruled for the cardholder. You have paid the sale, the chargeback fee, the staff time and the arbitration fee: several times what refunding would have cost.'); }
+    line('Arbitration lost: filing fee', -arb); return finish(false, 'The network ruled for the cardholder. You have paid the sale, the chargeback fee, the staff time and the arbitration fee: ' + money(c.amt - total()) + ' in all, against ' + money(c.amt) + ' for refunding at the alert.'); }
 });
 function end() {
   const net = results.reduce((a, r) => a + r.net, 0), cbs = results.filter(r => r.cb).length, good = results.filter(r => r.good).length, pct = cbs / 3 * 100;
   $('#game').innerHTML = `<div style="text-align:center"><h3 class="h2">${good} of 3 <em>handled well</em>.</h3><p class="lede" style="margin-inline:auto">Net result across the three orders: <strong>${sgn(net)}</strong>. Played perfectly, defend the first, refund the other two at the alert, it is ${sgn(CASES[0].amt - fee - Math.round(fee * .8))}.</p></div>
     <div class="panel" style="margin-top:20px"><div class="row row--between"><b>Your dispute ratio this month</b><span class="mono">${cbs} chargeback${cbs === 1 ? '' : 's'} on 200 orders · ${(cbs / 200 * 100).toFixed(1)}%</span></div><div class="ratio"><i style="left:${Math.min(98, cbs / 200 * 100 / 1.5 * 60)}%"></i><b>monitoring threshold ≈ 1.5%</b></div>
-    <p class="small muted" style="margin-top:30px">Networks track disputes and fraud as a share of transactions. As of 2026 Visa’s line in the US, Canada, EU and Asia-Pacific is 1.5% and at least 1,500 cases a month; Mastercard’s starts at 1.5% and 100 chargebacks. India has its own timetable. A shop this small is under the count, but its acquirer will still act. Cross the line and fees follow; stay there and you can lose the right to accept cards. Winning a chargeback does not normally remove it from the count; resolving it before it is filed does.</p></div>
+    <p class="small muted" style="margin-top:30px">Networks track disputes and fraud as a share of transactions. As of 2026 Visa’s line in the US, Canada, Europe and Asia-Pacific is 1.5% and at least 1,500 cases a month; Mastercard’s starts at 1.5% and 100 chargebacks. India has its own timetable. A shop this small is under the count, but its acquirer will still act. Cross the line and fees follow; stay there and you can lose the right to accept cards. Winning a chargeback does not normally remove it from the count; resolving it before it is filed usually does, although Visa can still count the bank’s fraud report.</p></div>
     <div class="row" style="justify-content:center;margin-top:18px"><button class="btn btn--outline" data-a="again">↻ Run the month again</button></div>`;
   if (good === 3) DCC.burstConfetti(); DCC.playSuccess(); DCC.markDone();
 }

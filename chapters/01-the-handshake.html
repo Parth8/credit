@@ -148,17 +148,17 @@ const STEPS = [
     body: '{network} reads the first 6–8 digits of the card number (the BIN) to work out who issued it. Think of it as a phone book for banks.' },
   { name: 'Your bank decides', time: 'T+800 ms', lit: [3, 4], to: 4, status: 'Checking with bank…',
     body: '{issuer} checks in milliseconds: is there {$meal} of credit left? Does the cryptogram match? Is the card blocked? Does this look like you? <strong>If all four pass, it says yes.</strong>' },
-  { name: 'Approval flies back', time: 'T+1.4 s', lit: [0, 1, 2, 3, 4], to: 0, back: true, status: '✓ APPROVED',
+  { name: 'Approval flies back', time: 'T+1.4 s', lit: [0, 1, 2, 3, 4], to: 1, back: true, status: '✓ APPROVED',
     body: 'The yes retraces the route: {issuer} → {network} → {gateway} → terminal. Beep. <strong>But no money has moved.</strong> Your available credit dropped by {$meal}; the real transfer happens over the next days.' }
 ];
-let step = -1;
+let step = -1, tapped = false;
 const players = $$('.player'), coin = $('#coin'), rail = $('#rail');
 const pos = i => 10 + i * 20 + '%';
 function apply(i) {
   step = i; const s = STEPS[i];
   players.forEach((p, k) => { p.classList.toggle('lit', s.lit.includes(k)); p.classList.toggle('done', !s.lit.includes(k) && k <= Math.max(...s.lit)); });
   rail.style.width = (s.back ? 80 : s.to * 20) + '%';
-  coin.classList.toggle('back', !!s.back); coin.textContent = s.back ? '✓' : R.cur;
+  coin.classList.toggle('back', !!s.back); coin.textContent = s.back ? '✓' : '?';
   coin.style.transition = 'none'; coin.style.left = pos(s.back ? 4 : s.to - 1); coin.style.opacity = 1;
   requestAnimationFrame(() => requestAnimationFrame(() => { coin.style.transition = ''; coin.style.left = pos(s.to); }));
   $('#narr').innerHTML = `<div class="narr-top"><i>${i + 1}</i><b>${s.name}</b><span class="chip">${s.time}</span></div><p>${t(s.body)}</p>`;
@@ -167,10 +167,10 @@ function apply(i) {
   $$('#dots i').forEach((d, k) => d.className = k < i ? 'done' : k === i ? 'on' : '');
   $('#back').disabled = i === 0;
   $('#next').hidden = i === STEPS.length - 1;
-  if (s.back) { DCC.playSuccess(); setTimeout(() => players.forEach(p => { p.classList.remove('lit'); p.classList.add('done'); }), 1000); } else DCC.playClick();
+  if (s.back) { DCC.playSuccess(); setTimeout(() => step === i && players.forEach(p => { p.classList.remove('lit'); p.classList.add('done'); }), 1000); } else DCC.playClick();
 }
 function start() {
-  if (step >= 0) return;
+  if (tapped) return; tapped = true;
   const c = $('#tapcard'); $('#hint').hidden = true; c.classList.add('go'); DCC.playClick();
   setTimeout(() => { c.classList.remove('go'); c.classList.add('used'); apply(0); $('#next').hidden = false; $('#replay').hidden = false; }, 750);
 }
@@ -179,7 +179,7 @@ $('#tapcard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key 
 $('#next').onclick = () => apply(Math.min(step + 1, STEPS.length - 1));
 $('#back').onclick = () => apply(Math.max(step - 1, 0));
 $('#replay').onclick = () => {
-  step = -1; $('#tapcard').classList.remove('used'); $('#hint').hidden = false;
+  step = -1; tapped = false; $('#tapcard').classList.remove('used'); $('#hint').hidden = false;
   players.forEach(p => p.classList.remove('lit', 'done')); rail.style.width = 0; coin.style.opacity = 0;
   $$('#dots i').forEach(d => d.className = ''); $('#narr').innerHTML = '<span class="hand">tap the card to begin →</span>';
   $('#status').textContent = 'Waiting for card…'; $('#screen').className = 'pos-screen';
@@ -223,7 +223,7 @@ $('#cast').addEventListener('click', e => {
 const PHASES = [
   { tab: 'Authorisation', when: '~1.4 seconds', icon: '⚡', body: '<p>You just watched this. {issuer} places a <strong>hold</strong> on {$meal} of your limit. No money has moved, and {merchant} has only a promise.</p>', note: 'It is the same thing a hotel does at check-in: a reservation of funds, not a charge. A hold that is never completed simply drops off after a few days.' },
   { tab: 'Clearing', when: 'End of day', icon: '📦', body: '<p>At close of business {merchant} batches the day’s sales and sends them through {gateway} and {network} to every issuer. Now {issuer} receives the final amount and matches it to the hold.</p>', note: 'This is why a payment sits as “pending” first, and why a tip or a fuel pump pre-authorisation can change the amount before it posts.' },
-  { tab: 'Settlement', when: pick({ in: 'T+1 working day', us: '1–3 days', uk: '1–3 days', au: 'next working day' }), icon: '🏦', body: '<p>Money finally moves. {issuer} pays {network}’s settlement bank, the network nets every bank against every other, and {acqBank} pays {merchant}, minus the merchant fee.</p>', note: 'You, meanwhile, pay nothing until your statement falls due. That gap is your interest-free period: chapter V.' }
+  { tab: 'Settlement', when: pick({ in: 'T+1 working day', us: '1–3 days', uk: '1–3 days', au: 'next working day' }), icon: '🏦', body: '<p>Money finally moves. {network} nets what every bank owes every other, {issuer} pays its share through the network’s settlement bank, and {acqBank} pays {merchant}, minus the merchant fee.</p>', note: 'You, meanwhile, pay nothing until your statement falls due. That gap is your interest-free period: chapter V.' }
 ];
 $('#phases').innerHTML = PHASES.map((p, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${p.tab}<br><small class="mono">${p.when}</small></button>`).join('');
 const phase = i => { const p = PHASES[i]; $$('#phases button').forEach((b, k) => b.classList.toggle('on', k === i));
@@ -239,13 +239,13 @@ const SPLIT = pick({
   au: { ic: 0.3, net: 0.1, acq: 0.4, name: 'merchant service fee', note: '<b>In Australia</b>From 1 October 2026 the RBA cut the cap on consumer credit interchange to <strong>0.3%</strong> (it used to average about 0.5%, up to 0.8%) and ended surcharges on eftpos, Visa and Mastercard. Shops save; points programmes are getting thinner. New Zealand capped interchange in 2022, cut the caps again from 1 December 2025, and caps commercial cards from 2027.' }
 });
 const a = R.a.meal, big = R.a.big, amt = $('#amt');
-amt.min = Math.round(a / 2); amt.max = big * 1.25; amt.step = Math.max(1, Math.round(a / 20)); amt.value = a * 5;
+amt.min = Math.round(a / 2); amt.max = big * 1.25; amt.step = pick({ in: 20, us: 1 }); amt.value = a * 5;
 $('#amt-min').textContent = money(+amt.min); $('#amt-max').textContent = money(+amt.max);
 const PARTS = [['🏛️', '{issuer}', 'Issuer · interchange', 'ic', 'Carries the credit risk and funds your rewards', 'var(--electric)'], ['🌐', '{network}', 'Network fee', 'net', 'Rails, rules, fraud screening, settlement', 'var(--gold)'], ['⚙️', '{gateway}', 'Acquirer margin', 'acq', 'Terminal, processing, paying the shop', 'var(--warm)'], ['🏪', '{merchant}', 'Gets the rest', null, 'What actually lands in the shop’s account', 'var(--success)']];
 function split() {
   const v = +amt.value; $('#amt-val').textContent = money(v);
-  const fee = SPLIT.ic + SPLIT.net + SPLIT.acq;
-  $('#recips').innerHTML = t(PARTS.map(([ic, n, l, k, why, c]) => { const p = k ? SPLIT[k] : 100 - fee; return `<div class="recip" style="--c:${c}"><div class="mono faint">${ic} ${l}${k ? ' · ~' + p + '%' : ''}</div><div class="amt">${money(v * p / 100, v * p / 100 < 100)}</div><b>${n}</b><p class="small muted">${why}</p></div>`; }).join(''));
+  const cut = k => Math.round(v * SPLIT[k]) / 100, rest = v - cut('ic') - cut('net') - cut('acq');
+  $('#recips').innerHTML = t(PARTS.map(([ic, n, l, k, why, c]) => { return `<div class="recip" style="--c:${c}"><div class="mono faint">${ic} ${l}${k ? ' · ~' + SPLIT[k] + '%' : ''}</div><div class="amt">${money(k ? cut(k) : rest, true)}</div><b>${n}</b><p class="small muted">${why}</p></div>`; }).join(''));
 }
 amt.addEventListener('input', split); split();
 $('#split-note').innerHTML = SPLIT.note + ` <span class="faint">Illustrative split of a ~${(SPLIT.ic + SPLIT.net + SPLIT.acq).toFixed(1)}% ${SPLIT.name}; real rates vary by card, sector and contract.</span>`;

@@ -107,13 +107,17 @@
   let stored = store.get('region', null);
   let guessed = false;
   let rid = own(REG, urlR) ? urlR : own(REG, stored) ? stored : (guessed = true, guessRegion());
-  if (own(REG, urlR)) store.set('region', urlR);
+  if (own(REG, urlR)) {
+    store.set('region', urlR);
+    // saved, so drop it from the address: going back to this page must not undo a later change of region
+    if (store.get('region') === urlR) { const u = new URL(location.href); u.searchParams.delete('r'); history.replaceState(history.state, '', u); }
+  }
   const R = REG[rid];
   document.documentElement.dataset.edition = rid;
 
   const nf = new Intl.NumberFormat(R.locale, { maximumFractionDigits: 0 });
   const nf2 = new Intl.NumberFormat(R.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (n, dec) => (n < 0 ? '−' : '') + R.cur + (dec ? nf2 : nf).format(Math.abs(n));
+  const money = (n, dec) => { const s = (dec ? nf2 : nf).format(Math.abs(n)); return (n < 0 && /[1-9∞]/.test(s) ? '−' : '') + R.cur + s; };
   const num = n => nf.format(n);
   // {issuer} → region value, {$debt} → formatted amount from R.a
   const t = s => String(s).replace(/\{(\$?)([a-zA-Z_]+)\}/g, (m, d, k) => d ? (Object.hasOwn(R.a, k) ? money(R.a[k]) : m) : (Object.hasOwn(R, k) ? R[k] : m));
@@ -122,8 +126,9 @@
     if (!own(REG, id)) return;
     store.set('region', id);
     const u = new URL(location.href); u.searchParams.delete('r');
-    if (id === rid && !urlR) { closeSheets(); return; }
-    location.replace(u.toString());
+    if (id === rid) { closeSheets(); return; }
+    // the same address with a #hash would only scroll, not reload
+    u.href === location.href ? location.reload() : location.replace(u.href);
   }
   function localize(root = document.body) {
     $$('[data-r]', root).forEach(el => { if (!el.dataset.r.split(/\s+/).includes(rid)) el.remove(); });
@@ -163,6 +168,9 @@
     if (/^ch\d+$/.test(id)) { const c = CH[+id.slice(2) - 1]; return c && { id, type: 'lab', title: c.title, desc: c.desc, mins: c.mins, domain: CAT.labDomain[c.n], href: href(c), n: c.n }; }
     const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
   };
+  // search rank, 0 for no match: whole words beat word starts beat mid-word hits (which short words never get, so "ach" does not find "each"); name beats text
+  const at = (s, w) => { let best = 0; for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) best = Math.max(best, i && /[a-z0-9]/.test(s[i - 1]) ? +(w.length > 3) : /[a-z0-9]/.test(s[i + w.length] || ' ') ? 2 : 3); return best; };
+  const rank = (words, name, text) => { let sum = 0; for (const w of words) { const n = 4 * at(name.toLowerCase(), w) || at(text.toLowerCase(), w); if (!n) return 0; sum += n; } return sum; };
   const allItems = () => [...CH.map(c => item('ch' + c.n)), ...Object.keys(CAT.guides).map(item)];
   const track = id => { const t = own(CAT.tracks, id); return t && { id, icon: t[0], title: t[1], who: t[2], items: t[3].map(item).filter(Boolean) }; };
   const setTrack = id => store.set('track', id || null);
@@ -172,7 +180,7 @@
     const i = tr.items.findIndex(x => x.id === curId); if (i < 0) return '';
     const nx = tr.items[i + 1], done = tr.items.filter(x => itemDone(x.id)).length;
     return `<div class="track-next"><div><span class="mono">${icon(tr.icon)} TRACK · ${tr.title.toUpperCase()} · STEP ${i + 1} OF ${tr.items.length}</span><div class="meter"><i style="width:${done / tr.items.length * 100}%"></i></div></div>
-      <div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Next: ${nx.title} →</a>` : `<a class="btn btn--primary" href="${base}tracks.html?t=${tr.id}">Track complete ✓</a>`}<a class="btn btn--ghost btn--sm" href="${base}tracks.html?t=${tr.id}">Track overview</a></div></div>`;
+      <div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Next: ${nx.title} →</a><a class="btn btn--ghost btn--sm" href="${base}tracks.html?t=${tr.id}">Track overview</a>` : `<a class="btn btn--primary" href="${base}tracks.html?t=${tr.id}">${done === tr.items.length ? 'Track complete ✓' : `Last step: see what is left →`}</a>`}</div></div>`;
   }
 
   // ---------- spaced recall ----------
@@ -188,8 +196,10 @@
       return { id, q: t(pick(q)), opts: shuffled(pick(opts).map((o, i) => ({ t: t(o), ok: i === 0 }))), why: t(pick(why)), title: it.title, href: it.href, domain: it.domain };
     });
   }
+  // further off than the longest gap means the device clock was wrong when it was saved: treat it as due
+  const waiting = (e, day) => !!e && e[1] > day && e[1] <= day + BOXES[3];
   async function due() {
-    const day = today(), pool = (await bank()).filter(x => itemDone(x.id) && !(own(memory, x.id)?.[1] > day));
+    const day = today(), pool = (await bank()).filter(x => itemDone(x.id) && !waiting(own(memory, x.id), day));
     pool.sort((a, b) => (own(memory, a.id)?.[1] ?? 1e6) - (own(memory, b.id)?.[1] ?? 1e6));
     const out = [], used = {};
     while (out.length < 5 && pool.length) { // oldest first, spread across subjects
@@ -202,15 +212,19 @@
     if (!isId(id)) return null;
     const day = today(), prev = own(memory, id);
     // a right answer before the due day changes nothing, so a box cannot be farmed
-    if (!(ok && prev && prev[1] > day)) { const box = ok ? Math.min((prev ? prev[0] : 0) + 1, 3) : 0; memory = { ...memory, [id]: [box, day + BOXES[box]] }; store.set('recall', memory); }
+    if (!(ok && waiting(prev, day))) { const box = ok ? Math.min((prev ? prev[0] : 0) + 1, 3) : 0; memory = { ...memory, [id]: [box, day + BOXES[box]] }; store.set('recall', memory); }
     return { box: memory[id][0], days: memory[id][1] - day };
   }
-  const stats = () => { const all = Object.values(memory), day = today(), later = all.map(e => e[1] - day).filter(d => d > 0); return { asked: all.length, kept: all.filter(e => e[0] >= 2).length, boxes: BOXES.map((_, i) => all.filter(e => e[0] === i).length), nextDays: later.length ? Math.min(...later) : null }; };
+  const stats = () => { const all = Object.values(memory), day = today(), later = all.filter(e => waiting(e, day)).map(e => e[1] - day); return { asked: all.length, kept: all.filter(e => e[0] >= 2).length, boxes: BOXES.map((_, i) => all.filter(e => e[0] === i).length), nextDays: later.length ? Math.min(...later) : null }; };
   const recall = { bank, due, answer, stats };
 
   // ---------- export / import / reset ----------
   const KEYS = Object.keys(VALID), PROGRESS = ['done', 'read', 'seen', 'recall', 'track', 'switches', 'pledge', 'audit', 'name', 'receipt', 'lastPass'];
   function reload() { [[doneSet, 'done'], [readSet, 'read'], [seenSet, 'seen']].forEach(([set, k]) => { set.clear(); store.get(k, []).forEach(x => set.add(x)); }); memory = store.get('recall', {}); }
+  // another tab, or a page kept alive by the back button, must not write old progress over new
+  const sync = () => { reload(); dispatchEvent(new Event('dccsync')); };
+  addEventListener('storage', e => { if (!e.key || PROGRESS.includes(e.key.slice(4))) sync(); });
+  addEventListener('pageshow', e => { if (!e.persisted) return; if (store.get('region', rid) !== rid) location.reload(); else sync(); });
   function exportProgress() {
     const data = {};
     KEYS.forEach(k => { const v = store.get(k); if (v !== undefined) data[k] = v; });
@@ -232,18 +246,19 @@
   function resetProgress() { try { PROGRESS.forEach(k => localStorage.removeItem('dcc.' + k)); } catch { /* private mode */ } reload(); }
 
   // ---------- payoff: one month-by-month calculation for lab 06, home and toolbox ----------
-  // mode 'min' | 'fixed' | 'full'; opts { apr, fixed, minPct, minFloor, tax }
-  function payoff(balance, mode = 'min', { apr = R.apr, fixed = 0, minPct = R.minPct, minFloor = R.minFloor, tax = R.feeTax } = {}) {
+  // mode 'min' | 'fixed' | 'full'; opts { apr, fixed, minPct, minFloor, tax, fresh }
+  // fresh: a first bill of new purchases, so no interest has been charged yet. cap: still owing after 60 years
+  function payoff(balance, mode = 'min', { apr = R.apr, fixed = 0, minPct = R.minPct, minFloor = R.minFloor, tax = R.feeTax, fresh = false } = {}) {
     if (mode === 'full') return { months: 1, interest: 0, first: balance, total: balance, series: [balance, 0] };
     const r = apr / 1200; let bal = balance, interest = 0, months = 0, first = 0; const series = [balance];
     while (bal > .5 && months < 720) {
-      const i = bal * r * (1 + tax);
+      const i = fresh && !months ? 0 : bal * r * (1 + tax);
       const pay = mode === 'min' ? Math.min(bal + i, Math.max(minFloor, rid === 'au' ? bal * minPct / 100 : bal * minPct / 100 + i)) : Math.min(fixed, bal + i);
       if (!months) first = pay;
-      if (mode !== 'min' && pay <= i + .01) return { never: true, months: Infinity, interest: i, first: pay, series: [] };
+      if (pay <= i + .01) return { never: true, months: Infinity, interest: i, first: pay, series: [] };
       interest += i; bal += i - pay; months++; series.push(Math.max(bal, 0));
     }
-    return { months, interest, first, total: balance + interest, series };
+    return { months, interest, first, total: balance + interest, series, cap: bal > .5 };
   }
 
   // ---------- sound + haptics ----------
@@ -280,12 +295,15 @@
         { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.25,.46,.45,.94)' }).onfinish = () => p.remove();
     }
   }
+  const counting = new WeakMap(); // the newest count wins, and text set by the page is never overwritten
   function animateNumber(el, to, { from = 0, dur = 900, fmt = v => num(Math.round(v)) } = {}) {
+    const id = {}; counting.set(el, id);
     if (calm) { el.textContent = fmt(to); return; }
-    const s = performance.now();
+    const s = performance.now(); let wrote = null;
     (function tick(now) {
-      const p = Math.min((now - s) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(from + (to - from) * e);
+      if (counting.get(el) !== id || (wrote !== null && el.textContent !== wrote)) return;
+      const p = Math.max(0, Math.min((now - s) / dur, 1)), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e); wrote = el.textContent;
       if (p < 1) requestAnimationFrame(tick);
     })(s);
   }
@@ -492,10 +510,14 @@
       ${next ? `<a href="${next.slug}.html">Next ›</a>` : `<a href="${base}index.html">Home ›</a>`}</div>`);
   }
 
+  // a second flow or quiz on the same element replaces the first: its listener and timer go
+  const owners = new WeakMap();
+  const own1 = el => { owners.get(el)?.abort(); const c = new AbortController(); owners.set(el, c); return c.signal; };
+
   // ---------- animated message flow ----------
   // nodes: [[icon, name, role]]; steps: [{ from, to, tag, kind, title, body, lit }]  kind: req | res | money | fail
   function flow(el, { nodes, steps, onStep, loop }) {
-    let i = -1, timer = null;
+    let i = -1, timer = null; const signal = own1(el);
     const n = nodes.length, pos = k => (k + .5) / n * 100 + '%';
     el.classList.add('flow');
     el.innerHTML = `<div class="flow-track" style="--n:${n}"><div class="flow-line"></div><div class="flow-seg"></div><div class="flow-pkt"></div>
@@ -511,7 +533,7 @@
       place(seg, '--a', pos(Math.min(st.from, st.to))); place(seg, '--b', pos(Math.max(st.from, st.to))); seg.dataset.kind = st.kind || 'req';
       pkt.dataset.kind = st.kind || 'req'; pkt.textContent = st.tag || '';
       pkt.style.transition = 'none'; place(pkt, '--p', pos(st.from)); pkt.style.opacity = 1;
-      requestAnimationFrame(() => requestAnimationFrame(() => { pkt.style.transition = ''; place(pkt, '--p', pos(st.to)); }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (i !== k) return; pkt.style.transition = ''; place(pkt, '--p', pos(st.to)); }));
       nodesEl.forEach((x, j) => { x.classList.toggle('lit', (st.lit || [st.from, st.to]).includes(j)); x.classList.toggle('bad', st.kind === 'fail' && j === st.to); });
       $('.flow-say', el).innerHTML = `<div class="row" style="margin-bottom:6px"><span class="chip is-accent">${k + 1} / ${steps.length}</span><b class="h4">${st.title}</b></div><p class="small">${t(st.body)}</p>`;
       $$('.dots i', el).forEach((d, j) => d.className = j < k ? 'done' : j === k ? 'on' : '');
@@ -522,8 +544,10 @@
     const stop = () => { clearInterval(timer); timer = null; $('[data-f=play]', el).textContent = '▶ play'; };
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
       if (f === 'next') { stop(); go(i + 1 >= steps.length ? 0 : i + 1); } else if (f === 'back') { stop(); go(i - 1); }
-      else if (timer) stop(); else { if (i >= steps.length - 1) i = -1; go(i + 1); b.textContent = '❚❚ pause'; timer = setInterval(() => go(i + 1), calm ? 1200 : 2600); } });
-    return { go, reset() { stop(); i = -1; pkt.style.opacity = 0; place(seg, '--a', pos(0)); place(seg, '--b', pos(0)); nodesEl.forEach(x => x.classList.remove('lit', 'bad')); } };
+      // it waits while nobody can see it: another browser tab, or a hidden panel
+      else if (timer) stop(); else { if (i >= steps.length - 1) i = -1; go(i + 1); if (i < steps.length - 1) { b.textContent = '❚❚ pause'; timer = setInterval(() => { if (!document.hidden && el.getClientRects().length) go(i + 1); }, calm ? 1200 : 2600); } } }, { signal });
+    signal.addEventListener('abort', () => clearInterval(timer));
+    return { go, reset() { stop(); i = -1; pkt.style.opacity = 0; place(seg, '--a', pos(0)); place(seg, '--b', pos(0)); nodesEl.forEach(x => x.classList.remove('lit', 'bad')); $$('.dots i', el).forEach(d => d.className = ''); $('.flow-say', el).innerHTML = '<span class="hand">press play ▶</span>'; $('[data-f=back]', el).disabled = true; $('[data-f=next]', el).disabled = false; } };
   }
 
   // a re-render that removes the focused button must not drop focus to the top of the page
@@ -543,11 +567,12 @@
   // ---------- shared quiz runner ----------
   // items: [{ kicker, title, body, opts:[{t, ok, why}], explain }]
   function quiz(el, { items, label = 'Round', nextLabel = 'Next →', endLabel = 'See result →', onEnd, onAnswer, shuffle }) {
-    let i = 0, score = 0, first = true; const marks = [];
+    let i = 0, score = 0, first = true; const marks = [], signal = own1(el);
     el.dataset.quiz = '';
-    if (shuffle) items.forEach(q => { for (let k = q.opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q.opts[k], q.opts[j]] = [q.opts[j], q.opts[k]]; } });
+    const mix = () => shuffle && items.forEach(q => { for (let k = q.opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q.opts[k], q.opts[j]] = [q.opts[j], q.opts[k]]; } });
+    mix();
     const show = () => {
-      if (i >= items.length) { if (chN && el.closest('main')) markDone(); return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; show(); }); }
+      if (i >= items.length) { if (chN && el.closest('main')) markDone(); return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; mix(); show(); }); }
       const q = items[i];
       el.innerHTML = `<div class="row row--between" style="margin-bottom:18px"><span class="mono faint">${label} ${i + 1} of ${items.length}</span>
           <span class="dots">${items.map((_, k) => `<i class="${k === i ? 'on' : marks[k] === true ? 'done' : marks[k] === false ? 'bad' : ''}"></i>`).join('')}</span></div>
@@ -560,7 +585,7 @@
     el.addEventListener('click', e => {
       const b = e.target.closest('.opt'); const nx = e.target.closest('[data-next]');
       if (nx) { i++; show(); return; }
-      if (!b || b.classList.contains('locked')) return;
+      if (!b || b.classList.contains('locked') || e.detail > 1) return; // a double tap on Next must not answer the next question
       const q = items[i], k = +b.dataset.k, o = q.opts[k];
       $$('.opt', el).forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); x.setAttribute('aria-disabled', 'true'); });
       marks[i] = !!o.ok; if (o.ok) { score++; playSuccess(); } else playError();
@@ -569,7 +594,7 @@
         ${o.why ? `<p>${o.why}</p>` : ''}${q.explain ? `<div class="quiz-explain">${q.explain}</div>` : ''}
         <div class="row"><button class="btn btn--primary" data-next>${i < items.length - 1 ? nextLabel : endLabel}</button></div></div>`;
       $('[data-next]', el).focus({ preventScroll: true });
-    });
+    }, { signal });
     show();
   }
   const grade = (s, n) => { const p = s / n; return p === 1 ? 'A+' : p >= .8 ? 'A' : p >= .6 ? 'B' : p >= .4 ? 'C' : 'D'; };
@@ -577,7 +602,7 @@
   // ---------- boot ----------
   window.DCC = { $, $$, R, rid, regions: REG, chapters: CH, money, num, t, pick, setRegion, openRegions, openChapters, localize, observe, fillAll,
     isDone, markDone, markSeen, markRead, state, result, receipt, recall, payoff, icon, exportProgress, importProgress, resetProgress,
-    catalog: CAT, item, allItems, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
+    catalog: CAT, item, allItems, rank, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
   // the item that last newly passed; the map animates it, then sets null
   Object.defineProperty(window.DCC, 'lastPass', { get: () => store.get('lastPass', null), set: v => { try { v ? store.set('lastPass', v) : localStorage.removeItem('dcc.lastPass'); } catch { /* private mode */ } } });
   localize();

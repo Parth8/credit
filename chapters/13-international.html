@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XIII. Going International | Decoding Credit Cards</title>
-<meta name="description" content="Abroad, the same purchase can cost four different amounts depending on two choices you make. Press the button a terminal offers you, then plan a whole trip.">
+<meta name="description" content="Abroad, the same purchase can cost very different amounts depending on two choices you make. Press the button a terminal offers you, then plan a whole trip.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/13-international.html">
 <meta property="og:title" content="XIII. Going International | Decoding Credit Cards">
@@ -40,7 +40,7 @@
 <main class="ch"><div class="wrap">
 <header class="ch-head">
   <h1>Going <em>International</em></h1>
-  <p>Abroad, the same purchase can cost four different amounts depending on two choices you make. Press the button a terminal offers you, then plan a whole trip.</p>
+  <p>Abroad, the same purchase can cost very different amounts depending on two choices you make. Press the button a terminal offers you, then plan a whole trip.</p>
 </header>
 
 <section class="sec">
@@ -69,7 +69,7 @@
       <div class="eyebrow">What the trip costs in {homeCur}</div>
       <div class="bars" id="bars"></div>
       <div class="callout" id="trip-note" style="margin-top:18px"></div>
-      <p class="small faint" style="margin-top:12px">Illustrative exchange rates, rounded. The comparison is what matters, not the rate.</p>
+      <p class="small faint" style="margin-top:12px">Bars start just below the real rate so the gaps are easy to see. Illustrative exchange rates, rounded. The comparison is what matters, not the rate.</p>
     </div>
   </div>
 </section>
@@ -119,8 +119,8 @@ function trip() {
   const v = +spend.value, cur = s.dest[3], fx = R.fx / 100;
   $('#spend-v').textContent = money(v); $('#spend-l').textContent = '≈ ' + fmtL(toLocal(v, cur), cur);
   const cashAmt = s.cash === 'none' ? 0 : v * .2, cardAmt = v - cashAmt;
-  const cardCost = c => cardAmt * (s2 => s2.dcc === 'home' ? 1 + DCC_M + dccExtra : 1 + (s2.card === 'zero' ? 0 : fx * tax))(c);
-  const cashCost = c => c.cash === 'none' ? 0 : c.cash === 'debit' ? cashAmt * 1.03 : cashAmt * (1 + fx * tax) + Math.max(cashAmt * R.cashFeePct / 100, R.cashFeeMin) * tax + cashAmt * R.aprCash / 100 * 20 / 365 * tax;
+  const cardCost = c => cardAmt * (s2 => s2.dcc === 'home' ? 1 + DCC_M + (rid === 'au' && s2.card === 'zero' ? 0 : dccExtra) : 1 + (s2.card === 'zero' ? 0 : fx * tax))(c);
+  const cashCost = c => c.cash === 'none' ? 0 : c.cash === 'debit' ? cashAmt * 1.03 : cashAmt * (1 + (c.card === 'zero' ? 0 : fx * tax)) + Math.max(cashAmt * R.cashFeePct / 100, R.cashFeeMin) * tax + cashAmt * R.aprCash / 100 * 20 / 365 * tax;
   const cost = c => cardCost(c) + cashCost(c);
   const you = cost(s), best = cost({ card: 'zero', dcc: 'local', cash: s.cash === 'none' ? 'none' : 'debit' }), worst = cost({ card: 'reg', dcc: 'home', cash: s.cash === 'none' ? 'none' : 'credit' });
   const row = (l, c, col) => `<div><div class="lbl"><span>${l}</span><b>${money(c)}</b></div><div class="meter"><i style="width:${Math.max(3, (c - v * .97) / (worst - v * .97) * 100)}%;background:${col}"></i></div></div>`;

@@ -29,6 +29,7 @@ const server = http.createServer((q, s) => {
   for (const f of [...['.', 'js', 'css', 'kb', 'chapters'].flatMap(d => ['.html', '.js', '.css', '.svg', '.xml'].flatMap(e => ls(d, e)))].filter(want)) {
     const src = read(f);
     src.split('\n').forEach((l, i) => { if (/\u2014|&mdash;|&#8212;|\\u2014/.test(l)) fail(`${f}:${i + 1}`, 'em dash'); });
+    for (const m of src.split('</head>')[0].matchAll(/<(?:meta|title)[^\n]*?(\{\$?\w+\})/g)) if (f.endsWith('.html')) fail(f, `raw token ${m[1]} in head`);
     for (const [, u] of src.matchAll(/(?:href|src)="([^"$#?]+)[^"$]*"|url\((?!["']?data:)([^)]+)\)/g)) if (u && !/^(https?:|data:|mailto:|tel:)/.test(u)) {
       const t = u.startsWith('/credit/') ? path.join(root, u.slice(8)) : path.join(root, path.dirname(f), u);
       if (f.endsWith('.html') && !fs.existsSync(t)) fail(f, `dead link ${u}`);

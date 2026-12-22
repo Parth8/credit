@@ -51,7 +51,7 @@
       <div class="price" id="price"></div><div class="mono faint" id="price-pct"></div>
       <div class="stack3" id="bar"></div><div class="legend2" id="legend"></div>
       <div class="callout" id="why" style="margin-top:16px"></div>
-      <p class="small faint" style="margin-top:10px">Indicative rates for {name}, simplified from published schedules that run to hundreds of lines. Use them to see the pattern, not to price a contract.</p>
+      <p class="small faint" style="margin-top:10px">Indicative rates for {inName}, simplified from published schedules that run to hundreds of lines. Use them to see the pattern, not to price a contract.</p>
     </div>
   </div>
 </section>
@@ -59,9 +59,9 @@
 <section class="sec">
   <div class="eyebrow">How the shop is billed</div>
   <h2 class="h2">Same payments. <em>Two kinds of invoice.</em></h2>
-  <p class="lede">A shop takes {$income} of card payments a month. Move the slider to change what its customers pay with.</p>
+  <p class="lede">A shop takes {$income} of card payments a month. Move the slider to change what its customers pay with; the rest splits evenly between standard credit and debit.</p>
   <div class="stage">
-    <div class="field"><div class="field-top"><label for="mix">Share paid with premium or business credit cards</label><span class="val" id="mix-v"></span></div><input type="range" id="mix" min="0" max="70" value="15"></div>
+    <div class="field"><div class="field-top"><label for="mix">Share paid with premium or business credit cards</label><span class="val" id="mix-v"></span></div><input type="range" id="mix" min="0" max="100" value="15"></div>
     <div class="vs2"><div class="stat" id="s-blend"><div class="stat-k">Blended (one flat rate)</div><div class="stat-v" id="v-blend"></div><p class="small muted" id="t-blend"></p></div><div class="stat" id="s-icpp"><div class="stat-k">Interchange++ (cost plus)</div><div class="stat-v" id="v-icpp"></div><p class="small muted">Interchange + scheme fees passed through, plus a fixed margin</p></div></div>
     <div class="callout" id="mix-note" style="margin-top:16px" aria-live="polite"></div>
   </div>
@@ -91,23 +91,24 @@ const T = pick({
     note: ['<strong>Zero.</strong> Since January 2020 the merchant discount rate on RuPay debit and UPI has been zero by mandate, with banks partly compensated from the budget. In September 2026 a 0.4% fee (capped at ₹300) was announced for larger merchants on UPI payments above ₹2,000, then deferred on 13 October until after Diwali, with a new start date to be notified. We found no confirmed start date as of 22 December 2026, so check the latest. This machine shows the zero rate.', 'RBI caps the merchant fee on debit cards at 0.4% for small merchants and 0.9% for larger ones, so the interchange inside it is small.', 'Credit card interchange is not capped in India. It funds the interest-free period, fraud losses and rewards.', 'Premium cards carry higher interchange: the shop pays for your lounge visits whether it wants to or not.', 'Business cards carry the highest domestic rates; the buyer gets credit and data, the seller pays.', 'A card issued abroad costs more to accept, and the network adds cross-border fees.'] },
   us: { names: ['Debit (big bank)', 'Debit (small bank)', 'Credit', 'Premium rewards', 'Business', 'Foreign card'], base: [[.05, .22, 1], [.8, .15], [1.65, .1], [2.4, .1], [2.7, .1], [2.0, .1]], scheme: .14, acq: .3, blend: 2.9,
     note: ['The <strong>Durbin rule</strong> caps debit interchange for banks with over $10 billion in assets at about 21¢ + 0.05% (plus 1¢ for fraud prevention). On a small purchase the fixed part dominates. In October 2026 an appeals court struck the Fed’s rule down; as of late 2026 the cap applies until that ruling takes effect.', 'Banks under $10 billion are exempt from the cap, so their debit cards earn more: one reason fintech apps partner with small banks.', 'Credit interchange is uncapped. A standard card costs the shop about 1.5–1.8%.', 'The same shop, the same goods, but a premium rewards card costs it noticeably more. That gap is your points.', 'Business and corporate cards carry the highest rates of all.', 'A foreign-issued card adds cross-border assessments of around 1% on top.'] },
-  uk: { names: ['Debit', 'Debit (prepaid)', 'Credit', 'Premium credit', 'Business', 'Non-EEA card'], base: [[.2, 0, 1], [.2, 0, 1], [.3, 0, 1], [.3, 0, 1], [1.6, 0], [1.5, 0]], scheme: .12, acq: .35, blend: 1.4,
+  uk: { names: ['Debit', 'Debit (prepaid)', 'Credit', 'Premium credit', 'Business', 'Foreign card'], base: [[.2, 0, 1], [.2, 0, 1], [.3, 0, 1], [.3, 0, 1], [1.6, 0], [1.5, 0, 1, .3]], scheme: .12, acq: .35, blend: 1.4,
     note: ['Consumer debit interchange is capped at <strong>0.2%</strong> by law in the UK and EU.', 'Prepaid cards are treated as debit: 0.2%.', 'Consumer credit interchange is capped at <strong>0.3%</strong>.', 'Still 0.3%. The cap applies to every consumer credit card, however shiny, which is why European premium cards charge fees and give modest rewards.', 'Commercial cards are <strong>outside the cap</strong>, at around 1.5–1.8%. It is the main way a small business can still earn real rewards.', 'Cards from outside the region are capped at 0.2% / 0.3% in shops but 1.15% / 1.5% online. UK–EU online payments rose to those levels after Brexit. In January 2026 the High Court confirmed the regulator’s power to cap them; no final cap was in place at the last check.'] },
   au: { names: ['Debit (eftpos)', 'Debit (Visa / MC)', 'Credit', 'Premium credit', 'Business', 'Foreign card'], base: [[0, .04, 1], [.16, 0, 1], [.3, 0, 1], [.3, 0, 1], [.8, 0, 1], [1.0, 0, 1]], scheme: .1, acq: .3, blend: 1.1,
-    note: ['eftpos is the cheapest rail. From October 2026 debit interchange is capped at the lower of 8 cents or 0.16%.', 'Scheme debit is capped the same way; “least-cost routing” lets the terminal choose eftpos when it is cheaper.', 'From 1 October 2026 consumer credit interchange is capped at <strong>0.3%</strong>, down from an average near 0.5% and a ceiling of 0.8%.', 'The cap applies to premium cards too, so issuers are trimming points and raising annual fees.', 'Commercial credit keeps a cap of 0.8%.', 'Foreign-issued cards get a cap of 1.0% from 1 April 2027, the rate used here. Until then they are uncapped and usually cost more.'] }
+    note: ['eftpos is the cheapest rail. From October 2026 debit interchange is capped at 8 cents when set as a flat fee, or 0.16% when set as a percentage.', 'Scheme debit is capped the same way, here as a percentage, and must average no more than 8 cents; “least-cost routing” lets the terminal choose eftpos when it is cheaper.', 'From 1 October 2026 consumer credit interchange is capped at <strong>0.3%</strong>, down from an average near 0.5% and a ceiling of 0.8%.', 'The cap applies to premium cards too, so issuers are trimming points and raising annual fees.', 'Commercial credit keeps a cap of 0.8%.', 'Foreign-issued cards get a cap of 1.0% from 1 April 2027, the rate used here. Until then they are uncapped and usually cost more.'] }
 });
 const COL = ['var(--electric)', 'var(--gold)', 'var(--warm)'], st = { card: 2, chan: 'cp', mcc: 'gen' };
 $('#card').innerHTML = T.names.map((n, i) => `<button data-v="${i}" class="${i === 2 ? 'on' : ''}">${n}</button>`).join('');
 const amt = $('#amt'); amt.min = R.a.meal / 2; amt.max = R.a.big; amt.step = Math.max(1, Math.round(R.a.meal / 4)); amt.value = R.a.groceries;
 function calc() {
-  const a = +amt.value, [pct, fix, cap] = T.base[st.card]; let p = pct, why = T.note[st.card], adj = [];
+  const a = +amt.value, [pct, fix, cap, shop] = T.base[st.card]; let p = shop && st.chan === 'cp' ? shop : pct, why = T.note[st.card], adj = [];
   if (!cap) {
     if (st.chan === 'cnp') { p += .3; adj.push('typed online: higher fraud risk, +0.3 points'); } else if (st.chan === 'tok') { p += .1; adj.push('online but tokenised and authenticated: only +0.1'); }
     const m = { grocery: -.35, fuel: -.3, charity: -.6, travel: .1, gen: 0 }[st.mcc]; p = Math.max(.2, p + m);
     if (m) adj.push({ grocery: 'supermarkets negotiate lower rates on thin margins', fuel: 'fuel gets a lower, often capped, rate', charity: 'charities get the lowest rates on the schedule', travel: 'travel carries a small premium' }[st.mcc]);
-  } else if (st.chan !== 'cp' || st.mcc !== 'gen') adj.push('this card’s interchange is fixed by regulation, so channel and merchant type barely change it');
+  } else if (shop) adj.push(st.chan === 'cp' ? `this is a credit card used in person, so ${shop}% applies` : `this is a credit card used online, so ${pct}% applies`);
+  else if (st.chan !== 'cp' || st.mcc !== 'gen') adj.push('this card’s interchange is fixed by regulation, so channel and merchant type barely change it');
   const free = rid === 'in' && st.card === 0;
-  const ic = free ? 0 : a * p / 100 + fix, sch = free ? 0 : a * T.scheme / 100 * (st.card === 5 ? 6 : 1), acq = free ? 0 : a * T.acq / 100 + (rid === 'us' ? .1 : 0), tot = ic + sch + acq || 1e-9;
+  const c2 = v => free ? 0 : Math.round(v * 100) / 100, ic = c2(a * p / 100 + fix), sch = c2(a * T.scheme / 100 * (st.card === 5 ? 6 : 1)), acq = c2(a * T.acq / 100 + (rid === 'us' ? .1 : 0)), tot = ic + sch + acq || 1e-9;
   $('#amt-v').textContent = money(a, a < 100); $('#price').textContent = money(free ? 0 : tot, true); $('#price-pct').textContent = free ? 'nothing: the merchant fee is zero by mandate' : `${(tot / a * 100).toFixed(2)}% of the sale`;
   const parts = [['Interchange → the card’s issuer', ic], ['Scheme fees → the network', sch], ['Margin → acquirer / processor', acq]];
   $('#bar').innerHTML = parts.map(([l, v], i) => `<span style="width:${v / tot * 100}%;background:${COL[i]}">${v / tot > .16 ? Math.round(v / tot * 100) + '%' : ''}</span>`).join('');
@@ -120,9 +121,9 @@ amt.addEventListener('input', calc); calc();
 const vol = R.a.income, std = (T.base[2][0] + T.scheme + T.acq) / 100, prem = ((T.base[3][0] + T.base[4][0]) / 2 + T.scheme + T.acq) / 100, deb = (T.base[1][0] + T.scheme + T.acq) / 100;
 function mix() {
   const m = +$('#mix').value / 100, rest = 1 - m, icpp = vol * (m * prem + rest * .5 * std + rest * .5 * deb), blend = vol * T.blend / 100;
-  $('#mix-v').textContent = Math.round(m * 100) + '%'; $('#v-blend').textContent = money(blend); $('#v-icpp').textContent = money(icpp); $('#t-blend').textContent = `${T.blend}% on everything, whatever the card`;
+  $('#mix-v').textContent = Math.round(m * 100) + '%'; $('#v-blend').textContent = money(blend); $('#v-icpp').textContent = money(icpp); $('#t-blend').textContent = `${T.blend}% on everything, whatever the card` + (rid === 'us' ? ' (cents-per-payment fees left out on both sides)' : '');
   $('#s-blend').classList.toggle('win', blend < icpp); $('#s-icpp').classList.toggle('win', icpp <= blend);
-  $('#mix-note').innerHTML = icpp <= blend ? `<b>Cost-plus is cheaper by ${money(blend - icpp)} a month</b>With a flat rate the provider keeps the difference whenever a customer pays with a cheap card, and most do. Flat pricing buys simplicity; large merchants almost never accept it.`
+  $('#mix-note').innerHTML = Math.round(Math.abs(blend - icpp)) === 0 ? '<b>Break-even</b>At this mix the two invoices come out the same. Any more expensive cards and the flat rate wins; any fewer and cost-plus does.' : icpp <= blend ? `<b>Cost-plus is cheaper by ${money(blend - icpp)} a month</b>With a flat rate the provider keeps the difference whenever a customer pays with a cheap card, and most do. Flat pricing buys simplicity; large merchants almost never accept it.${rid === 'au' ? ' With Australia’s caps, even an all-premium mix stays below this flat rate.' : ''}`
     : `<b>The flat rate is cheaper by ${money(icpp - blend)} a month</b>With this many expensive cards, the provider is absorbing the cost. That is rare, and providers reprice merchants whose mix looks like this.`;
   $('#mix-note').className = 'callout ' + (icpp <= blend ? 'is-success' : 'is-warm');
 }
