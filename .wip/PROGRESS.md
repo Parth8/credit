@@ -37,3 +37,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [release 1 pushed 7d0096e]. Running: W1 engine, W5, W6, W8 (Sonnet).
 - [done] W8 explanations (157); accuracy judge to check quiz-explanations.tsv
 - [done] W1 engine. Running W2 home, W3 map, W4 toolbox+letters, W5, W6.
+- [done] W6 labs 12 19 34 35 37. Accuracy judge must check new lines there; lab 12 '3 days' penalty must be labelled as game time.
