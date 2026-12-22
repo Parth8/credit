@@ -6,7 +6,7 @@
 window.DCC_REGIONS = {
   in: {
     id: 'in', flag: '🇮🇳', name: 'India', label: 'India', sub: 'RBI rules · CIBIL · UPI · ₹',
-    locale: 'en-IN', cur: '₹', curCode: 'INR', asOf: 'Nov 2026',
+    locale: 'en-IN', cur: '₹', curCode: 'INR', asOf: 'Dec 2026',
     issuer: 'HDFC Bank', issuers: 'HDFC, SBI Card, ICICI, Axis', gateway: 'Razorpay', acqBank: 'Axis Bank',
     network: 'Visa', networks: 'Visa, Mastercard, RuPay, Amex', localNet: 'RuPay',
     merchant: 'Third Wave Coffee', store: 'Croma', marketplace: 'Amazon', foodApp: 'Swiggy', fuel: 'IndianOil',
@@ -27,7 +27,7 @@ window.DCC_REGIONS = {
   },
   us: {
     id: 'us', flag: '🇺🇸', name: 'United States', label: 'USA', sub: 'CARD Act · FICO · Zelle · $',
-    locale: 'en-US', cur: '$', curCode: 'USD', asOf: 'Nov 2026',
+    locale: 'en-US', cur: '$', curCode: 'USD', asOf: 'Dec 2026',
     issuer: 'Chase', issuers: 'Chase, Capital One, Citi, American Express', gateway: 'Stripe', acqBank: 'Wells Fargo',
     network: 'Visa', networks: 'Visa, Mastercard, American Express, Discover', localNet: 'Discover',
     merchant: 'Blue Bottle Coffee', store: 'Best Buy', marketplace: 'Amazon', foodApp: 'DoorDash', fuel: 'Shell',
@@ -48,7 +48,7 @@ window.DCC_REGIONS = {
   },
   uk: {
     id: 'uk', flag: '🇬🇧', name: 'UK & Europe', label: 'EMEA', sub: 'FCA · Section 75 · SCA · £ (with EU notes)',
-    locale: 'en-GB', cur: '£', curCode: 'GBP', asOf: 'Nov 2026',
+    locale: 'en-GB', cur: '£', curCode: 'GBP', asOf: 'Dec 2026',
     issuer: 'Barclaycard', issuers: 'Barclaycard, Lloyds, NatWest, HSBC, American Express', gateway: 'Worldpay', acqBank: 'Barclays',
     network: 'Visa', networks: 'Visa, Mastercard, American Express', localNet: 'Cartes Bancaires (France)',
     merchant: 'Pret A Manger', store: 'Currys', marketplace: 'Amazon', foodApp: 'Deliveroo', fuel: 'BP',
@@ -69,7 +69,7 @@ window.DCC_REGIONS = {
   },
   au: {
     id: 'au', flag: '🇦🇺', name: 'Australia & NZ', label: 'ANZ', sub: 'ASIC · RBA · PayID · A$ (with NZ notes)',
-    locale: 'en-AU', cur: '$', curCode: 'AUD', asOf: 'Nov 2026',
+    locale: 'en-AU', cur: '$', curCode: 'AUD', asOf: 'Dec 2026',
     issuer: 'CommBank', issuers: 'CommBank, Westpac, NAB, ANZ, American Express', gateway: 'Tyro', acqBank: 'NAB',
     network: 'Visa', networks: 'Visa, Mastercard, American Express, eftpos', localNet: 'eftpos',
     merchant: 'a Melbourne café', store: 'JB Hi-Fi', marketplace: 'Amazon', foodApp: 'Uber Eats', fuel: 'Ampol',

@@ -38,3 +38,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] W8 explanations (157); accuracy judge to check quiz-explanations.tsv
 - [done] W1 engine. Running W2 home, W3 map, W4 toolbox+letters, W5, W6.
 - [done] W6 labs 12 19 34 35 37. Accuracy judge must check new lines there; lab 12 '3 days' penalty must be labelled as game time.
+- [done] W4 toolbox, letters. asOf now Dec 2026. At end: run tools/heads.js (sitemap), sw.js list.

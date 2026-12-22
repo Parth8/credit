@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3ED">
+<title>Your map | Decoding Credit Cards</title>
+<meta name="description" content="Your progress as a transit map: ten subject lines, a station for every lab and guide, and five recall questions a day.">
+<meta property="og:title" content="Your map | Decoding Credit Cards">
+<meta property="og:description" content="Your progress as a transit map: ten subject lines, a station for every lab and guide, and five recall questions a day.">
+<meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className = 'js'</script>
+<link rel="canonical" href="https://parth8.github.io/credit/map.html">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/global.css">
+<style>
+#map { margin-top: 24px; } .tmap { display: none; width: 100%; height: auto; overflow: visible; font-family: var(--font-body); }
+.tmap a { cursor: pointer; text-decoration: none; } .tmap .pale, .tmap .full { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.tmap .pale { opacity: .26; } .tmap .hit { fill: none; stroke: transparent; stroke-width: 44; }
+.tmap .full { animation: ride 1.3s var(--ease-out) both; } @keyframes ride { from { stroke-dasharray: 0 100; } }
+.tmap a.line:is(:hover, :focus-visible) .pale { opacity: .55; } .tmap a.line:is(:hover, :focus-visible) .name { text-decoration: underline; } .tmap a:focus { outline: none; }
+.tmap a:focus-visible .name, .tmap a:focus-visible .stn { text-decoration: underline; } .tmap a:focus-visible .ring { stroke: var(--electric); stroke-width: 5; }
+.tmap text { fill: var(--ink); paint-order: stroke; stroke: var(--cream); stroke-width: 5px; stroke-linejoin: round; }
+.tmap .name { font-weight: 700; font-size: 17px; } .tmap .sub { font-size: 14px; fill: var(--ink-muted); } .tmap .stn { font-size: 14px; font-weight: 500; }
+.tmap .ring { fill: var(--white); stroke: var(--ink); stroke-width: 3; }
+.rows { list-style: none; display: grid; gap: 4px; padding: 0; } @media (min-width: 640px) { .rows { grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+.rows a { display: grid; grid-template-columns: 30px 1fr; gap: 2px 12px; align-items: center; padding: 12px 0 14px; color: var(--ink); text-decoration: none; }
+.rows .ico { width: 28px; height: 28px; color: var(--c); grid-row: span 2; } .rows b { font-weight: 700; line-height: 1.3; } .rows small { float: right; font: 400 .75rem var(--font-mono); color: var(--ink-faint); padding-left: 8px; }
+.bar { height: 10px; border-radius: 9px; background: color-mix(in srgb, var(--c) 24%, var(--cream)); position: relative; margin-right: 9px; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: var(--c); animation: grow 1s var(--ease-out) both; } @keyframes grow { from { width: 0; } }
+.bar::after { content: ''; position: absolute; right: -9px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); }
+.key { font-size: .85rem; color: var(--ink-muted); margin-top: 10px; }
+@media (min-width: 900px) { .tmap { display: block; } .rows, .key { display: none; } }
+
+.line-head { display: flex; gap: 14px; align-items: center; margin: 18px 0 6px; } .line-head .ico { width: 44px; height: 44px; color: var(--c); } .line-head h2:focus { outline: none; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none; } .back .ico { transform: scaleX(-1); }
+.stops { list-style: none; padding: 0; margin-top: 22px; max-width: 720px; }
+.stops li { position: relative; padding: 0 0 6px 60px; min-height: 78px; }
+.stops li::before { content: ''; position: absolute; left: 17px; top: 22px; bottom: -22px; width: 10px; background: color-mix(in srgb, var(--c) 24%, var(--cream)); }
+.stops li.passed::before, .stops li.kept::before { background: var(--c); } .stops li:last-child::before { display: none; }
+.dot { position: absolute; z-index: 1; left: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink-faint); }
+.lab > .dot, .dot.lab { border-radius: 6px; }
+.seen .dot { border: 6px solid var(--c); } .passed .dot, .kept .dot { background: var(--c); border-color: var(--c); } .kept .dot { box-shadow: 0 0 0 4px var(--cream), 0 0 0 7px var(--ink); }
+.stop { display: block; padding: 8px 0 4px; color: var(--ink); text-decoration: none; min-height: 52px; } .stop b { display: block; font: 700 1.15rem/1.3 var(--font-display); } .stop:hover b { text-decoration: underline; }
+.stop small { font: 400 .78rem var(--font-mono); color: var(--ink-faint); } .stop small strong { color: var(--ink); }
+.change { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; color: var(--ink-muted); } .change i { width: 22px; height: 8px; border-radius: 4px; background: var(--c2); }
+.stops li.next .dot { left: 0; top: 14px; width: 44px; height: 44px; border: 8px solid var(--c); background: var(--white); animation: pulse 2s ease-in-out 3; } @keyframes pulse { 50% { transform: scale(1.12); } }
+.next .stop { background: var(--white); border: 3px solid var(--ink); border-radius: var(--r-md); padding: 14px 18px; margin-bottom: 8px; } .next .stop b { font-size: var(--step-2); }
+.next .flag { display: block; font-family: var(--font-hand); font-size: 1.35rem; color: var(--electric); line-height: 1.1; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; font-size: .85rem; color: var(--ink-muted); } .legend span { display: inline-flex; align-items: center; gap: 10px; } .legend .dot { position: static; width: 20px; height: 20px; flex: none; } .legend .seen .dot { border-width: 5px; } .legend .kept .dot { box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--ink); }
+
+.five { background: var(--paper); margin-top: 56px; padding: 40px 0 48px; }
+.five .wrap { max-width: 760px; } .five h2:focus, .five .q:focus { outline: none; }
+.q { font: 600 var(--step-2)/1.3 var(--font-display); margin: 22px 0 18px; text-wrap: pretty; }
+.why { font-size: var(--step-1); line-height: 1.5; margin-top: 20px; } .again { font-family: var(--font-hand); font-size: 1.5rem; color: var(--electric); margin: 8px 0 14px; }
+.recap { list-style: none; padding: 0; margin: 18px 0 22px; } .recap li { display: flex; gap: 14px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-strong); } .recap a { display: flex; align-items: center; min-height: 52px; color: var(--ink); font-weight: 600; text-decoration: none; } .recap span { font: 400 .78rem var(--font-mono); color: var(--ink-muted); text-align: right; flex: none; }
+.data { margin-top: 36px; } .data .row { margin-top: 14px; } #msg { margin-top: 10px; min-height: 1.6em; }
+@media (prefers-reduced-motion: reduce) { .tmap .full, .bar i, .stops .dot { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+<div class="wrap">
+  <h1>Your <em>map</em>.</h1>
+  <p class="standfirst" id="sum"></p>
+  <div id="map"></div>
+</div>
+<section class="five" id="five" aria-labelledby="five-h"><div class="wrap">
+  <h2 class="h3" id="five-h">Daily five</h2>
+  <p class="lede">Being asked again just as you start to forget is what makes something stick, so each answer comes back after a longer gap.</p>
+  <div id="round"></div>
+</div></section>
+<section class="wrap data" aria-labelledby="data-h">
+  <h2 class="h4" id="data-h">Your progress stays on this device</h2>
+  <p class="lede">Save a copy to move it to another browser.</p>
+  <div class="row"><button class="btn btn--outline btn--sm" id="exp">Export progress</button><button class="btn btn--outline btn--sm" id="imp">Import a file</button><button class="btn btn--ghost btn--sm" id="rst">Reset progress</button><input type="file" id="file" accept="application/json,.json" hidden></div>
+  <p class="small" id="msg" role="status"></p>
+</section>
+</main>
+<script src="js/regions.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/global.js"></script>
+<script>
+{
+const { $, catalog, item, allItems, itemDone, state, icon, recall, R } = DCC;
+const D = catalog.domains, WORD = { new: 'New', seen: 'Seen', passed: 'Passed', kept: 'Kept' };
+// geometry of the ten lines: 90 and 45 degree runs only. [colour, points, label x, label y, anchor]
+const L = {
+  cards:     ['#2563EB', '60,130 200,130 310,240 310,480 230,560 70,560', 52, 92],
+  risk:      ['#C2185B', '80,210 470,210 530,150 900,150 960,210 1030,210', 72, 238],
+  networks:  ['#7A3EB1', '90,310 800,310', 82, 276],
+  issuing:   ['#0B7775', '90,420 430,420 500,350 500,100', 82, 386],
+  banking:   ['#6D4C2F', '390,260 390,590 460,660 560,660', 578, 658],
+  industry:  ['#696900', '250,600 470,600 520,550 520,500', 240, 628],
+  acquiring: ['#C44D00', '600,60 600,300 680,380 880,380 940,440 940,560', 580, 54, 'end'],
+  disputes:  ['#C4281C', '1050,90 880,90 760,210 760,420 700,480 570,480', 1062, 50, 'end'],
+  rails:     ['#12703A', '1060,460 900,460 820,540 300,540', 1070, 424, 'end'],
+  future:    ['#4B5563', '940,620 780,620 720,560 720,490', 956, 614]
+};
+// interchanges: [line, line, x, y, label dx, dy, anchor]
+const X = [
+  ['cards', 'risk', 280, 210, -14, -14, 'end'], ['cards', 'networks', 310, 310, -14, 28, 'end'], ['cards', 'issuing', 310, 420, -14, 30, 'end'],
+  ['banking', 'networks', 390, 310, 14, -16], ['banking', 'issuing', 390, 420, -12, -16, 'end'], ['banking', 'rails', 390, 540, 14, -14], ['banking', 'industry', 390, 600, 14, 28],
+  ['issuing', 'risk', 500, 180, -16, -6, 'end'], ['issuing', 'networks', 500, 310, 14, 28], ['acquiring', 'risk', 600, 150, 14, -14], ['acquiring', 'networks', 600, 310, 12, -16],
+  ['disputes', 'risk', 820, 150, 16, 26], ['acquiring', 'disputes', 760, 380, 14, -14], ['acquiring', 'rails', 940, 460, 16, 30], ['rails', 'industry', 520, 540, 12, 28], ['rails', 'future', 720, 540, 14, 28]
+];
+const dom = id => item(id).domain;
+// every step a track takes from one subject to another
+const hops = Object.values(catalog.tracks).flatMap(t => t[3].slice(1).map((b, i) => [t[3][i], b])).filter(([a, b]) => item(a) && item(b) && dom(a) !== dom(b));
+const order = [...new Set([...Object.values(catalog.tracks).flatMap(t => t[3]), ...allItems().map(x => x.id)])].map(item).filter(Boolean);
+const stops = d => order.filter(x => x.domain === d);
+const count = d => { const a = stops(d); return { n: a.length, done: a.filter(x => itemDone(x.id)).length, kept: a.filter(x => state(x.id) === 'kept').length }; };
+const lineUrl = d => { const u = new URL(location.href); if (d) u.searchParams.set('l', d); else u.searchParams.delete('l'); u.hash = ''; return u.pathname + u.search; };
+const cur = () => { const l = new URLSearchParams(location.search).get('l'); return Object.hasOwn(D, l) ? l : null; };
+
+function mapSvg() {
+  let lines = '', labels = '', rings = '';
+  for (const [d, [c, pts, x, y, end]] of Object.entries(L)) {
+    const { n, done } = count(d), p = 'M' + pts.replace(/ /g, ' L'), name = D[d][1];
+    const at = `href="${lineUrl(d)}" data-l="${d}" style="--c:${c}"`;
+    lines += `<a class="line" ${at} tabindex="-1" aria-hidden="true"><path class="pale" d="${p}"/>${done ? `<path class="full" d="${p}" pathLength="100" stroke-dasharray="${done / n * 100} 100"/>` : ''}<path class="hit" d="${p}"/></a>`;
+    const tx = end ? x - 28 : x + 30, ta = end ? ' text-anchor="end"' : '';
+    labels += `<a class="line" ${at} aria-label="${name} line, ${done} of ${n} passed"><g color="${c}">${icon(D[d][0]).replace('<svg ', `<svg x="${end ? x - 21 : x + 2}" y="${y - 16}" width="21" height="21" `)}</g><text class="name" x="${tx}" y="${y}"${ta}>${name}</text><text class="sub" x="${tx}" y="${y + 19}"${ta}>${done} of ${n} passed</text></a>`;
+  }
+  const named = new Set();
+  for (const [a, b, x, y, dx, dy, anc] of X) {
+    // named after the shortest-titled stop where a track changes between these two lines
+    const stn = hops.filter(h => [dom(h[0]), dom(h[1])].sort().join() === [a, b].sort().join()).flat().map(item).filter(p => !named.has(p.id)).sort((p, q) => p.title.length - q.title.length)[0];
+    if (stn) named.add(stn.id);
+    if (stn) rings += `<a href="${stn.href}" aria-label="Interchange: ${stn.title}. ${D[a][1]} and ${D[b][1]}"><circle class="ring" cx="${x}" cy="${y}" r="11"/><text class="stn" x="${x + dx}" y="${y + dy}" text-anchor="${anc || 'start'}">${stn.title}</text></a>`;
+  }
+  const key = `<g transform="translate(52 706)"><circle class="ring" cx="10" cy="0" r="9"/><text class="sub" x="28" y="5">Interchange: a track changes lines</text><path d="M306 0h44" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/><text class="sub" x="366" y="5">Passed</text><path d="M448 0h44" stroke="var(--ink)" opacity=".26" stroke-width="11" stroke-linecap="round"/><text class="sub" x="508" y="5">Still to travel</text><text class="sub" x="640" y="5">Choose a line to see its stations</text></g>`;
+  return `<svg class="tmap" viewBox="30 24 1090 700" role="group" aria-label="Map of ten subject lines">${lines}${rings}${labels}${key}</svg>`;
+}
+
+const rows = () => `<ul class="rows">${Object.entries(D).map(([d, x]) => { const { n, done } = count(d); return `<li><a href="${lineUrl(d)}" data-l="${d}" style="--c:${L[d][0]}">${icon(x[0])}<b>${x[1]} <small>${done} of ${n}</small></b><span class="bar"><i style="width:${done / n * 100}%"></i></span></a></li>`; }).join('')}</ul><p class="key">Choose a line to see its stations. The solid part is what you have passed.</p>`;
+
+function station(d) {
+  const a = stops(d), c = L[d][0], { n, done, kept } = count(d);
+  const tr = DCC.track(DCC.store.get('track', null));
+  const next = (tr && tr.items.find(x => x.domain === d && !itemDone(x.id))) || a.find(x => !itemDone(x.id));
+  return `<a class="back" href="${lineUrl()}" data-l="">${icon('arrow')} All lines</a>
+    <div class="line-head" style="--c:${c}">${icon(D[d][0])}<h2 class="h3" tabindex="-1">${D[d][1]}</h2></div>
+    <p class="lede">${D[d][2]} <b>${done} of ${n} passed${kept ? `, ${kept} kept` : ''}.</b></p>
+    <div class="legend" style="--c:${c}">${Object.entries(WORD).map(([k, w]) => `<span class="${k}"><i class="dot"></i>${w}</span>`).join('')}<span><i class="dot lab"></i>Square: lab</span><span><i class="dot"></i>Round: guide</span></div>
+    <ol class="stops" style="--c:${c}">${a.map(x => {
+      const s = state(x.id), isNext = x === next, to = [...new Set(hops.filter(h => h[0] === x.id).map(h => dom(h[1])))].slice(0, 2);
+      return `<li class="${x.type} ${s}${isNext ? ' next' : ''}"><i class="dot" aria-hidden="true"></i><a class="stop" href="${x.href}">${isNext ? '<span class="flag">Next stop</span>' : ''}<b>${x.title}</b><small>${x.type === 'lab' ? 'Lab' : 'Guide'} · ${x.mins} min · <strong>${WORD[s]}</strong></small></a>${to.map(k => `<a class="change" href="${lineUrl(k)}" data-l="${k}" style="--c2:${L[k][0]};margin-right:16px"><i></i>Change for ${D[k][1]}</a>`).join('')}</li>`;
+    }).join('')}</ol>`;
+}
+
+function draw() {
+  const d = cur(), all = allItems(), done = all.filter(x => itemDone(x.id)).length;
+  $('#sum').textContent = done ? `${done} of ${all.length} stations passed.${recall.stats().kept ? ` ${recall.stats().kept} kept by remembering them later.` : ''}` : `Ten subject lines and ${all.length} stations. Pass a lab or a guide and its stretch of line fills in.`;
+  $('#map').innerHTML = d ? station(d) : mapSvg() + rows();
+  $('#five').hidden = !!d;
+}
+function go(d, from) {
+  history.pushState(null, '', lineUrl(d)); draw();
+  if (d) { $('.line-head h2').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }
+  else focusLine(from);
+}
+const focusLine = d => [...document.querySelectorAll(`#map [data-l="${d}"]:not([aria-hidden])`)].find(x => x.getClientRects().length)?.focus();
+$('#map').addEventListener('click', e => { const a = e.target.closest('a[data-l]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(a.dataset.l || null, cur()); });
+let last = cur();
+addEventListener('popstate', () => { const was = $('.line-head') && last; draw(); if (!cur() && was) focusLine(was); last = cur(); });
+new MutationObserver(() => { last = cur(); }).observe($('#map'), { childList: true });
+
+// ---------- daily five ----------
+let set = [], at = 0, log = [];
+const when = days => days === 1 ? 'tomorrow' : `in ${days} days`;
+const date = days => new Date(Date.now() + days * 864e5).toLocaleDateString(R.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+const nextLab = () => { const x = DCC.chapters.find(c => !itemDone('ch' + c.n)); return x && item('ch' + x.n); };
+const labBtn = () => { const x = nextLab(); return x ? `<a class="btn btn--primary" href="${x.href}">${icon('flask')} Next lab: ${x.title}</a>` : ''; };
+function ask(focus) {
+  const q = set[at];
+  $('#round').innerHTML = `<p class="mono faint" style="margin-top:28px">Question ${at + 1} of ${set.length} · ${D[q.domain][1]}</p><p class="q" tabindex="-1">${q.q}</p><div role="group" aria-label="Answers">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABC'[k] || k + 1}</b><span>${o.t}</span></button>`).join('')}</div><div id="after" aria-live="polite"></div>`;
+  if (focus) $('#round .q').focus();
+}
+function end() {
+  $('#round').innerHTML = `<h3 class="h3" style="margin-top:28px" tabindex="-1">${log.filter(x => x.ok).length} of ${log.length} remembered.</h3><ul class="recap">${log.map(x => `<li><a href="${x.href}">${x.title}</a><span>${x.ok ? 'Right' : 'Missed'}<br>back ${date(x.days)}</span></li>`).join('')}</ul>${labBtn()}`;
+  $('#round h3').focus();
+}
+async function five() {
+  const box = $('#round');
+  try { set = await recall.due(); } catch { box.innerHTML = '<p class="lede">The questions could not load. Reload the page to try again.</p>'; return; }
+  at = 0; log = [];
+  if (set.length) return ask();
+  const some = allItems().some(x => itemDone(x.id)), n = recall.stats().nextDays;
+  box.innerHTML = `<p class="q">${some ? `Nothing is due today.${n ? ` The next question comes back ${when(n)}.` : ''}` : 'Your questions come from what you have passed. Start with one lab.'}</p>${labBtn()}`;
+}
+$('#round').addEventListener('click', e => {
+  const b = e.target.closest('.opt'), q = set[at];
+  if (b && !b.classList.contains('locked')) {
+    const o = q.opts[+b.dataset.k], res = recall.answer(q.id, o.ok);
+    document.querySelectorAll('#round .opt').forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : x === b ? 'wrong' : 'dim'); x.setAttribute('aria-disabled', 'true'); });
+    log.push({ title: q.title, href: q.href, ok: o.ok, days: res.days });
+    (o.ok ? DCC.playSuccess : DCC.playError)();
+    $('#after').innerHTML = `<p class="why"><b>${o.ok ? 'Right.' : 'Not quite.'}</b> ${q.why}</p><p class="again">You will see this again ${when(res.days)}.</p><button class="btn btn--primary" data-next>${at + 1 < set.length ? 'Next question' : 'See the five'} ${icon('arrow')}</button>`;
+    $('[data-next]').focus({ preventScroll: true }); $('[data-next]').scrollIntoView({ block: 'nearest' });
+  } else if (e.target.closest('[data-next]')) { if (++at < set.length) ask(true); else { draw(); end(); } }
+});
+
+// ---------- your data ----------
+const say = s => { $('#msg').textContent = s; };
+$('#exp').addEventListener('click', () => { DCC.exportProgress(); say('Saved as decoding-cards-progress.json.'); });
+$('#imp').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { await DCC.importProgress(f); draw(); await five(); say('Progress imported.'); } catch (err) { say(err.message); }
+});
+$('#rst').addEventListener('click', () => { if (!confirm('Erase all progress on this device? This cannot be undone.')) return; DCC.resetProgress(); draw(); five(); say('Progress reset.'); });
+
+draw(); five();
+}
+</script>
+</body>
+</html>
