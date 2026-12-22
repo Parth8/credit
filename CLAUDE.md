@@ -8,33 +8,43 @@ name institutions (issuers, networks, regulators, merchants) but **do not recomm
 
 ## Stack and constraints
 
-- Pure static HTML/CSS/JS. No build step, no framework, no dependencies. Google Fonts is the only external request.
+- Pure static HTML/CSS/JS. No build step, no framework, no dependencies, **no third-party requests** (fonts are self-hosted in `fonts/`, declared in `css/fonts.css`; a CSP meta on every page enforces it).
 - Must keep working from GitHub Pages under `/credit/`: relative paths only.
-- No test suite. Verify by serving the folder (`python3 -m http.server`) and driving it with Playwright
-  at phone (360–390), tablet (820) and laptop (1280+) widths, in each region (`?r=in|us|uk|au`).
-  Check: no page errors, `scrollWidth == clientWidth`, no `{token}` or `undefined` left in `main`, `body.ready` set.
-- State is `localStorage` only, keys prefixed `dcc.`: `region`, `done` (lab numbers), `read` (guide ids), `track`,
+- Checks: `node tools/qa.js` (every page x 4 regions x 3 widths, guides, links, hostile input, monkey clicks; `--quick`, `--only=substr`,
+  run several `--only` shards in parallel). After adding a page, guide or track run `node tools/heads.js` (CSP, canonicals, `sitemap.xml`).
+- State is `localStorage` only, keys prefixed `dcc.`: `region`, `done` (lab numbers), `read` (guide ids), `seen`, `recall`, `track`,
   `mute`, `switches`, `audit`, `pledge`, `name`. Nothing leaves the device.
-- Test scripts used so far: a sweep of every page per region and width (errors, overflow, raw tokens), a guide
-  checker that renders all 54 guides in 4 regions and validates every track, `see` and glossary link, and a
-  track walk-through. Recreate them with Playwright if the scratchpad is gone.
+- `store.get` returns the default when the stored type differs; look ids from the URL up with own-property checks. Never put URL or stored text in `innerHTML`.
 
-## Information architecture (Nov 2026)
+## Information architecture (Dec 2026)
 
 The site is an open, gamified encyclopedia of cards and payments. Three content types, one catalog:
 
 - **Labs** (`chapters/NN-slug.html`, 37 in three parts): interactive chapters. Things you *do*. Registered in `CH` in `js/global.js`.
-- **Guides** (`read.html?e=<id>`, 83): plain-language reading with a brief, sections, optional animated flow, quick
+- **Guides** (`read.html?e=<id>`, 90): plain-language reading with a brief, sections, optional animated flow, quick
   reference, regional note, common mistakes and a 2-question check. Things you *read*. Bodies in `kb/<domain>.js`.
 - **Glossary** (`glossary.html`, ~200 terms in `kb/glossary.js`), each term linked to its lab or guide.
 
 `js/catalog.js` (`window.DCC_CATALOG`) is the single source for the IA:
 `domains` (10 library shelves: cards, disputes, networks, issuing, acquiring, rails, risk, banking, industry, future), `labDomain` (chapter to shelf), `guides` (id to title, domain, minutes, summary) and
 `tracks` (id to icon, title, audience, ordered item ids; labs are `ch<N>`). Pages:
-`index.html` (hero, tracks, why, labs list and library search) · `tracks.html` (all tracks, or `?t=<id>`) ·
-`library.html` (search and filters, `?d=<domain>`, `?q=`) · `read.html?e=<id>` · `glossary.html?q=`.
+`index.html` (one payment's story in five scenes with a receipt, then three doors) · `tracks.html` · `library.html` (`?d=`, `?q=`, `?k=lab`) ·
+`map.html` (transit map of the 10 subjects, `?l=<domain>`, and the daily five) · `toolbox.html` (tools by moment) ·
+`letters.html` (dispute letters, `?s=unauthorised|goods|scam|rejected|report`) · `read.html?e=<id>` · `glossary.html?q=`.
 Starting a track stores `dcc.track`; labs and guides then show a "next in track" bar (`DCC.trackNav`).
 Balance rule: every track mixes labs (games) and guides (reading); keep roughly one lab to one or two guides.
+
+### Progress is earned
+
+`DCC.state(id)`: new, seen (scrolled), passed (did the work), kept (recalled later, box 2+). A lab passes at the checkpoint after `DCC.markDone()`,
+a finished `DCC.quiz` or `flowend`, or 5 distinct interactions (`<body data-goal="3">` overrides). `DCC.result('...')` gives the learner's own outcome
+for the completion stamp. Recall: one scenario question per item in `kb/recall-labs.js` and `kb/recall-guides.js`, spaced 1, 3, 7, 21 days.
+Every new lab or guide needs a recall entry. No streaks, ranks or guilt.
+
+### Letters
+
+`letters.html` cites law only where a source was checked. UK credit cards: Consumer Credit Act ss.83-84 (not PSR reg 76/77); Section 75 only for credit,
+over £100 up to £30,000; India branches on 1 January 2027. Where only a network rule applies, cite nothing.
 
 ### Guide schema (kb/<domain>.js)
 
@@ -60,10 +70,13 @@ index.html              landing: hero + edition picker, why, chapter list (rende
 css/global.css          design system v3: tokens, layout utilities, shared components, chapter shell, motion
 js/regions.js           window.DCC_REGIONS: every fact, name and amount that differs by geography
 js/global.js            engine, window.DCC: region lens, progress, catalog helpers, page chrome, effects, quiz, flow
+js/icons.js             window.DCC_ICONS (44 drawn icons, `DCC.icon(name)`), emoji to icon map used by DCC.flow
 js/catalog.js           window.DCC_CATALOG: domains, guide index cards, learning tracks
 kb/<domain>.js          guide bodies, one file per shelf (later additions are appended as extra blocks) + glossary.js
 read.html, library.html, tracks.html, glossary.html   reading and navigation pages
 chapters/NN-slug.html   37 labs in three parts: shared <head>, a small <style> for unique visuals, markup, one inline <script>
+tools/                  qa.js, heads.js
+sw.js, manifest         offline fallback, network first
 og-image.png / .svg     social card
 ```
 
@@ -81,7 +94,7 @@ og-image.png / .svg     social card
 ```
 
 `global.js` injects everything else from `data-ch`: nav (region chip, sound toggle, chapter drawer), the
-"Chapter V · 5 of 31" line, checkpoint icon and next-chapter button, prev/next footer, the phone thumb bar and
+"Chapter V · 5 of 37" line, checkpoint icon and next-chapter button, prev/next footer, the phone thumb bar and
 the site footer. Never hand-write those. Chapter titles, blurbs and minutes live in the `CH` registry in `global.js`
 - adding or renaming a chapter means editing that list (and `<title>`), nothing else.
 
@@ -124,6 +137,7 @@ The `CH` registry carries `part` (1 or 2); the index and drawer print a part hea
 danger red / success green / warm orange / gold as semantic colours only.
 Fonts: Fraunces (display; italic-light `<em>` in accent colour is the signature move), Instrument Sans (body),
 Caveat (hand annotations), Space Mono (data, labels). Symbol `※` is the brand mark.
+Italic blue `<em>` on h1 only; h2/h3 `<em>` is ink italic. No emoji in chrome, tracks, tools or home: use `DCC.icon()`. Text 12px or larger, AA contrast.
 Interaction rule: the learner does something before any explanation appears; every result is visible within
 the same screen on a phone (sticky readouts, results ordered above controls where needed).
 Honours `prefers-reduced-motion`; all controls are real buttons with focus rings.
@@ -209,11 +223,11 @@ Facts that differ by region and must never be shared copy:
 | | India | USA | UK / EU | Australia / NZ |
 |---|---|---|---|---|
 | Regulator | RBI | CFPB, Fed (Reg Z, CARD Act, FCBA) | FCA; PSR; EU PSD2 | ASIC, RBA; ePayments Code |
-| Bureaus / score | CIBIL 300–900 (+Experian, Equifax, CRIF) | FICO / VantageScore 300–850 | Experian 0–999, Equifax 0–1000, TransUnion 0–710; no single score | Equifax 0–1200, Experian 0–1000 |
+| Bureaus / score | CIBIL 300–900 (+Experian, Equifax, CRIF) | FICO / VantageScore 300–850 | Experian 0–1250 (was 0–999), Equifax 0–1000, TransUnion 0–710; no single score | Equifax 0–1200, Experian 0–1000 |
 | Typical purchase APR | 36–45% (+18% GST on interest and fees) | ~21–24% | ~25–35% representative | ~20–21% |
 | Minimum payment | ~5% of balance | ~1% + interest and fees | ~1% + interest and fees | ~2–3% |
 | Late fee | tiered ₹500–1,300, only after 3 days | up to ~$30 first / $41 repeat ($8 cap vacated Apr 2025) | £12 | ~A$20–30 |
-| Unauthorised-use rule | RBI 2017: zero liability if reported in 3 working days | FCBA $50 cap, networks zero | PSRs £35 cap; Section 75 for £100–£30k purchases | ePayments Code; AFCA |
+| Unauthorised-use rule | RBI: from 1 Jan 2027 zero liability if reported in 5 calendar days (3 working days before) | FCBA $50 cap, networks zero | PSRs £35 cap; Section 75 for £100–£30k purchases | ePayments Code; AFCA |
 | Online 2FA | mandatory (AFA); new risk-based directions from Apr 2026 | not mandated | SCA mandatory | 3DS risk-based |
 | Contactless no-PIN | ₹5,000 | no legal cap | £100 by default (banks may set own since 19 Mar 2026); EU €50 | A$100–200 |
 | Interchange | ~1–2% credit; UPI zero MDR | ~1.5–2.5%, uncapped credit | capped 0.3% credit | cap cut to 0.3% + surcharging banned from 1 Oct 2026 |
@@ -236,4 +250,6 @@ and the site should say "as of" where a figure is time-sensitive.
 - Site copy uses British spelling in shared text (authorisation, utilisation); keep it consistent.
 - **No em dashes** in site copy (Parth's rule, Nov 2026). Use commas, colons or full stops; en dashes only for ranges.
 - Parth has authorised pushing and fast-forwarding `main` directly for this work (Nov 2026).
+- Dec 2026 audit: about 240 sourced corrections. Unverified and worth rechecking: US late-fee safe harbour for 2026, UPI merchant fee start date,
+  whether RBI's 2027 fraud directions cover non-bank card issuers, network 120-day window, Mastercard monitoring thresholds.
 - Time-sensitive facts carry `asOf` in `regions.js` and the footer shows it. Re-verify figures before bumping the date.

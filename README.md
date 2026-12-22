@@ -8,6 +8,13 @@ actually work. Every page is tailored to India, the USA, UK and Europe, or Austr
 
 **Live:** https://parth8.github.io/credit/
 
+## What is inside
+
+- **The story** (home): tap a card and follow one payment through five players, the overnight settlement, the bill and a dispute. Your receipt records what you chose.
+- **The map**: every subject as a line, every lab and guide as a station that fills in when you have done the work, plus a spaced *daily five*.
+- **The toolbox** and **letter builder**: practical calculators, and dispute letters worded for your country. Everything stays on your device.
+- No accounts, no tracking, no third-party requests, no card recommendations. Works offline after the first visit.
+
 ## Learning tracks
 
 | Track | For |
@@ -27,9 +34,9 @@ actually work. Every page is tailored to India, the USA, UK and Europe, or Austr
 
 ## The library
 
-83 guides across ten shelves: cards, credit and loans; disputes, scams and your rights; networks and schemes;
+90 guides across ten shelves: cards, credit and loans; disputes, scams and your rights; networks and schemes;
 issuing; acquiring and merchants; bank payment rails; fraud, risk and compliance; banking architecture; the industry;
-and what comes next. About 200 glossary terms. Browse or search at
+and what comes next. Over 200 glossary terms. Browse or search at
 `library.html`; the glossary is at `glossary.html`.
 
 ## The labs
@@ -63,7 +70,7 @@ and scam on the site switches to that market.
 | XXI | What's Coming Next | Set guardrails for an AI shopping agent |
 | XXII | Graduation | Twelve questions and a printable diploma |
 
-**Part II · Inside the machine** , how the payments industry works
+**Part II · Inside the machine**: how the payments industry works
 
 | # | Chapter | What you do |
 |---|---------|-------------|
@@ -90,10 +97,10 @@ and scam on the site switches to that market.
 
 ## Stack
 
-- **Pure HTML/CSS/JS** , no build step, no frameworks, no dependencies
+- **Pure HTML/CSS/JS**: no build step, no frameworks, no dependencies
 - **Hosted on GitHub Pages**
-- **Mobile-first** , designed for phones, adapts to tablets and laptops
-- **Private** , progress and region are stored in your browser only; nothing is sent anywhere
+- **Mobile-first**: designed for phones, adapts to tablets and laptops
+- **Private**: progress and region are stored in your browser only; nothing is sent anywhere
 
 ## Deploy to GitHub Pages
 
@@ -118,21 +125,22 @@ For a custom domain, add a `CNAME` file containing your domain at the repo root.
 ## File structure
 
 ```
-├── index.html          # Landing page; chapter list is rendered from the registry in js/global.js
-├── css/global.css      # Design system and shared components
-├── js/regions.js       # Everything that differs by region: names, rates, rules, amounts
-├── js/global.js        # Engine: region lens, progress, navigation, shared interactions
-└── chapters/           # 31 chapters, each a small HTML file with its own inline script
+├── index.html, map.html, tracks.html, library.html, toolbox.html, letters.html, read.html, glossary.html
+├── css/                # global.css (design system), fonts.css
+├── js/                 # regions.js (facts by country), catalog.js (index), icons.js, global.js (engine)
+├── kb/                 # guide text, glossary, recall questions
+├── chapters/           # 37 labs, each one HTML file with its own inline script
+└── tools/              # node tools/qa.js (checks), node tools/heads.js (sitemap, CSP)
 ```
 
 `CLAUDE.md` documents the architecture, the region API and the content rules in detail.
 
 ## Updating content
 
-- **A rate, fee, threshold or institution name** , edit `js/regions.js`. Bump `asOf` after re-checking.
-- **A chapter title or description** , edit the `CH` list in `js/global.js`.
-- **Copy that differs by region** , use `DCC.pick({ in, us, uk, au })` in the chapter script, or `{tokens}` in the HTML.
-- **Accent colour** , `--electric` in `css/global.css`.
+- **A rate, fee, threshold or institution name**: edit `js/regions.js`. Bump `asOf` after re-checking.
+- **A chapter title or description**: edit the `CH` list in `js/global.js`.
+- **Copy that differs by region**: use `DCC.pick({ in, us, uk, au })` in the chapter script, or `{tokens}` in the HTML.
+- **Accent colour**: `--electric` in `css/global.css`.
 - Link straight to an edition with `?r=in`, `?r=us`, `?r=uk` or `?r=au`.
 
 ## Design system
@@ -141,6 +149,6 @@ Warm editorial zine: cream paper, one electric-blue accent, Fraunces / Instrumen
 
 ## Credits
 
-Built by [Parth](https://parth8.github.io/portfolio/) for anyone who wants to actually understand how their card works , not just have one.
+Built by [Parth](https://parth8.github.io/portfolio/) for anyone who wants to actually understand how their card works, not just have one.
 
 General education, not financial advice. Made with care, coffee, and Claude. Free to use, fork, and remix.
