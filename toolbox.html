@@ -105,7 +105,7 @@ function min() {
   const bal = n('m-bal'), apr = Math.min(n('m-apr'), 100), fixed = n('m-fix');
   if (!bal) return say('#m-out', 'Enter a balance', 'to see the cost.');
   const a = DCC.payoff(bal, 'min', { apr }), b = fixed ? DCC.payoff(bal, 'fixed', { apr, fixed }) : null;
-  say('#m-out', a.never ? 'The minimum never clears it' : `${span(a)}, ${sum(a)} extra`, `${a.never ? `Interest of about ${money(Math.round(a.interest))} a month is more than the minimum. ` : ''}First minimum about ${money(Math.round(a.first))}. ${!b ? '' : b.never ? `${money(fixed)} a month never clears it: interest is larger.` : `Paying ${money(fixed)} a month: ${span(b).toLowerCase()}, ${sum(b)} extra.`}`);
+  say('#m-out', a.never ? 'The minimum never clears it' : `${span(a)}, ${sum(a)} extra`, `${a.never ? `Interest of about ${money(Math.round(a.interest))} a month is as much as the minimum, or more. ` : ''}First minimum about ${money(Math.round(a.first))}. ${!b ? '' : b.never ? `${money(fixed)} a month never clears it: interest is larger.` : `Paying ${money(fixed)} a month: ${span(b).toLowerCase()}, ${sum(b)} extra.`}`);
 }
 $('#fx-spend').closest('.calc').addEventListener('input', fx);
 $('#m-bal').closest('.calc').addEventListener('input', min);

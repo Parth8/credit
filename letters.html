@@ -258,7 +258,7 @@ const BUILD = {
       }
       c.next = 'CFPB, at consumerfinance.gov/complaint';
     }
-    if (v.problem === 'tricked' && !seller) c.notes = `Report it as a scam today as well. This letter is for a card payment to a seller: if you sent a bank transfer, use “I was tricked into paying”. ${c.notes || ''}`.trim();
+    if (v.problem === 'tricked' && !seller) { if (rid === 'in' || rid === 'au') c.who = 'Your card company or bank, the same day'; c.notes = `Report it as a scam today as well. This letter is for a card payment to a seller: if you sent a bank transfer, use “I was tricked into paying”. ${c.notes || ''}`.trim(); }
     return c;
   },
 

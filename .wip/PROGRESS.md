@@ -52,3 +52,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - Play audit: A and C DONE and reviewed (fixes in tree). regions.js: inName token added, India lateFee 950 -> 1100. TODO after B, D finish: "in {name}" -> "in {inName}" in labs 18 20 25, "for {name}" lab 26. Running: B D E F; then G.
 - B, E DONE. G resumed. D, F running.
 - D DONE. Remaining: F, G, then click-through pick() fallback test, full QA sharded, release 5.
+- G DONE, reviewed. Only F running; then review F diff, sharded full QA, release 5, final lab-by-lab report (from play-*.md).

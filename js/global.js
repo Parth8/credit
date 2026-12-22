@@ -168,6 +168,9 @@
     if (/^ch\d+$/.test(id)) { const c = CH[+id.slice(2) - 1]; return c && { id, type: 'lab', title: c.title, desc: c.desc, mins: c.mins, domain: CAT.labDomain[c.n], href: href(c), n: c.n }; }
     const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
   };
+  // search rank, 0 for no match: whole words beat word starts beat mid-word hits (which short words never get, so "ach" does not find "each"); name beats text
+  const at = (s, w) => { let best = 0; for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) best = Math.max(best, i && /[a-z0-9]/.test(s[i - 1]) ? +(w.length > 3) : /[a-z0-9]/.test(s[i + w.length] || ' ') ? 2 : 3); return best; };
+  const rank = (words, name, text) => { let sum = 0; for (const w of words) { const n = 4 * at(name.toLowerCase(), w) || at(text.toLowerCase(), w); if (!n) return 0; sum += n; } return sum; };
   const allItems = () => [...CH.map(c => item('ch' + c.n)), ...Object.keys(CAT.guides).map(item)];
   const track = id => { const t = own(CAT.tracks, id); return t && { id, icon: t[0], title: t[1], who: t[2], items: t[3].map(item).filter(Boolean) }; };
   const setTrack = id => store.set('track', id || null);
@@ -599,7 +602,7 @@
   // ---------- boot ----------
   window.DCC = { $, $$, R, rid, regions: REG, chapters: CH, money, num, t, pick, setRegion, openRegions, openChapters, localize, observe, fillAll,
     isDone, markDone, markSeen, markRead, state, result, receipt, recall, payoff, icon, exportProgress, importProgress, resetProgress,
-    catalog: CAT, item, allItems, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
+    catalog: CAT, item, allItems, rank, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
   // the item that last newly passed; the map animates it, then sets null
   Object.defineProperty(window.DCC, 'lastPass', { get: () => store.get('lastPass', null), set: v => { try { v ? store.set('lastPass', v) : localStorage.removeItem('dcc.lastPass'); } catch { /* private mode */ } } });
   localize();
