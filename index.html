@@ -33,7 +33,8 @@
     #thread path { fill: none; stroke: var(--electric); stroke-width: 3; stroke-linecap: round; }
 
     .continue { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 14px; padding: 8px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 600; font-size: .92rem; line-height: 1.3; }
-    .hero { padding: calc(var(--nav-h) + 12px) 0 56px; min-height: 100svh; display: flex; align-items: center; }
+    .hero { padding: calc(var(--nav-h) + 20px) 0 64px; }
+    @media (min-width: 900px) { .hero { min-height: 100svh; display: flex; align-items: center; } }
     .hero-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
     .hero h1 { font: 900 clamp(2.5rem, 1.1rem + 6.4vw, 5.8rem)/.96 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
     .hero h1 em { display: block; font-style: italic; font-weight: 300; color: var(--electric); }
@@ -52,7 +53,7 @@
       .hero-foot { grid-column: 1; }
     }
 
-    .sc { position: relative; overflow: clip; padding-bottom: 96px; scroll-margin-top: 0; }
+    .sc { position: relative; overflow: clip; padding-bottom: 96px; scroll-margin-top: var(--nav-h); }
     @media (min-width: 1040px) { .sc { padding-bottom: 120px; } }
     .s1 { background: var(--cream); }
     .s2 { background: #141413; color: var(--cream); }
@@ -70,6 +71,8 @@
     .out:empty { margin: 0; }
     .note { margin-top: 14px; font-size: .8rem; max-width: 60ch; opacity: .82; }
     .choice { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice .btn { flex: 1 1 0; padding-inline: 12px; }
+    .choice { max-width: 420px; }
     .choice .btn.on { background: var(--ink); color: var(--cream); box-shadow: none; }
     .btn--outline.on:active { transform: scale(.96); }
 
@@ -149,7 +152,7 @@
     .paper li.fresh { animation: print .36s steps(2) backwards; }
     @keyframes print { from { opacity: 0; transform: translateY(-7px); } 50% { opacity: 1; transform: translateX(2px); } }
 
-    .rc-col { position: static; }
+    .rc-col .sw { position: static; }
     .rc { position: fixed; inset: auto 0 0 0; z-index: 90; transform: translateY(105%); transition: transform .3s var(--ease-out), visibility .3s; visibility: hidden; }
     .rc.on { transform: none; visibility: visible; }
     .rc-strip { width: 100%; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 16px env(safe-area-inset-bottom); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FFFDF7; border-top: 2px dashed var(--ink); box-shadow: 0 -6px 20px rgba(0,0,0,.18); font: 400 .8rem/1.3 var(--font-mono); color: var(--ink); }
@@ -455,7 +458,7 @@ function tap() {
   };
   if (calm) return done();
   const t0 = performance.now();
-  const step = now => { const p = Math.min(1, (now - t0) / 1400); setPacket(p); p < 1 ? requestAnimationFrame(step) : done(); };
+  const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / 1400)); setPacket(p); p < 1 ? requestAnimationFrame(step) : done(); };
   requestAnimationFrame(step);
 }
 $('#tap').onclick = tap;
@@ -494,7 +497,7 @@ function draw() {
     const max = Math.max(...netPos.map(Math.abs));
     cx.globalAlpha = ease(nett);
     netPos.forEach((v, i) => {
-      const [bx, by] = corner(i), a = [mix(mid[0], bx, .14), mix(mid[1], by, .14)], b = [mix(mid[0], bx, .8), mix(mid[1], by, .8)];
+      const [bx, by] = corner(i), a = [mix(mid[0], bx, .14), mix(mid[1], by, .14)], b = [mix(mid[0], bx, .9), mix(mid[1], by, .9)];
       const [s, e] = v < 0 ? [b, a] : [a, b], ang = Math.atan2(e[1] - s[1], e[0] - s[0]), w = 3 + 11 * Math.abs(v) / max, h = w + 9;
       cx.strokeStyle = cx.fillStyle = v < 0 ? '#F7F3ED' : '#6F9BFF'; cx.lineWidth = w;
       cx.beginPath(); cx.moveTo(...s); cx.lineTo(e[0] - Math.cos(ang) * h * .8, e[1] - Math.sin(ang) * h * .8); cx.stroke();

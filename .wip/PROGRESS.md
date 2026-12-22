@@ -40,3 +40,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] W6 labs 12 19 34 35 37. Accuracy judge must check new lines there; lab 12 '3 days' penalty must be labelled as game time.
 - [done] W4 toolbox, letters. asOf now Dec 2026. At end: run tools/heads.js (sitemap), sw.js list.
 - [done] W3 map (judged beautiful), W5 labs. Running: W2 home; accuracy judge on new copy -> p-new.jsonl. Then design/UX/teaching judge, then docs, qa, release 2.
+- [done] accuracy judge p-new.jsonl APPLIED. To fix by hand: lab 08 AU balances not reported, lab 26 Diwali line, lab 12 block-merchant order, letters.md UK credit = CCA ss.83-84.

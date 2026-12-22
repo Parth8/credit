@@ -59,6 +59,7 @@
     search: '🔎', map: '🗺️', letter: '✉️ ✉', calendar: '📅', plane: '✈️ ✈', robot: '🤖', ledger: '📒', blocks: '🧩 🧱',
     warning: '⚠️ ⚠', check: '✅', briefcase: '💼', receipt: '🧾', refresh: '🔁 🔄 ↩️'
   };
+  Object.entries({ blocks: '🖥️ 🔌', refresh: '🔀', letter: '📥', coins: '💸', phone: '🍏', shop: '🛒', briefcase: '🏢', robot: '🧠' }).forEach(([n, l]) => { of[n] = of[n] ? of[n] + ' ' + l : l; });
   window.DCC_ICON_OF = {};
   for (const [name, list] of Object.entries(of)) for (const e of list.split(' ')) window.DCC_ICON_OF[e] = name;
 })();

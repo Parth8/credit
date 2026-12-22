@@ -158,7 +158,7 @@ function reveal(g) {
   const top = Math.max(g, yrs), real = +yrs.toFixed(1);
   $('#r-you-t').textContent = `Your guess: ${sayY(g)}`; $('#r-real-t').textContent = `At the minimum: ${span(base.months)}`;
   for (const [id, v] of [['#r-you', g], ['#r-real', yrs]]) { const el = $(id); el.style.transform = 'scaleX(0)'; el.offsetWidth; el.style.transform = `scaleX(${v / top})`; }
-  DCC.markDone(); DCC.result && DCC.result(`You guessed ${sayY(g)}. It was ${real}.`);
+  DCC.markDone(); DCC.result && DCC.result(`You guessed ${sayY(g)}. It was ${real} years.`);
 }
 $('#lock').onclick = () => { const g = +gs.value; gs.disabled = true; $('#lock').hidden = true; reveal(g); g >= yrs * .8 && g <= yrs * 1.2 ? DCC.playSuccess() : DCC.playError(); };
 if (location.hash) reveal();

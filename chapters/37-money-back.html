@@ -132,7 +132,7 @@ const btns = (el, arr, cur) => { const x = arr.find(a => a[0] === cur); $(el).st
   $(el).innerHTML = x && !open[el] ? `<button class="done1" data-edit><span>${ic(x[1])} ${x[2]}</span><small>change</small></button>`
     : arr.map(([k, e, l]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}"><span>${ic(e)}</span>${l}</button>`).join(''); };
 // letter for the letter builder, only where there is someone to write to
-const letter = () => ['ca', 'gc'].includes(pm) ? null : pb === 'un' ? 'unauthorised' : ['bt', 'ip'].includes(pm) ? (pb === 'sc' ? 'scam' : null) : 'goods';
+const letter = () => ['ca', 'gc', 'bn'].includes(pm) ? null : pb === 'un' ? 'unauthorised' : ['cc', 'dc'].includes(pm) ? 'goods' : ['bt', 'ip'].includes(pm) && pb === 'sc' ? 'scam' : null;
 function out() {
   const o = $('#out'), st = $('#strip');
   if (!pm || !pb) { o.className = 'verdict3'; o.innerHTML = `<div class="eyebrow">Your position</div><p>${pm ? 'Now pick what happened.' : pb ? 'Now pick how you paid.' : 'Make both picks. Before you do, guess: would you get the money back?'}</p>`; st.hidden = true; return; }
@@ -152,7 +152,7 @@ function out() {
     <div class="eyebrow">Do this first</div><ol>${f.map(x => `<li>${t(x)}</li>`).join('')}</ol>
     <div class="eyebrow" style="margin-top:14px">Evidence to gather</div><p class="small">${EVID[pb]}.</p>
     ${fam ? `<div class="eyebrow" style="margin-top:14px">Deadlines</div><p class="small">${DL[fam]}</p>` : ''}${extra}
-    ${s ? `<div class="row" style="margin-top:16px"><a class="btn btn--primary" href="../letters.html?s=${s}&r=${rid}">Write the letter →</a><a class="btn btn--ghost" href="../letters.html?s=rejected&r=${rid}">Already refused?</a></div>` : ''}`;
+    ${s ? `<div class="row" style="margin-top:16px"><a class="btn btn--primary" href="../letters.html?s=${s}&r=${rid}&a=${pm === 'cc' ? 'credit' : 'debit'}&p=${pb}">Write the letter →</a><a class="btn btn--ghost" href="../letters.html?s=rejected&r=${rid}">Already refused?</a></div>` : ''}`;
 }
 const draw = () => { btns('#pm', M, pm); btns('#pb', P, pb); };
 draw(); out();
