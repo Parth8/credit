@@ -40,6 +40,8 @@ Balance rule: every track mixes labs (games) and guides (reading); keep roughly 
 a finished `DCC.quiz` or `flowend`, or 5 distinct interactions (`<body data-goal="3">` overrides). `DCC.result('...')` gives the learner's own outcome
 for the completion stamp. Recall: one scenario question per item in `kb/recall-labs.js` and `kb/recall-guides.js`, spaced 1, 3, 7, 21 days.
 Every new lab or guide needs a recall entry. No streaks, ranks or guilt.
+`DCC.receipt` (`get`, `add(key, text, amount)`, stored in `dcc.receipt`) is the running till roll: home choices plus each lab's `DCC.result()`, shown and printable on
+`map.html`. `DCC.lastPass` is the item just passed; the map animates it once, then clears it. Bump `V` in `sw.js` when cached assets change shape.
 
 ### Letters
 
