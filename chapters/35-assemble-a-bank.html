@@ -113,6 +113,7 @@ const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).
 function journey() { $('#journey').innerHTML = ST.map((s, i) => `<div class="${i < si ? 'ok' : i === si ? 'on' : ''}"><i>${s[0]}</i>${s[1]}</div>`).join(''); }
 function step() {
   journey();
+  if (si) $('#journey').scrollIntoView({ block: 'start' });
   if (si >= ST.length) { $('#step').innerHTML = `<h3 class="h3">${score} of 12 <em>placed correctly</em>.</h3><p class="lede">Your card business runs on twelve BIAN service domains.</p>`; showMap(); DCC.playSuccess(); DCC.result && DCC.result(`You wired ${score} of 12 domains correctly.`); DCC.markDone(); return; }
   const s = ST[si], decoys = shuffle(all.filter(x => !s[3].includes(x))).slice(0, 3), opts = shuffle([...s[3], ...decoys]);
   $('#step').innerHTML = `<div class="eyebrow c-accent">Step ${si + 1} · ${s[1]}</div><h3 class="h3">${s[2]}</h3><p class="small muted" style="margin-top:6px">Pick the <strong>two</strong> service domains that do this work.</p>

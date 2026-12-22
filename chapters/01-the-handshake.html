@@ -76,11 +76,11 @@
     </div>
     <div class="players" id="players">
       <div class="rail" id="rail"></div><div class="coin" id="coin"></div>
-      <div class="player"><i>💳</i><b>You</b><small>Cardholder</small></div>
-      <div class="player"><i>🏪</i><b>{merchant}</b><small>Merchant</small></div>
-      <div class="player"><i>⚙️</i><b>{gateway}</b><small>Acquirer</small></div>
-      <div class="player"><i>🌐</i><b>{network}</b><small>Network</small></div>
-      <div class="player"><i>🏛️</i><b>{issuer}</b><small>Issuer</small></div>
+      <div class="player"><i data-ic="card"></i><b>You</b><small>Cardholder</small></div>
+      <div class="player"><i data-ic="shop"></i><b>{merchant}</b><small>Merchant</small></div>
+      <div class="player"><i data-ic="acquirer"></i><b>{gateway}</b><small>Acquirer</small></div>
+      <div class="player"><i data-ic="network"></i><b>{network}</b><small>Network</small></div>
+      <div class="player"><i data-ic="issuer"></i><b>{issuer}</b><small>Issuer</small></div>
     </div>
     <div class="narr panel" id="narr" aria-live="polite"><span class="hand">tap the card to begin →</span></div>
     <div class="row row--between" style="margin-top:16px">
@@ -187,25 +187,26 @@ $('#replay').onclick = () => {
 };
 
 // ---------- Scene 2 ----------
+document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = DCC.icon(el.dataset.ic); });
 const CAST = [
-  { icon: '💳', name: 'You', role: 'Cardholder', desc: 'You make the purchase and you owe the money. You are the only player who is not paid by the transaction: you pay for it, in interest and fees, whenever you slip.',
+  { icon: 'card', name: 'You', role: 'Cardholder', desc: 'You make the purchase and you owe the money. You are the only player who is not paid by the transaction: you pay for it, in interest and fees, whenever you slip.',
     jobs: ['Stay inside your credit limit', 'Pay the statement in full and on time', 'Report anything you did not authorise, fast', 'Read the pricing: APR, fees, penalties'],
     profit: 'Nothing from the payment itself. Your return is the interest-free float, rewards, protection, and a credit history that unlocks cheaper loans later.' },
-  { icon: '🏪', name: 'Merchant', role: 'The seller', desc: 'The shop, app or site where you spend. Shops accept cards because losing the sale costs more than the fee, even though that fee comes straight out of their margin.',
+  { icon: 'shop', name: 'Merchant', role: 'The seller', desc: 'The shop, app or site where you spend. Shops accept cards because losing the sale costs more than the fee, even though that fee comes straight out of their margin.',
     jobs: ['Take payment on certified terminals', 'Pay the merchant fee on every sale', 'Honour valid refunds and chargebacks', 'Never store your security code (card-industry rules forbid it)'],
     profit: 'Merchants <em>lose</em> a slice of every card sale. They accept it for speed, bigger baskets and not handling cash.' },
-  { icon: '⚙️', name: 'Acquirer', role: 'The shop’s payment stack', desc: 'Two layers on the shop’s side. The <strong>gateway or processor</strong> ({gateway}) captures and encrypts the card data. The <strong>acquiring bank</strong> ({acqBank}) holds the licence to collect card money and pays the shop.',
+  { icon: 'acquirer', name: 'Acquirer', role: 'The shop’s payment stack', desc: 'Two layers on the shop’s side. The <strong>gateway or processor</strong> ({gateway}) captures and encrypts the card data. The <strong>acquiring bank</strong> ({acqBank}) holds the licence to collect card money and pays the shop.',
     jobs: ['Encrypt and forward the request', 'Route it to the right network', 'Collect settled funds from issuers', 'Pay the shop, net of fees', 'Fight chargebacks for the shop'],
     profit: 'A margin on top of interchange and network fees, a fraction of a percent, multiplied by millions of payments a day.' },
-  { icon: '🌐', name: 'Network', role: 'The rails', desc: '{networks}. Networks do not lend money or hold your account. They connect every acquirer to every issuer, set the rulebook, and run clearing and settlement between banks.',
+  { icon: 'network', name: 'Network', role: 'The rails', desc: '{networks}. Networks do not lend money or hold your account. They connect every acquirer to every issuer, set the rulebook, and run clearing and settlement between banks.',
     jobs: ['Route requests between banks', 'Set interchange and operating rules', 'Run global fraud screening', 'Net and settle between banks daily', 'License the brand to issuers'],
     profit: 'A tiny fee per transaction and per unit of volume. Visa alone handles roughly 700 million transactions a day, which makes tiny fees enormous.' },
-  { icon: '🏛️', name: 'Issuer', role: 'Your bank', desc: 'The lender that approved you, set your limit, sends the statement and says yes or no to every payment. {issuers} are issuers. They have the most to gain, and lose, from how you use the card.',
+  { icon: 'issuer', name: 'Issuer', role: 'Your bank', desc: 'The lender that approved you, set your limit, sends the statement and says yes or no to every payment. {issuers} are issuers. They have the most to gain, and lose, from how you use the card.',
     jobs: ['Assess applications, set limits and rates', 'Approve or decline each payment', 'Bill you and collect', 'Investigate fraud and disputes', 'Report your behaviour to credit bureaus'],
     profit: 'Five streams: interchange on every purchase, interest on unpaid balances, annual fees, penalty fees, and cash-advance and foreign-currency fees. Interest is the big one.' }
 ];
 let open = -1;
-$('#cast').innerHTML = CAST.map((p, i) => `<button class="tile" data-i="${i}" aria-expanded="false"><span class="tile-icon">${p.icon}</span><span class="tile-name">${p.name}</span><span class="tile-sub">${p.role}</span></button>`).join('');
+$('#cast').innerHTML = CAST.map((p, i) => `<button class="tile" data-i="${i}" aria-expanded="false"><span class="tile-icon">${DCC.icon(p.icon)}</span><span class="tile-name">${p.name}</span><span class="tile-sub">${p.role}</span></button>`).join('');
 $('#cast').addEventListener('click', e => {
   const b = e.target.closest('.tile'); if (!b) return;
   const i = +b.dataset.i, d = $('#cast-detail');
@@ -226,7 +227,7 @@ const PHASES = [
 ];
 $('#phases').innerHTML = PHASES.map((p, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${p.tab}<br><small class="mono">${p.when}</small></button>`).join('');
 const phase = i => { const p = PHASES[i]; $$('#phases button').forEach((b, k) => b.classList.toggle('on', k === i));
-  $('#phase-body').innerHTML = t(`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;--gap:18px"><span style="font-size:2.4rem;line-height:1">${p.icon}</span><div class="stack"><h3 class="h4">${p.tab} · ${p.when}</h3>${p.body}<div class="callout">${p.note}</div></div></div>`); };
+  $('#phase-body').innerHTML = t(`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;--gap:18px"><span style="font-size:2.4rem;line-height:1">${DCC.icon(p.icon)}</span><div class="stack"><h3 class="h4">${p.tab} · ${p.when}</h3>${p.body}<div class="callout">${p.note}</div></div></div>`); };
 $('#phases').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { phase(+b.dataset.i); DCC.playClick(); } });
 phase(0);
 
