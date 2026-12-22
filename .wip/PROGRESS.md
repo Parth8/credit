@@ -51,3 +51,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [limit hit, reset 12:40 UTC] auditors A-G resumed via SendMessage: A ac61be058c27fc72b B a681610cba7c64746 C ab3922606330d6978 D a7e13b295209c92ea E ac5581e5be83958f5 F a7fc87e2c66b072bf G a4eac3a786c1dde3f
 - Play audit: A and C DONE and reviewed (fixes in tree). regions.js: inName token added, India lateFee 950 -> 1100. TODO after B, D finish: "in {name}" -> "in {inName}" in labs 18 20 25, "for {name}" lab 26. Running: B D E F; then G.
 - B, E DONE. G resumed. D, F running.
+- D DONE. Remaining: F, G, then click-through pick() fallback test, full QA sharded, release 5.
