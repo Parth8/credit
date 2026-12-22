@@ -21,7 +21,7 @@ window.DCC_REGIONS = {
     fx: 3.5, cashFeePct: 2.5, cashFeeMin: 500, btFee: null,
     contactless: '₹5,000', homeCur: 'INR', bankSite: 'hdfcbank.bank.in', fakeSite: 'hdfc-secure-verify.in',
     phone: '+91 98XXX 41207', sms: 'VM-HDFCBK-S', helpline: 'your bank, then the RBI Ombudsman; cyber fraud helpline 1930',
-    lostRule: 'Report within 3 working days (5 calendar days for payments from 1 January 2027) and RBI rules give you zero liability for fraud you did not enable',
+    lostRule: 'Report within 5 calendar days (3 working days for payments before 1 January 2027) and RBI rules give you zero liability for fraud you did not enable',
     a: { meal: 840, big: 80000, limit: 100000, debt: 50000, income: 60000, phone: 60000, laptop: 65000, annual: 1500, groceries: 6000, rent: 30000, trip: 150000 },
     people: ['Rohan', 'Priya', 'Arjun'], caller: 'Anjali', you: 'Ravi', city: 'Mumbai', abroad: 'Bali', abroadCur: 'IDR'
   },
@@ -84,7 +84,7 @@ window.DCC_REGIONS = {
     fx: 3, cashFeePct: 3, cashFeeMin: 4, btFee: 2,
     contactless: '$100–$200 depending on the bank', homeCur: 'AUD', bankSite: 'commbank.com.au', fakeSite: 'commbank-secure-verify.net',
     phone: '0483 555 142', sms: 'CommBank', helpline: 'your bank, then AFCA; report scams to Scamwatch',
-    lostRule: 'Under the ePayments Code you are usually not liable for payments you did not authorise, unless you shared a passcode or delayed reporting',
+    lostRule: 'Under the ePayments Code you owe nothing, or at most $150, for payments you did not authorise, unless you shared a passcode or delayed reporting',
     a: { meal: 16, big: 1800, limit: 6000, debt: 6000, income: 6000, phone: 1500, laptop: 1900, annual: 99, groceries: 180, rent: 2400, trip: 5000 },
     people: ['Liam', 'Chloe', 'Daniel'], caller: 'Emma', you: 'Jordan', city: 'Brisbane', abroad: 'Bali', abroadCur: 'IDR'
   }

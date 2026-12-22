@@ -27,3 +27,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
   New guide F: merchant monitoring (Visa ratio = CNP fraud reports + disputes / settled; 2.2% to 1.5% on 1 Apr 2026 US/CA/EU/APAC, min 1,500 cases a month; pre-dispute resolutions excluded; corporate.visa.com VAMP fact sheet 2025)
   New guide G: fixing a credit report error (US 30 up to 45 days 15 USC 1681i; UK 28 days, 200-word notice CCA s159; IN 30 days then Rs100/day RBI Id=12554; AU 30 days OAIC)
 - W7a/W7b (content) launched. 7 unapplied patches were duplicates of other panels: resolved.
+- p-fraud-2 APPLIED. Never re-run any p-*.jsonl.
