@@ -171,7 +171,7 @@ input[type=range].is-danger { --track: var(--danger); }
 .opt.locked { pointer-events: none; }
 .opt.right { border-color: var(--success); background: var(--success-soft); } .opt.right b { background: var(--success); color: #fff; }
 .opt.wrong { border-color: var(--danger); background: var(--danger-soft); animation: shake .4s; } .opt.wrong b { background: var(--danger); color: #fff; }
-.opt.dim { opacity: .45; }
+.opt.dim { opacity: .75; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 .fb { margin-top: 18px; padding: 18px 20px; border-radius: var(--r-md); background: var(--paper); border-left: 4px solid var(--ink-ghost); animation: rise .5s var(--ease-out); }
@@ -342,6 +342,7 @@ main:focus { outline: none; }
 .card-link:hover { border-color: var(--electric); transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .card-link .ic { font-size: 1.5rem; text-align: center; color: var(--ink); } .card-link b { display: block; font: 700 1.02rem/1.25 var(--font-display); } .card-link small { display: block; color: var(--ink-muted); font-size: .84rem; line-height: 1.4; }
 .card-link .meta { font: 400 .75rem var(--font-mono); color: var(--ink-faint); text-align: right; white-space: nowrap; }
+@media (max-width: 699px) { .card-link { grid-template-columns: 36px 1fr; row-gap: 4px; } .card-link .meta { grid-column: 2; text-align: left; } }
 .card-link.done { border-color: var(--success); } .card-link.done .meta::after { content: ' ✓'; color: var(--success); font-weight: 700; }
 .kind { display: inline-block; font: 700 .75rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 2px; }
 .kind.lab { background: var(--electric-soft); color: var(--electric); } .kind.guide { background: var(--gold-soft); color: var(--gold); }
@@ -398,6 +399,7 @@ main:focus { outline: none; }
 .thumb-bar a:last-child { color: var(--electric); }
 .thumb-bar button { font-family: var(--font-mono); font-size: .78rem; border-inline: 1px solid var(--border); }
 body.has-bar { --bar-h: 56px; }
+@media (max-width: 699px) { html:has(body.has-bar) { scroll-padding-bottom: 76px; } }
 @media (min-width: 700px) { .thumb-bar { display: none; } body.has-bar { --bar-h: 0px; } }
 
 /* footer */

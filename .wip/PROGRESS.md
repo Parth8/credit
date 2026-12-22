@@ -44,3 +44,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] W2 home. Next: I judge home visually, design judge re-score, docs, release 2.
 - [RELEASE 2 pushed]. Running: final design judge. Then fixes, CLAUDE.md + README, release 3, delete .wip. Keep QA sharded with parallel --only runs.
 - final design judge round 2: design 7.5 UX 6.5 teaching 7.5 story 7 a11y 6. Fixes in ROUND2.md, writers A and B running.
+- round 2 A done; B running

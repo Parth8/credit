@@ -11,6 +11,7 @@
   const REG = window.DCC_REGIONS;
   const CAT = window.DCC_CATALOG || { domains: {}, guides: {}, tracks: {}, labDomain: {} };
   const isId = s => /^ch\d+$/.test(s) ? +s.slice(2) >= 1 && +s.slice(2) <= CH.length : !!own(CAT.guides, s);
+  const rcptKey = k => typeof k === 'string' && (/^home:[\w-]{1,24}$/.test(k) || (k.startsWith('ch') && isId(k)));
   // one validator per stored key: returns the clean value, or undefined to reject. Also guards progress import.
   const ints = (lo, hi) => v => Array.isArray(v) && v.length < 500 && v.every(n => Number.isInteger(n) && n >= lo && n <= hi) ? [...new Set(v)] : undefined;
   const ids = ok => v => Array.isArray(v) && v.length < 2000 && v.every(s => typeof s === 'string') ? [...new Set(v.filter(ok))] : undefined;
@@ -23,6 +24,8 @@
     seen: ids(isId),
     recall: map(isId, e => Array.isArray(e) && e.length === 2 && Number.isInteger(e[0]) && e[0] >= 0 && e[0] <= 3 && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 1e6),
     track: v => v === null || own(CAT.tracks, v) ? v : undefined,
+    receipt: v => Array.isArray(v) && v.length <= 60 ? [...new Map(v.filter(e => plain(e) && rcptKey(e.k) && short(90)(e.t) && short(24)(e.a)).map(e => [e.k, { k: e.k, t: e.t, a: e.a }])).values()] : undefined,
+    lastPass: v => typeof v === 'string' && isId(v) ? v : undefined,
     switches: ints(0, 99), pledge: ints(0, 99),
     audit: map(short(20), short(20)),
     name: v => short(80)(v) ? v : undefined,
@@ -137,12 +140,23 @@
   const itemDone = id => /^ch\d+$/.test(id) ? doneSet.has(+id.slice(2)) : readSet.has(id);
   const state = id => itemDone(id) ? (own(memory, id)?.[0] >= 2 ? 'kept' : 'passed') : seenSet.has(id) ? 'seen' : 'new';
   const markSeen = id => { if (isId(id) && !seenSet.has(id)) { seenSet.add(id); store.set('seen', [...seenSet]); } };
-  function markRead(id) { markSeen(id); if (readSet.has(id)) return; readSet.add(id); store.set('read', [...readSet]); }
+  function markRead(id) { markSeen(id); if (readSet.has(id)) return; readSet.add(id); store.set('read', [...readSet]); store.set('lastPass', id); }
   function pass(n) {
     if (doneSet.has(n)) return;
-    doneSet.add(n); store.set('done', [...doneSet]); markSeen('ch' + n);
+    doneSet.add(n); store.set('done', [...doneSet]); markSeen('ch' + n); store.set('lastPass', 'ch' + n);
     $$(`.toc a[data-n="${n}"]`).forEach(a => a.classList.add('done'));
   }
+
+  // ---------- receipt: what the learner chose and found; t and a are plain text, so render with textContent ----------
+  const receipt = {
+    get: () => store.get('receipt', []),
+    add(k, t, a = '') {
+      if (!rcptKey(k)) return;
+      const list = receipt.get(), e = { k, t: String(t).slice(0, 90), a: String(a).slice(0, 24) }, i = list.findIndex(x => x.k === k);
+      if (i < 0) list.push(e); else list[i] = e;
+      store.set('receipt', list.slice(-60));
+    }
+  };
 
   // ---------- catalog: labs + guides, tracks ----------
   const item = id => {
@@ -195,7 +209,7 @@
   const recall = { bank, due, answer, stats };
 
   // ---------- export / import / reset ----------
-  const KEYS = Object.keys(VALID), PROGRESS = ['done', 'read', 'seen', 'recall', 'track', 'switches', 'pledge', 'audit', 'name'];
+  const KEYS = Object.keys(VALID), PROGRESS = ['done', 'read', 'seen', 'recall', 'track', 'switches', 'pledge', 'audit', 'name', 'receipt', 'lastPass'];
   function reload() { [[doneSet, 'done'], [readSet, 'read'], [seenSet, 'seen']].forEach(([set, k]) => { set.clear(); store.get(k, []).forEach(x => set.add(x)); }); memory = store.get('recall', {}); }
   function exportProgress() {
     const data = {};
@@ -382,9 +396,11 @@
   function markDone(n = chN) {
     if (!n) return;
     if (n !== chN || !cp) return pass(n);
-    worked = true; settle();
+    worked = true;
+    if (!doneSet.has(n)) { pass(n); cp.dataset.fresh = ''; } // saved at once, even if the checkpoint is never reached
+    settle();
   }
-  function result(s) { outcome = String(s); const el = $('.cp-result'); if (el) el.textContent = outcome; }
+  function result(s) { outcome = String(s); if (chN) receipt.add('ch' + chN, outcome); const el = $('.cp-result'); if (el) el.textContent = outcome; }
   function settle() {
     if (!reached) return;
     const had = doneSet.has(chN);
@@ -427,7 +443,7 @@
     $('.cp-recall', cp).addEventListener('click', e => {
       const b = e.target.closest('.opt'); if (!b || b.classList.contains('locked')) return;
       const o = q.opts[+b.dataset.k], res = answer(id, o.ok);
-      $$('.cp-recall .opt', cp).forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : x === b ? 'wrong' : 'dim'); });
+      $$('.cp-recall .opt', cp).forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : x === b ? 'wrong' : 'dim'); x.setAttribute('aria-disabled', 'true'); });
       o.ok ? playSuccess() : playError();
       $('.cp-why', cp).innerHTML = `<div class="fb ${o.ok ? 'good' : 'bad'}"><p>${q.why}</p><p class="mono">Comes back ${res.days === 1 ? 'tomorrow' : `in ${res.days} days`}.</p></div>`;
     });
@@ -440,7 +456,7 @@
       const el = e.target.closest?.('button,input,select,textarea,summary,[role=button],[tabindex="0"]');
       if (!el || !el.closest('main') || el.closest('.checkpoint,.ch-nav,.track-next,[data-quiz]')) return;
       touched.add(el.id || `${el.className}|${el.getAttribute('aria-label') || el.textContent.slice(0, 40) || [...el.parentElement.children].indexOf(el)}`);
-      if (touched.size >= goal) markDone();
+      if (touched.size >= goal) { if (reached) markDone(); else worked = true; }
     };
     document.addEventListener('click', note, true); document.addEventListener('input', note, true);
     document.addEventListener('flowend', () => markDone(), true);
@@ -510,6 +526,20 @@
     return { go, reset() { stop(); i = -1; pkt.style.opacity = 0; place(seg, '--a', pos(0)); place(seg, '--b', pos(0)); nodesEl.forEach(x => x.classList.remove('lit', 'bad')); } };
   }
 
+  // a re-render that removes the focused button must not drop focus to the top of the page
+  document.addEventListener('click', e => {
+    const b = e.target.closest('main button'); if (!b) return;
+    const up = []; for (let n = b.parentElement; n && n.tagName !== 'MAIN'; n = n.parentElement) up.push(n);
+    const k = b.dataset.k || b.dataset.i;
+    setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      const box = up.find(n => n.isConnected && n.getClientRects().length); if (!box) return;
+      const s = k && [...box.querySelectorAll('button')].find(x => (x.dataset.k || x.dataset.i) === k);
+      if (!s) box.tabIndex = -1;
+      (s || box).focus({ preventScroll: true });
+    }, 60);
+  }, true);
+
   // ---------- shared quiz runner ----------
   // items: [{ kicker, title, body, opts:[{t, ok, why}], explain }]
   function quiz(el, { items, label = 'Round', nextLabel = 'Next →', endLabel = 'See result →', onEnd, onAnswer, shuffle }) {
@@ -532,7 +562,7 @@
       if (nx) { i++; show(); return; }
       if (!b || b.classList.contains('locked')) return;
       const q = items[i], k = +b.dataset.k, o = q.opts[k];
-      $$('.opt', el).forEach((x, j) => { x.classList.add('locked'); x.classList.add(q.opts[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); });
+      $$('.opt', el).forEach((x, j) => { x.classList.add('locked', q.opts[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); x.setAttribute('aria-disabled', 'true'); });
       marks[i] = !!o.ok; if (o.ok) { score++; playSuccess(); } else playError();
       onAnswer && onAnswer(q, o, i);
       $('.quiz-fb', el).innerHTML = `<div class="fb ${o.ok ? 'good' : 'bad'}"><div class="fb-title">${o.ok ? '✓ ' + (q.yes || 'Right.') : '✗ ' + (q.no || 'Not quite.')}</div>
@@ -546,8 +576,10 @@
 
   // ---------- boot ----------
   window.DCC = { $, $$, R, rid, regions: REG, chapters: CH, money, num, t, pick, setRegion, openRegions, openChapters, localize, observe, fillAll,
-    isDone, markDone, markSeen, markRead, state, result, recall, payoff, icon, exportProgress, importProgress, resetProgress,
+    isDone, markDone, markSeen, markRead, state, result, receipt, recall, payoff, icon, exportProgress, importProgress, resetProgress,
     catalog: CAT, item, allItems, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
+  // the item that last newly passed; the map animates it, then sets null
+  Object.defineProperty(window.DCC, 'lastPass', { get: () => store.get('lastPass', null), set: v => { try { v ? store.set('lastPass', v) : localStorage.removeItem('dcc.lastPass'); } catch { /* private mode */ } } });
   localize();
   buildChrome();
   fillAll(); observe();

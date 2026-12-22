@@ -56,7 +56,7 @@
   const of = {
     card: '💳', shop: '🏪 🛍️', acquirer: '⚙️', network: '🌐', issuer: '🏛️ 🏛', bank: '🏦', person: '🧑 🙂 🙋', phone: '📱 📞',
     globe: '🌍', rails: '🛤️ 🛤', shield: '🛡️ 🛡', scales: '⚖️ ⚖', coins: '💵', doc: '📝', chart: '📈', clock: '⏰ ⏳ ⌛', lock: '🔒',
-    search: '🔎', map: '🗺️', letter: '✉️ ✉', calendar: '📅', plane: '✈️ ✈', robot: '🤖', ledger: '📒', blocks: '🧩 🧱',
+    search: '🔎', map: '🗺️', letter: '✉️ ✉', calendar: '📅', plane: '✈️ ✈', robot: '🤖', ledger: '📒', blocks: '🧩 🧱 📦',
     warning: '⚠️ ⚠', check: '✅', briefcase: '💼', receipt: '🧾', refresh: '🔁 🔄 ↩️'
   };
   Object.entries({ blocks: '🖥️ 🔌', refresh: '🔀', letter: '📥', coins: '💸', phone: '🍏', shop: '🛒', briefcase: '🏢', robot: '🧠' }).forEach(([n, l]) => { of[n] = of[n] ? of[n] + ' ' + l : l; });
