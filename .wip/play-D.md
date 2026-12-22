@@ -37,3 +37,4 @@
 30 | arbitration loss called 'several times what refunding would have cost': for the laptop it is 1.4 to 1.7 times; now prints both sums | fixed
 30 | checkpoint said 'Last chapter' (there are 37) | fixed
 23-30 | labels at 9.6 to 11.8px in 23, 24, 25, 27, 30, below the 12px rule | fixed
+26 | near the crossover the note read 'cheaper by £0 a month' | fixed

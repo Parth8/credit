@@ -73,7 +73,7 @@ const tx = R.feeTax, gst = v => v * tx, m2 = v => money(v, true), A = R.a;
 const taxRow = v => tx ? [[`GST @ 18%`, m2(gst(v)), 'fee']] : [];
 // --- shared across regions ---
 const annualFee = pick({ in: 1500, us: 95, uk: 140, au: 99 });
-const late = pick({ in: 1100, us: R.lateFee, uk: R.lateFee, au: R.lateFee }), debt = A.debt, mr = R.apr / 1200;
+const late = R.lateFee, debt = A.debt, mr = R.apr / 1200;
 const cash = pick({ in: 10000, us: 300, uk: 200, au: 300 }), cashFee = Math.max(cash * R.cashFeePct / 100, R.cashFeeMin), cashInt = cash * R.aprCash / 100 * 15 / 365;
 const meal = pick({ in: 4000, us: 80, uk: 60, au: 110 }), fxFee = meal * R.fx / 100;
 const carried = debt * .9, int1 = carried * mr;

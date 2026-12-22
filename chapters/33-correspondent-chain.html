@@ -82,7 +82,7 @@
 <script>
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
-const D = pick({ in: ['USD', '$', 1 / 93, 'a US university', 'New York', '🇺🇸'], us: ['INR', '₹', 93, 'family in India', 'Mumbai', '🇮🇳'], uk: ['INR', '₹', 125, 'family in India', 'Mumbai', '🇮🇳'], au: ['PHP', '₱', 41, 'family in the Philippines', 'Manila', '🇵🇭'] });
+const D = pick({ in: ['USD', '$', 1 / 92, 'a US university', 'New York', '🇺🇸'], us: ['INR', '₹', 92, 'family in India', 'Mumbai', '🇮🇳'], uk: ['INR', '₹', 118, 'family in India', 'Mumbai', '🇮🇳'], au: ['PHP', '₱', 42, 'family in the Philippines', 'Manila', '🇵🇭'] });
 const [ccy, sym, rate, who, city, flag] = D;
 $('#title').innerHTML = `${R.flag} ${R.homeCur} → ${flag} ${ccy}, to <em>${who}</em>.`;
 const amt = $('#amt'); amt.min = R.a.big / 4; amt.max = R.a.big * 5; amt.step = R.a.big / 20; amt.value = R.a.big;
@@ -94,7 +94,7 @@ function calc(route, A, mg) {
   const sent = A - (route === 'mto' ? mtoFee : sendFee) - (route === 'our' ? ourFee : 0);  // fees come off first, only the rest is converted
   const m = route === 'mto' ? .5 : mg, fxLoss = sent * m / 100, conv = Math.round(toDest(sent - fxLoss));
   let dest = conv; const cuts = [];
-  const usd = x => ccy === 'USD' ? x : x * (ccy === 'INR' ? 93 : 62); // intermediary fees are charged in dollars, shown in destination currency
+  const usd = x => ccy === 'USD' ? x : x * (ccy === 'INR' ? 92 : 64); // intermediary fees are charged in dollars, shown in destination currency
   if (route === 'sha') { cuts.push(['Correspondent 1', usd(inter)], ['Correspondent 2', usd(inter * .6)], ['Receiving bank', usd(recvFee)]); }
   if (route === 'our') cuts.push(['Receiving bank', usd(recvFee)]);
   cuts.forEach(c => dest -= c[1]);
@@ -108,7 +108,7 @@ function draw() {
   const A = +amt.value, mg = +$('#mg').value, r = calc(route, A, mg);
   $('#amt-v').textContent = money(A); $('#mg-v').textContent = (route === 'mto' ? '0.5% (provider)' : mg + '%');
   $('#got').textContent = fx(r.dest); $('#eff').textContent = `${r.pct.toFixed(1)}% lost against the mid-market rate · arrives in ${r.eta}`;
-  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div><div><span>${route === 'mto' ? 'Paid out by the provider' : 'Leaves your bank'}, converted</span><span>${fx(r.conv)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the mid-market rate (approximate, late 2026)</span><span>${fx(r.ideal)}</span></div>`;
+  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div><div><span>${route === 'mto' ? 'Paid out by the provider' : 'Leaves your bank'}, converted</span><span>${fx(r.conv)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the mid-market rate (approximate, Dec 2026)</span><span>${fx(r.ideal)}</span></div>`;
   $('#note').className = 'callout ' + (r.pct < 2 ? 'is-success' : r.pct < 5 ? 'is-warm' : 'is-danger');
   $('#note').innerHTML = route === 'mto' ? '<b>Two short local hops</b>The provider holds accounts in both countries. You pay it locally, it pays out locally from its own balance, and only its books cross the border. No correspondent banks, so no cuts on the way.'
     : route === 'our' ? '<b>You paid up front</b>OUR has your bank cover the fees along the chain, so no correspondent trims the payment. Useful for invoices that must be paid exactly. The receiving bank may still charge its own customer for an incoming wire, as it does here.'
