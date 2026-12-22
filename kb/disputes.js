@@ -129,3 +129,23 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
 }
 });
 })();
+
+// ---- added Dec 2026 ----
+Object.assign(window.DCC_KB = window.DCC_KB || {}, {
+'india-fraud-2027': {
+  brief: ['In the first hour: call your bank on a number you trust, block the card or access, and report to 1930 or cybercrime.gov.in.', 'For transactions from 1 January 2027, the key reporting window is five calendar days, not three working days.', 'A one-time compensation can cover part of a small fraud loss, but only if you report to both 1930 and the bank in time.'],
+  sec: [
+    ['The first hour', '<p><strong>1.</strong> Call your bank or card issuer on the number printed on your card or shown in its app. Block the card, UPI or net banking and note the complaint number.</p><p><strong>2.</strong> Call <strong>1930</strong> or report at cybercrime.gov.in, so the money can be chased and frozen.</p><p><strong>3.</strong> Save messages, numbers, screenshots and transaction references. Change passwords and PINs from a device you trust.</p><p>Never pay anyone who promises to recover your money for a fee.</p>'],
+    ['Which rules apply', '<p>The date of the <em>transaction</em> decides. As of December 2026 the new rules have not started. Fraud before 1 January 2027 follows the earlier framework, where reporting within three working days can mean zero liability. From 1 January 2027 the window is five calendar days, weekends and holidays included.</p>'],
+    ['Zero liability and your own slip', '<p>You owe nothing when the fault is the bank’s, or when a third-party breach is reported within five calendar days. The bank has to prove its case.</p><p>If the loss came from your own negligence, you bear it up to the moment you report. Payments made under coercion, or with a code you were tricked into giving away, now count as fraudulent, but that same rule on your share applies. So report at once.</p>'],
+    ['Timelines', '<p>The bank should decide within <strong>45 days</strong>, or <strong>60</strong> if the transaction was cross-border. For credit card fraud, you should get a temporary “shadow” credit of the reported amount within five days of reporting, while the case is decided.</p>'],
+    ['The one-time compensation', '<p>For a loss of up to ₹50,000, there is a payment of <strong>85% of the net loss</strong>, capped at <strong>₹25,000</strong>. It is available once in your lifetime, covers frauds in 2027, and needs a report to both 1930 (or the portal) and your bank within five calendar days.</p>'],
+    ['If the bank says no', '<p>Complain in writing. If there is no reply in 30 days, or you are not satisfied, take it to the RBI Ombudsman at cms.rbi.org.in, within 90 days after that. The detailed paragraphs differ for commercial banks and other issuers, so ask yours which RBI direction it applies.</p>']
+  ],
+  facts: [['Report to', 'Your bank, and 1930 or cybercrime.gov.in'], ['Window from 1 January 2027', '5 calendar days'], ['Earlier transactions', '3 working days'], ['Decision', '45 days; 60 if cross-border'], ['Compensation', '85% of net loss, up to ₹25,000, once; loss up to ₹50,000']],
+  reg: { in: 'These are Reserve Bank of India rules. Check the date of your transaction before quoting them to your bank.', us: 'These rules are India only. In the US, report to your bank at once: the windows and caps under Regulation E and card law are different.', uk: 'These rules are India only. In the UK, unauthorised payments and authorised scams have their own rules.', au: 'These rules are India only. In Australia, start with your bank; AFCA handles unresolved complaints.' },
+  myth: [['I have three days, so I can wait until Monday', 'Report the same day. Delay gives the money time to move, and your share of a loss can run until you report.']],
+  quiz: [['A fraud happens on 10 January 2027. How long is the key reporting window for zero liability on a third-party breach?', ['Five calendar days', 'Three working days', 'Thirty days'], ''], ['What must you do, besides telling your bank, to qualify for the one-time compensation?', ['Report to 1930 or the cybercrime portal', 'File a court case', 'Pay a processing fee'], 'Both reports are needed within five calendar days.']],
+  see: ['scam-recovery', 'ch37', 'escalation', 'scam-reimbursement']
+}
+});

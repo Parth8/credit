@@ -29,3 +29,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - W7a/W7b (content) launched. 7 unapplied patches were duplicates of other panels: resolved.
 - p-fraud-2 APPLIED. Never re-run any p-*.jsonl.
 - [done] W7b kb/recall-labs.js judged OK (37).
+- [done] W7a 7 guides + kb/recall-guides.js (90). New copy to be judged in final accuracy pass (git diff of kb + recall-guides.js).

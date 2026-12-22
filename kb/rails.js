@@ -229,3 +229,22 @@ Object.assign(window.DCC_KB, {
 }
 });
 })();
+
+// ---- added Dec 2026 ----
+Object.assign(window.DCC_KB = window.DCC_KB || {}, {
+'replacing-rails': {
+  brief: ['Old bank rails are being upgraded or replaced, but slowly: moving every salary and bill without a break is hard.', 'Australia has dropped its date for retiring BECS, and the UK is still designing its replacement work.', 'In the US, the old batch network is being stretched instead: the Same Day ACH limit rises to $10 million in September 2027.'],
+  sec: [
+    ['Why old rails last', '<p>A batch rail such as ACH, Bacs or BECS is cheap, predictable and wired into payroll, billing and accounting software everywhere. It works. The problem is what it cannot do: it is slow, it carries little data and it often stops outside business days.</p><p>Replacing it means every employer, biller and bank changing together. One weak link can delay wages for thousands of people. So countries usually run the old and new rails side by side for years, and move traffic across a piece at a time.</p>'],
+    ['Australia: the date came off', '<p>Australia’s industry still intends to retire <strong>BECS</strong>, the direct entry system, in favour of newer rails such as the New Payments Platform. It had a target of June 2030. In December 2025 that target was dropped, and as of December 2026 no new end date has been set. BECS and the New Payments Platform run side by side.</p>'],
+    ['United Kingdom: a second attempt', '<p>A plan to replace Bacs and Faster Payments with a single new system was abandoned after years of delay. The National Payments Vision of November 2024 restarted the work. A forward plan followed in February 2026. The Retail Payments Infrastructure Board then consulted on the design from June to September 2026 and published its response in November 2026. Today, Bacs and Faster Payments carry on as before.</p>'],
+    ['United States: stretch what exists', '<p>The US has added instant rails alongside ACH rather than switching it off. ACH itself keeps changing too: on <strong>17 September 2027</strong> the Same Day ACH limit is due to rise from $1 million to $10 million per payment. A higher limit lets larger business payments move the same day on a network firms already use.</p>'],
+    ['What to watch', '<p>Three questions tell you whether a replacement is real. Is there a firm end date for the old system? Can the new one do the unglamorous jobs, such as bulk payroll and recurring debits? And who pays to move? A new rail with no answer to these is an addition, not a replacement.</p>']
+  ],
+  facts: [['Australia: BECS', 'June 2030 end date dropped December 2025; no new date'], ['United Kingdom', 'Design consultation June to September 2026'], ['US Same Day ACH', '$1 million, rising to $10 million on 17 September 2027']],
+  reg: { in: 'India added instant rails (IMPS, then UPI) while keeping NEFT and NACH for batch and bulk jobs. Both kinds of rail run today.', us: 'RTP and FedNow sit alongside ACH. Your salary will very likely still arrive by ACH.', uk: 'Nothing changes for your Direct Debits or wages today. Any move to new infrastructure will take years.', au: 'Your direct debits still run on BECS unless the biller has moved you to PayTo.' },
+  myth: [['Instant payments have replaced batch rails', 'Most countries run both. Batch rails still carry much of the salary and bill traffic.']],
+  quiz: [['What happened to Australia’s June 2030 target for retiring BECS?', ['It was dropped, with no new date set', 'It was brought forward to 2027', 'It was met early'], 'The target was dropped in December 2025.'], ['What changes for Same Day ACH on 17 September 2027?', ['The per-payment limit rises to $10 million', 'The network is switched off', 'It becomes free for consumers'], '']],
+  see: ['ach', 'uk-rails', 'rails-map', 'instant-payments']
+}
+});

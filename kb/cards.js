@@ -133,3 +133,22 @@ Object.assign(window.DCC_KB, {
 }
 });
 })();
+
+// ---- added Dec 2026 ----
+Object.assign(window.DCC_KB = window.DCC_KB || {}, {
+'fix-credit-report': {
+  brief: ['Get your reports from every bureau, find exactly what is wrong, and dispute it in writing with proof.', 'Each country gives the bureau a clock to answer, mostly about 30 days.', 'Accurate bad news cannot be removed. Errors can, and paying someone to do it for you is rarely needed.'],
+  sec: [
+    ['Find the error', '<p>Pull your report from each bureau: they do not all hold the same data. Many countries let you do this free. Checking your own file is a soft enquiry and does not affect your score. Look for accounts you never opened, payments marked late that were on time, closed loans shown as open, a wrong balance, and addresses or names that are not yours. An unknown account can mean identity fraud, so tell the lender straight away.</p>'],
+    ['Write the dispute', '<p>One problem per paragraph. Say which entry, why it is wrong and what it should say. Attach statements, a closure letter or receipts, and keep copies. Send it to the bureau and also to the lender that reported it, because a correction at the source is more likely to stay.</p>'],
+    ['The clocks', '<p><strong>US</strong>: the bureau generally has 30 days, up to 45 in some cases, under the Fair Credit Reporting Act (15 U.S.C. 1681i). <strong>UK</strong>: the agency replies within 28 days. <strong>India</strong>: 30 days, after which compensation of ₹100 a day applies. <strong>Australia</strong>: 30 days.</p>'],
+    ['While you wait', '<p>Ask for the entry to be shown as disputed. Avoid a burst of new credit applications. Note the date you sent everything, so you know when the clock runs out. Never stop paying a bill just because you are disputing its record.</p><p>When the answer arrives, pull the report again and check that the fix was made at each bureau that showed the error.</p>'],
+    ['If you disagree with the answer', '<p>Ask what the lender said and send any new evidence. Then use the free independent route for your country. In the UK you can also add a <strong>notice of correction</strong> of up to 200 words, which lenders see with your file, to explain what happened. That is useful when the entry is accurate but the story matters.</p>']
+  ],
+  facts: [['US', '30 days, up to 45'], ['UK', '28 days; notice of correction up to 200 words'], ['India', '30 days, then ₹100 a day'], ['Australia', '30 days']],
+  reg: { in: 'Dispute with the bureau and lender. If it is not fixed, the RBI Ombudsman is the next step. The ₹100 a day comes from the RBI’s 2023 compensation framework for delayed updates and corrections.', us: 'If the bureau does not fix it, you can complain to the CFPB. Its portal now asks you to dispute with the bureau first and wait 45 days.', uk: 'You can take a complaint to the Financial Ombudsman, or to the ICO for data rights. The notice of correction right comes from section 159 of the Consumer Credit Act 1974.', au: 'You can escalate to AFCA, or to the OAIC within 12 months. Privacy law governs credit reporting.' },
+  myth: [['A credit repair company can delete anything', 'Accurate information stays. You can dispute errors yourself for free.']],
+  quiz: [['Who should you send a dispute about a wrong late payment to?', ['The bureau and the lender that reported it', 'Only your own bank', 'The card network'], ''], ['A UK default entry is accurate but followed a hospital stay. What can you add to your file?', ['A notice of correction of up to 200 words', 'A request to erase it at once', 'A new score of your choosing'], '']],
+  see: ['credit-reports', 'ch8', 'escalation', 'underwriting']
+}
+});

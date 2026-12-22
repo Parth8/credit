@@ -40,3 +40,22 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
 }
 });
 })();
+
+// ---- added Dec 2026 ----
+Object.assign(window.DCC_KB = window.DCC_KB || {}, {
+'digital-euro': {
+  brief: ['A digital euro would be central bank money for the public, in electronic form, alongside cash and not instead of it.', 'Lawmakers reached a provisional deal on its law on 10 December 2026. Formal approval is still needed.', 'The European Central Bank is working towards a possible first issuance around 2029. It is not something you can use today.'],
+  sec: [
+    ['What it would be', '<p>The money in your bank app is a promise from your bank. Cash is a claim on the central bank. A digital euro would be that second kind of money in a form you could pay with electronically. Economists call this a retail <strong>central bank digital currency</strong>.</p>'],
+    ['Where the law stands', '<p>As of December 2026, EU lawmakers have a <strong>provisional deal</strong>, reached on 10 December. It covers holding limits, privacy and the place of cash. A provisional deal is not yet law: formal approval is still to come.</p><p>Separately, the European Central Bank completed its preparation phase in 2025 and is working towards a possible first issuance around 2029. “Possible” matters: the date depends on the law being adopted and the system being ready.</p>'],
+    ['Why holding limits', '<p>If people could move unlimited savings into central bank money, they might pull deposits out of banks quickly, especially in a crisis. Banks use those deposits to lend. A cap on how much each person can hold keeps the digital euro a way to pay, more than a place to save.</p>'],
+    ['Why Europe wants it', '<p>Much of Europe’s card payment traffic runs on networks based outside the EU, and not every country has a domestic scheme of its own. A public digital euro, like the private wallet Wero from the European Payments Initiative, is partly an attempt to close that gap.</p>'],
+    ['Privacy and cash', '<p>Privacy is the biggest debate around any retail central bank currency: who can see what you buy? The deal addresses privacy and cash, but read the final adopted text before relying on any detail. A digital euro is designed to sit next to notes and coins, so choosing cash should remain possible.</p><p>For now there is nothing to sign up for. Treat any message offering you early access, or asking you to move money into a “digital euro wallet”, as a likely scam.</p>']
+  ],
+  facts: [['Provisional deal', '10 December 2026'], ['Still needed', 'Formal approval'], ['Possible first issuance', 'Around 2029'], ['Kind of money', 'Retail central bank digital currency']],
+  reg: { in: 'India has its own version in pilot: the e-rupee, since December 2022.', us: 'The US has gone the other way: a January 2025 executive order barred agencies from pursuing a retail central bank digital currency.', uk: 'The UK’s digital pound is still in the design phase. The digital euro would not be a UK currency.', au: 'Australia has concentrated on wholesale uses between institutions, not a retail digital dollar.' },
+  myth: [['The digital euro is already law', 'As of December 2026 there is a provisional deal, not an adopted law.'], ['It is a cryptocurrency', 'It would be central bank money, worth one euro, not a floating token.']],
+  quiz: [['As of December 2026, what is the status of the digital euro law?', ['A provisional deal that still needs formal approval', 'In force and already issued', 'Rejected by lawmakers'], ''], ['Why put a limit on how much digital euro a person can hold?', ['To stop deposits draining out of banks', 'To raise tax revenue', 'To make cash illegal'], '']],
+  see: ['cbdc', 'central-bank-money', 'domestic-schemes', 'ch21']
+}
+});

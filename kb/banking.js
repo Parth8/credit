@@ -199,3 +199,21 @@ Object.assign(window.DCC_KB, {
 }
 });
 })();
+
+// ---- added Dec 2026 ----
+Object.assign(window.DCC_KB = window.DCC_KB || {}, {
+'central-bank-access': {
+  brief: ['Banks settle with each other through accounts at the central bank. Firms without an account must go through a bank.', 'Direct access is slowly widening to non-bank payment firms, on different terms in each country.', 'In the US, a narrower “payment account” was proposed in May 2026. A proposal is not a final rule.'],
+  sec: [
+    ['Why the account matters', '<p>When one bank pays another, the final step is usually a transfer of <strong>central bank money</strong> between their accounts. It carries no credit risk, so once it moves the debt is settled.</p><p>A payment firm without such an account has to use a sponsor or settlement bank. That bank can set fees, limit volumes or end the relationship, and it may be a competitor. Direct access removes a middle layer, but brings the central bank’s own conditions with it.</p>'],
+    ['The US approach', '<p>The most prized US account is a <strong>master account</strong> at the Federal Reserve. In 2022 the Fed published tiered guidelines on which institutions may get one, with closer review for less traditional applicants.</p><p>In May 2026 it proposed a more limited <strong>payment account</strong>: direct clearing and settlement for eligible non-traditional institutions, without everything a master account offers. Comments closed on 27 July 2026. We have not verified any final rule, so treat it as a proposal.</p>'],
+    ['A first pilot', '<p>In March 2026 Kraken, a crypto firm, received limited access on a 12-month pilot. It shows where the question now sits: not only fintechs but also crypto firms want to reach the central bank directly. A pilot with limits is a test, not a general right.</p>'],
+    ['Elsewhere', '<p>The Bank of England has allowed non-bank payment providers to hold settlement accounts since 2017. The RBI has allowed non-bank payment system operators direct membership of RTGS and NEFT since 2021. The Reserve Bank of Australia has been reviewing access for non-bank payment providers.</p>'],
+    ['The trade-off', '<p>Wider access can mean more competition and fewer points of failure. But the central bank has to think about risk: a new member that fails, runs out of cash mid-day or is used for crime affects a shared system. That is why access tends to come in tiers, with limits, rather than all at once. Ask two things of any announcement: which services does the account include, and is it final?</p>']
+  ],
+  facts: [['US proposal', 'Payment account, proposed May 2026; comments closed 27 July'], ['US pilot', 'Kraken, 12 months, limited, from March 2026'], ['UK', 'Non-bank settlement accounts since 2017'], ['India', 'Non-bank RTGS and NEFT membership since 2021']],
+  reg: { in: 'Non-bank payment system operators have been able to join RTGS and NEFT directly since 2021.', us: 'A payment account is a proposal as far as we have verified. Most fintechs still settle through a sponsor bank.', uk: 'Non-bank payment providers have been able to hold Bank of England settlement accounts since 2017.', au: 'Access for non-bank payment providers has been under Reserve Bank review.' },
+  quiz: [['What is the main thing a payment firm gains from its own central bank account?', ['It can settle without relying on another bank', 'It can lend deposits without a licence', 'It becomes covered by deposit insurance'], ''], ['As of December 2026, how should you describe the Fed’s payment account?', ['A proposal, not a verified final rule', 'Open to every fintech already', 'Abolished'], '']],
+  see: ['central-bank-money', 'baas', 'licences', 'wires-rtgs']
+}
+});
