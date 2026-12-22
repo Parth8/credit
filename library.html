@@ -67,7 +67,7 @@ $('#out').addEventListener('toggle', e => { const k = e.target.dataset.k; if (k)
 $('#q').addEventListener('input', e => { q = e.target.value; draw(); });
 $('#doms').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dom = b.dataset.d; $$('#doms button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
 $('#kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; $$('#kinds button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-draw();
+draw(); addEventListener('dccsync', draw);
 }
 </script>
 </body>

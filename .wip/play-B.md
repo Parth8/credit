@@ -31,3 +31,4 @@
 20 | swapping the design left the old verdict on screen beside the new statement | fixed | played
 20 | 'Most people do not resist' overclaims the research | softened | expert
 14 | paying the minimum lowered the score with no reason, against lab 08 ('reported exactly as well') | fixed: text names utilisation; AU keeps the on-time points | played
+09 | AU result: $57.76 against $23.50 shown as a gap of $34.27 | fixed: each reward rounded to the cent first | played

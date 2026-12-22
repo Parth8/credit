@@ -89,7 +89,7 @@ const { $, $$, R, rid, pick } = DCC;
 const SITS = { unauthorised: 'A payment I did not make', goods: 'Problem with a purchase', scam: 'I was tricked into paying', rejected: 'The bank said no', report: 'My credit report is wrong' };
 const qs = new URLSearchParams(location.search);
 let sit = Object.hasOwn(SITS, qs.get('s')) ? qs.get('s') : 'unauthorised';
-const v = { problem: { nd: 'missing', bu: 'missing', fa: 'different', su: 'cancelled' }[qs.get('p')], acct: qs.get('a') === 'debit' ? 'debit' : 'credit' }, ticked = new Set();
+const v = { problem: { nd: 'missing', bu: 'missing', fa: 'different', su: 'cancelled', sc: 'tricked' }[qs.get('p')], acct: qs.get('a') === 'debit' ? 'debit' : 'credit' }, ticked = new Set();
 
 // ---------- values ----------
 const clean = s => String(s || '').replace(/\d(?:[ -]?\d){12,18}/g, m => 'ending ' + m.replace(/\D/g, '').slice(-4)).trim();
@@ -126,7 +126,7 @@ const F = {
   right: ['What it should say', 'area'],
   acct: ['Paid with', { credit: 'Credit card', debit: rid === 'us' ? 'Debit card' : 'Debit card or bank account' }],
   firm: ['Your card or account is with', { bank: 'A commercial bank', other: 'A card company (NBFC) or another kind of bank' }],
-  problem: ['What is wrong', { missing: 'It never arrived', different: 'Not as described or agreed', quality: 'Faulty or poor quality', cancelled: 'Charged after I cancelled' }],
+  problem: ['What is wrong', { missing: 'It never arrived', different: 'Not as described or agreed', quality: 'Faulty or poor quality', cancelled: 'Charged after I cancelled', tricked: 'The seller tricked me' }],
   to: ['Write to', { issuer: 'Card company or bank', seller: 'The seller' }],
   side: ['Write to', { send: 'Your bank (sent the money)', receive: 'The bank that received it' }],
   method: ['How you sent it', pick({ in: { upi: 'UPI', bank: 'Bank transfer' }, us: { zelle: 'Zelle', bank: 'Bank transfer or wire' }, uk: { fps: 'Faster Payments', chaps: 'CHAPS', other: 'Overseas, card or crypto' }, au: { bank: 'Bank transfer', payid: 'PayID' } })],
@@ -220,7 +220,7 @@ const BUILD = {
 
   goods() {
     const seller = v.to === 'seller' && (rid === 'in' || rid === 'au'), credit = v.acct === 'credit';
-    const issue = { missing: 'what I paid for never arrived', different: 'what I received was not as described or agreed', quality: 'what I received is faulty or of poor quality', cancelled: 'it was charged after I had cancelled' }[v.problem];
+    const issue = { missing: 'what I paid for never arrived', different: 'what I received was not as described or agreed', quality: 'what I received is faulty or of poor quality', cancelled: 'it was charged after I had cancelled', tricked: 'the seller deceived me and I now believe it was a scam' }[v.problem];
     const c = { to: seller ? P`${val('payee', 'seller')}` : P`${val('bank', 'bank or card company')}`, days: 30, subject: seller ? 'Problem with my purchase' : 'Disputed card purchase',
       paras: [seller ? P`I paid you ${amount()} on ${dv('date', 'date of payment')}, but ${issue}.` : P`I am disputing this payment: ${paid()}. The reason is that ${issue}.`],
       asks: [seller ? P`Refund ${amount()}, or put the problem right.` : P`Raise a chargeback and credit ${amount()} to my account.`, 'Reply in writing with your decision and the reasons.'],
@@ -249,7 +249,7 @@ const BUILD = {
       c.by = 'As soon as you can.';
       if (credit && v.problem !== 'quality') {
         const s = date('stmt'); c.notes = 'On the printed copy, write your full account number by hand: the issuer must be able to identify your account. Do not type it here.';
-        c.paras.push([v.problem === 'cancelled' ? 'This is a billing error notice under Regulation Z, 12 CFR 1026.13: a charge made after I cancelled.' : 'This is a billing error notice under Regulation Z, 12 CFR 1026.13(a)(3): goods or services not delivered as agreed.']);
+        c.paras.push([v.problem === 'cancelled' ? 'This is a billing error notice under Regulation Z, 12 CFR 1026.13: a charge made after I cancelled.' : v.problem === 'tricked' ? 'This is a billing error notice under Regulation Z, 12 CFR 1026.13(a)(3), to the extent that what I paid for was not delivered as agreed.' : 'This is a billing error notice under Regulation Z, 12 CFR 1026.13(a)(3): goods or services not delivered as agreed.']);
         c.by = 'They must receive it within 60 days of the first statement. ' + (s ? until(plus(60, s), 'That is') : ''); c.answer = 'Acknowledge in 30 days; resolve in 2 billing cycles, at most 90 days.';
       } else if (credit) {
         if (num() > 50 && v.near && v.unpaid && v.asked) c.paras.push(['I assert my claim against you under Regulation Z, 12 CFR 1026.12(c). The purchase was over $50, the seller is in my state or within 100 miles, the balance is unpaid and I have tried to resolve it with the seller.']);
@@ -258,6 +258,7 @@ const BUILD = {
       }
       c.next = 'CFPB, at consumerfinance.gov/complaint';
     }
+    if (v.problem === 'tricked' && !seller) c.notes = `Report it as a scam today as well. This letter is for a card payment to a seller: if you sent a bank transfer, use “I was tricked into paying”. ${c.notes || ''}`.trim();
     return c;
   },
 
@@ -299,7 +300,7 @@ const BUILD = {
   },
 
   rejected() {
-    const said = P`I complained to ${val('bank', 'bank or card company')} on ${dv('complaint', 'date of first complaint')} about ${F.about[1][v.about].replace(/^./, x => x.toLowerCase())}${clean(v.amount) ? [' involving ', amount()] : ''}.`;
+    const said = P`I complained to ${val('bank', 'bank or card company')} on ${dv('complaint', 'date of first complaint')} about ${v.about === 'other' ? 'another problem' : F.about[1][v.about].replace(/^./, x => x.toLowerCase()).replace(/^(?=credit|debit)/, 'a ')}${clean(v.amount) ? [' involving ', amount()] : ''}.`;
     const f = date('final');
     const answered = f ? `Their final reply, dated ${fmt(f)}, does not resolve it.` : 'I have not received a reply that resolves it.';
     const c = { days: 14, subject: 'Complaint about an unresolved dispute', paras: [said, [answered]], evidence: ['Your first complaint and proof you sent it', 'Their replies, or proof there were none', statement, calls, 'Your timeline of what happened'], asks: [P`Direct or recommend that ${val('bank', 'the firm')} refunds what I lost and puts right any charges or record.`, 'Confirm that you have received this complaint.'] };

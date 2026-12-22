@@ -387,13 +387,14 @@ const span = m => { if (m < 12) return `${m} month${m === 1 ? '' : 's'}`; const 
 $('#edition').innerHTML = Object.values(regions).map(r => `<button class="${r.id === rid ? 'on' : ''}" data-region="${r.id}" aria-pressed="${r.id === rid}">${r.label}</button>`).join('');
 
 // returning visitors
-{
+function resume() {
   const items = DCC.allItems(), active = DCC.track(DCC.store.get('track', null));
   if (active || items.some(i => DCC.state(i.id) !== 'new')) {
     const nx = active?.items.find(i => !DCC.itemDone(i.id)) || items.find(i => i.type === 'lab' && !DCC.itemDone(i.id));
     $('#resume').innerHTML = `<a class="continue" href="${nx ? nx.href : 'map.html'}"><span>${nx ? 'Continue: ' + nx.title : 'See your map'}</span><span aria-hidden="true">→</span></a>`;
-  }
+  } else $('#resume').textContent = '';
 }
+resume(); addEventListener('dccsync', resume);
 
 // ---------- fee split: the figures of lab 01; premium uses the upper end of its notes; UK, EU and AU consumer credit is capped, so it does not move ----------
 const SP = pick({ in: { ic: [1.1, 1.6], net: .1, acq: .3 }, us: { ic: [1.8, 2.5], net: .14, acq: .4 }, uk: { ic: [.3, .3], net: .12, acq: .4 }, au: { ic: [.3, .3], net: .1, acq: .4 } });
@@ -401,7 +402,7 @@ const capped = SP.ic[0] === SP.ic[1];
 const parts = tier => [[`${R.issuer} (your bank)`, SP.ic[tier], '#2563EB'], [`${R.network} (network)`, SP.net, '#1A1A18'], [`${R.gateway} (acquirer)`, SP.acq, '#B93F08']];
 const feeOf = tier => meal * (SP.ic[tier] + SP.net + SP.acq) / 100;
 const settle = pick({ in: 'on the next working day', us: 'in 1 to 3 days', uk: 'in 1 to 3 days', au: 'on the next working day' });
-const pay = DCC.payoff(debt, 'min');
+const pay = DCC.payoff(debt, 'min', { fresh: true }); // a month of new purchases: the first minimum has no interest in it
 
 // ---------- receipt ----------
 const shown = new Map();
@@ -672,7 +673,7 @@ function split(tier) {
   $('#legend').innerHTML = ps.map(([n, p, c]) => `<li style="--c:${c}"><i></i><span>${esc(n)} · ${p}%</span><b>${money(meal * p / 100, 1)}</b></li>`).join('');
 }
 function choose(tier) {
-  state.tier = tier; $('#tier').value = tier; split(tier); DCC.playClick();
+  state.tier = tier; $('#tier').value = tier; DCC.fillAll(); split(tier); DCC.playClick();
   $$('[data-tier]').forEach(b => { const on = +b.dataset.tier === tier; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#tier').setAttribute('aria-valuetext', tier ? 'Premium card' : 'Basic card');
   $('#out3').innerHTML = capped
@@ -687,7 +688,7 @@ split(0);
 
 // ---------- scene 4: the bill ----------
 $('#stmt').innerHTML = `<dl class="total"><dt>Total due</dt><dd>${money(debt)}</dd></dl><dl><dt>Minimum due</dt><dd>${money(pay.first)}</dd></dl><dl><dt>Interest rate</dt><dd>${R.apr}% a year</dd></dl>`;
-$('#assume').textContent = `Minimum: ${R.minRule}.${R.feeTax ? ` ${R.feeTax * 100}% ${R.tax} is added to interest.` : ''} Simplified: monthly interest, no fees, no new spending.`;
+$('#assume').textContent = `Minimum: ${R.minRule}.${R.feeTax ? ` ${R.feeTax * 100}% ${R.tax} is added to interest.` : ''} The first minimum has no interest in it, because none has been charged yet. Simplified: monthly interest, no fees, no new spending.`;
 $$('[data-bill]').forEach(btn => btn.onclick = () => {
   state.bill = btn.dataset.bill;
   if (state.bill === 'min') try { sessionStorage.sawMin = 1; } catch { /* storage blocked */ }
@@ -724,7 +725,7 @@ $$('[data-wrong]').forEach(btn => btn.onclick = () => {
 
 $('#again').onclick = () => {
   Object.assign(state, { tapped: false, declined: false, net: null, tier: null, bill: null, wrong: null });
-  shown.clear(); nett = 0; fly = calm ? 1 : 0; k = goal = 0; setPacket(0); intro(); split(0); $('#tier').value = 0;
+  shown.clear(); nett = 0; fly = calm ? 1 : 0; k = goal = 0; setPacket(0); intro(); split(0); $('#tier').value = 0; DCC.fillAll();
   ['#out1', '#out2', '#out3', '#out4', '#out5', '#cal', '#days'].forEach(s => $(s).textContent = '');
   $$('.bank span').forEach(s => s.textContent = '');
   $$('[data-tier],[data-bill],[data-wrong]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });

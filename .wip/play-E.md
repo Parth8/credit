@@ -21,3 +21,19 @@
 32 | US ACH credit said "Final"; errors can be reversed within 5 banking days | fixed | nacha.org/rules/reversals-and-enforcement
 32 | "Send on all five": 1 to 4 rails ever ran; "not available here" on rent lane while the note says rent by card exists | fixed | played
 32 | India rent by card "now costs about 1%" ignored that most apps stopped in 2025 (lab 7 says so) | fixed | consistency with ch07
+33 | Exchange rates stale: GBP/INR 125 (market 118.1 on 21 Dec 2026), USD/INR 93 (92.4), USD/PHP 62 (64.3), AUD/PHP 41 (41.7). Now 118, 92, 64, 42 | fixed | api.frankfurter.dev, 21 Dec 2026
+33 | Exchange margin charged on the full amount, though fees are deducted first and never converted | fixed | recomputed, 27 settings x 4 regions
+33 | Receipt jumped from home currency cuts to foreign currency cuts with no conversion line, so it could not be added up | fixed, "Leaves your bank, converted" line; sums exactly | same script
+33 | Specialist route drew the provider nowhere ("skipped" hops, your bank straight to their bank) | fixed, provider's account at home and abroad | played
+33 | OUR said "so the full amount arrives" while the receipt still deducted the receiving bank's fee | fixed | played
+33 | Text said the margin is usually the largest cost; at the default US amount it was $36 against $45 fee plus $50 deductions | fixed, grows with the amount | computed
+33 | Double tap or route change mid-animation left old timers playing | fixed | played
+31 | re-run after India late fee became ₹1,100: revolver +₹12,684, stretched −₹6,008, verdicts unchanged | checked | recomputed
+34 | After duplicates had posted, a keyed retry still said "Asha is charged once" while she had been debited 2 or 3 times | fixed | played, 4 regions
+34 | Reconciliation said the analyst "will" reverse and also refund (double credit), nothing changed and the lab could never return to balance. Now posts Dr clearing / Cr Asha and clears the break | fixed | own ledger check
+34 | No way to undo a mis-tapped debit, it counted as a wrong posting; tap again now undoes it | fixed | played
+34 | Correct accounts reversed got a vague hint; "Dr Asha’s / Cr Ben’s" and "Outgoing" journal names cut; AU total "$2,013.00" from a rounding artefact | fixed | played
+34 | "Trial balance" labelled gross posting totals (a trial balance lists closing balances) | relabelled "Do the books balance? Debits posted / Credits posted" | expert
+35 | Step 1 could offer Customer Offer (its own text: "such as a card application") and step 2 Party Lifecycle Management or Credit Card (limit) as "wrong" answers | fixed, never decoys there, step text sharpened | 48 plays, option sets listed
+35 | Map groups read as BIAN's own areas | fixed, says grouped simply | expert
+35 | All 25 domain names exist exactly in BIAN Service Landscape 10.0 | right | bian.org/servicelandscape-10-0-0/views/view_51974.html
