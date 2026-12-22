@@ -49,7 +49,7 @@
 .stop { display: block; padding: 8px 0 4px; color: var(--ink); text-decoration: none; min-height: 52px; } .stop b { display: block; font: 700 1.15rem/1.3 var(--font-display); } .stop:hover b { text-decoration: underline; }
 .stop small { font: 400 .78rem var(--font-mono); color: var(--ink-faint); } .stop small strong { color: var(--ink); }
 .change { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .85rem; color: var(--ink-muted); } .change i { width: 22px; height: 8px; border-radius: 4px; background: var(--c2); }
-.stops li.next .dot { left: 0; top: 14px; width: 44px; height: 44px; border: 8px solid var(--c); background: var(--white); animation: pulse 2s ease-in-out 3; } @keyframes pulse { 50% { transform: scale(1.12); } }
+.stops li.next .dot { left: 0; top: 14px; width: 44px; height: 44px; border: 3px solid var(--ink); background: var(--white); animation: pulse 2s ease-in-out 3; } @keyframes pulse { 50% { transform: scale(1.12); } }
 .next .stop { background: var(--white); border: 3px solid var(--ink); border-radius: var(--r-md); padding: 14px 18px; margin-bottom: 8px; } .next .stop b { font-size: var(--step-2); }
 .next .flag { display: block; font-family: var(--font-hand); font-size: 1.35rem; color: var(--electric); line-height: 1.1; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; font-size: .85rem; color: var(--ink-muted); } .legend span { display: inline-flex; align-items: center; gap: 10px; } .legend .dot { position: static; width: 20px; height: 20px; flex: none; } .legend .seen .dot { border-width: 5px; } .legend .kept .dot { box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--ink); }
@@ -60,7 +60,24 @@
 .why { font-size: var(--step-1); line-height: 1.5; margin-top: 20px; } .again { font-family: var(--font-hand); font-size: 1.5rem; color: var(--electric); margin: 8px 0 14px; }
 .recap { list-style: none; padding: 0; margin: 18px 0 22px; } .recap li { display: flex; gap: 14px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-strong); } .recap a { display: flex; align-items: center; min-height: 52px; color: var(--ink); font-weight: 600; text-decoration: none; } .recap span { font: 400 .78rem var(--font-mono); color: var(--ink-muted); text-align: right; flex: none; }
 .data { margin-top: 36px; } .data .row { margin-top: 14px; } #msg { margin-top: 10px; min-height: 1.6em; }
-@media (prefers-reduced-motion: reduce) { .tmap .full, .bar i, .stops .dot { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tmap .full, .bar i, .stops .dot, .till li { animation: none !important; } }
+.tmap .full.still, .bar i.still { animation: none; } .tmap .new, .bar i.new { opacity: 0; transition: opacity .25s; } .tmap .new.on, .bar i.new.on { opacity: 1; }
+.tmap .new { fill: none; stroke: var(--c); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.bar i.new { animation: none; border-radius: 0 9px 9px 0; }
+.train { pointer-events: none; transition: opacity .3s; } .train rect { fill: var(--ink); } .train .win { fill: var(--cream); }
+.bar .train { position: absolute; left: -13px; top: -3px; width: 26px; height: 16px; border-radius: 5px; background: linear-gradient(90deg, transparent 4px, var(--cream) 4px 8px, transparent 8px 11px, var(--cream) 11px 15px, transparent 15px 18px, var(--cream) 18px 22px, transparent 22px) 0 4px / 100% 6px no-repeat var(--ink); will-change: transform; z-index: 1; }
+.till-sec { margin-top: 48px; }
+.till { max-width: 440px; margin: 18px 0 14px; filter: drop-shadow(0 8px 20px rgba(0,0,0,.14)); }
+.till > div { background: #FFFDF7; color: var(--ink); font: 400 .85rem/1.45 var(--font-mono); padding: 18px 20px 28px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 100%; }
+.till h3 { font: 700 .8rem var(--font-mono); text-align: center; letter-spacing: .12em; text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px dashed var(--ink-faint); }
+.till ol { list-style: none; padding: 0; } .till li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border-strong); overflow-wrap: anywhere; animation: print .36s steps(2) backwards; } .till li > span { min-width: 0; } .till li small { display: block; font-size: .75rem; color: var(--ink-faint); } .till li b { white-space: nowrap; }
+@keyframes print { from { opacity: 0; transform: translateY(-7px); } 50% { opacity: 1; transform: translateX(2px); } }
+@media print {
+  body::before, body > :not(main), main > :not(.till-sec), .till-sec > h2, #prt { display: none !important; }
+  html, body, main.page { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  html.js body main { opacity: 1 !important; }
+  .till-sec { margin: 0; padding: 0; } .till { filter: none; margin: 0 auto; } .till > div { -webkit-mask: none; mask: none; } .till li { animation: none; break-inside: avoid; }
+}
 </style>
 </head>
 <body>
@@ -75,6 +92,10 @@
   <p class="lede">Being asked again just as you start to forget is what makes something stick, so each answer comes back after a longer gap.</p>
   <div id="round"></div>
 </div></section>
+<section class="wrap till-sec" id="till" aria-labelledby="till-h">
+  <h2 class="h4" id="till-h">Your receipt</h2>
+  <div id="roll"></div>
+</section>
 <section class="wrap data" aria-labelledby="data-h">
   <h2 class="h4" id="data-h">Your progress stays on this device</h2>
   <p class="lede">Save a copy to move it to another browser.</p>
@@ -93,7 +114,7 @@ const D = catalog.domains, WORD = { new: 'New', seen: 'Seen', passed: 'Passed', 
 // geometry of the ten lines: 90 and 45 degree runs only. [colour, points, label x, label y, anchor]
 const L = {
   cards:     ['#2563EB', '60,130 200,130 310,240 310,480 230,560 70,560', 52, 92],
-  risk:      ['#C2185B', '80,210 470,210 530,150 900,150 960,210 1030,210', 72, 238],
+  risk:      ['#C2185B', '1030,210 960,210 900,150 530,150 470,210 80,210', 1040, 244, 'end'],
   networks:  ['#7A3EB1', '90,310 800,310', 82, 276],
   issuing:   ['#0B7775', '90,420 430,420 500,350 500,100', 82, 386],
   banking:   ['#6D4C2F', '390,260 390,590 460,660 560,660', 578, 658],
@@ -159,7 +180,60 @@ function draw() {
   const d = cur(), all = allItems(), done = all.filter(x => itemDone(x.id)).length;
   $('#sum').textContent = done ? `${done} of ${all.length} stations passed.${recall.stats().kept ? ` ${recall.stats().kept} kept by remembering them later.` : ''}` : `Ten subject lines and ${all.length} stations. Pass a lab or a guide and its stretch of line fills in.`;
   $('#map').innerHTML = d ? station(d) : mapSvg() + rows();
-  $('#five').hidden = !!d;
+  $('#five').hidden = $('#till').hidden = !!d;
+  d || (till(), train());
+}
+
+// ---------- the till roll: what you did, in your own numbers ----------
+const HOME = ['tap', 'net', 'card', 'bill', 'wrong'].map(k => 'home:' + k);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function till() {
+  const rank = k => k.startsWith('ch') ? 100 + +k.slice(2) : HOME.indexOf(k);
+  const a = (DCC.receipt?.get() || []).slice().sort((x, y) => rank(x.k) - rank(y.k));
+  $('#roll').innerHTML = a.length
+    ? `<div class="till"><div><h3>Your receipt</h3><ol>${a.map((e, i) => `<li style="animation-delay:${Math.min(i, 12) * 60}ms"><span><small>${e.k.startsWith('ch') ? esc(item(e.k)?.title || 'Lab') : 'The story'}</small>${esc(e.t)}</span><b>${esc(e.a)}</b></li>`).join('')}</ol></div></div><button class="btn btn--outline btn--sm" id="prt">Print receipt</button>`
+    : '<p class="lede">Nothing printed yet: <a href="index.html">follow one payment</a> or finish a lab.</p>';
+}
+$('#roll').addEventListener('click', e => { if (e.target.closest('#prt')) print(); });
+
+// ---------- the train: rides to the stretch you have just earned ----------
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function train() {
+  const id = DCC.lastPass, x = id && item(id);
+  if (!x) return;
+  DCC.lastPass = null;
+  const { n, done } = count(x.domain);
+  if (calm || !done || !itemDone(x.id)) return;
+  const d = x.domain, to = done / n, from = (done - 1) / n, ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  const wide = matchMedia('(min-width: 900px)').matches;
+  let move, ink, car;
+  if (wide) {
+    const g = $(`.tmap a.line[data-l="${d}"][aria-hidden]`), full = g.querySelector('.full'), path = g.querySelector('.pale'), len = path.getTotalLength(), NS = 'http://www.w3.org/2000/svg';
+    full.classList.add('still'); full.setAttribute('stroke-dasharray', `${from * 100} 100`); full.style.display = from ? '' : 'none';
+    ink = full.cloneNode(); ink.setAttribute('class', 'new'); ink.style.display = ''; ink.setAttribute('stroke-dasharray', `${(to - from) * 100} 200`); ink.setAttribute('stroke-dashoffset', -from * 100); full.after(ink);
+    car = document.createElementNS(NS, 'g'); car.setAttribute('class', 'train'); car.setAttribute('aria-hidden', 'true');
+    car.innerHTML = '<rect x="-17" y="-9" width="34" height="18" rx="6"/>' + [-11, -3, 5].map(o => `<rect class="win" x="${o}" y="-4" width="6" height="7" rx="1"/>`).join('');
+    path.ownerSVGElement.append(car);
+    move = t => { const l = len * to * t, p = path.getPointAtLength(l), q = path.getPointAtLength(Math.max(0, l - 3)), r = path.getPointAtLength(Math.min(len, l + 3)); car.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(r.y - q.y, r.x - q.x) * 180 / Math.PI})`); };
+  } else {
+    const bar = $(`.rows a[data-l="${d}"] .bar`), i = bar.querySelector('i');
+    i.classList.add('still'); i.style.width = from * 100 + '%';
+    ink = document.createElement('i'); ink.className = 'new'; ink.style.cssText = `left:${from * 100}%;width:${(to - from) * 100}%`;
+    car = document.createElement('span'); car.className = 'train'; car.setAttribute('aria-hidden', 'true'); bar.append(ink, car);
+    move = t => { car.style.transform = `translateX(${bar.clientWidth * to * t}px)`; };
+    bar.closest('li').scrollIntoView({ block: 'nearest' });
+  }
+  move(0);
+  let t0;
+  const step = now => {
+    if (!car.isConnected) return;
+    t0 ??= now + 350;
+    const t = Math.max(0, Math.min(1, (now - t0) / 900)); move(ease(t));
+    if (t < 1) return requestAnimationFrame(step);
+    DCC.playClick(); ink.classList.add('on');
+    setTimeout(() => { car.style.opacity = 0; }, 700);
+  };
+  requestAnimationFrame(step);
 }
 function go(d, from) {
   history.pushState(null, '', lineUrl(d)); draw();

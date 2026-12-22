@@ -21,6 +21,7 @@
 <style>
 .desk { display: grid; gap: 28px; margin-top: 28px; align-items: start; }
 .desk > * { min-width: 0; }
+@media (max-width: 899px) { .desk > div { display: flex; flex-direction: column; } .desk > div > #paper { order: -2; } .desk > div > .acts { order: -1; margin-bottom: 16px; } }
 @media (min-width: 900px) { .desk { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; } .lform { position: sticky; top: calc(var(--nav-h) + 12px); max-height: calc(100vh - var(--nav-h) - 24px); overflow: auto; padding: 3px; } }
 .sits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
 .sits button { min-height: 44px; padding: 8px 14px; border-radius: var(--r-pill); border: 1.5px solid var(--border-strong); background: var(--white); font-weight: 600; font-size: .9rem; cursor: pointer; }
@@ -170,7 +171,7 @@ function form() {
 // ---------- the facts and the letters ----------
 const RBI = 'Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025';
 const OMB = { in: 'RBI Ombudsman, at cms.rbi.org.in (14448)', uk: 'Financial Ombudsman Service', au: 'AFCA (Australian Financial Complaints Authority)' };
-const statement = 'Statement or passbook page showing the payment';
+const statement = `${rid === 'in' ? 'Statement or passbook page' : 'Statement page'} showing the payment`;
 const alerts = 'Alerts, texts and emails about it, with times';
 const calls = 'A note of every call: date, time, name, reference';
 
@@ -409,7 +410,9 @@ $('#copy').addEventListener('click', async () => {
     const a = document.createElement('textarea'); a.value = letterText(); document.body.append(a); a.select();
     ok = document.execCommand('copy'); a.remove();
   }
-  $('#copy').textContent = ok ? 'Copied' : 'Select the letter and copy it';
+  const n = $$('#paper mark').length, left = n ? `${n} blank${n === 1 ? '' : 's'} left to fill` : '';
+  $('#copy').textContent = !ok ? 'Select the letter and copy it' : n ? `Copied: ${left}` : 'Copied';
+  if (left) $('#warn').textContent = left + '.';
 });
 $('#print').addEventListener('click', () => print());
 form(); draw();

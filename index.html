@@ -64,7 +64,7 @@
     .s4 { background: #fff; }
     .s5 { background: #F8E1DC; }
     .big { display: block; margin: -.13em 0 28px -.04em; font: 900 clamp(5rem, 18vw, 15rem)/.84 var(--font-display); letter-spacing: -.055em; font-variant-numeric: tabular-nums; will-change: transform; }
-    @media (min-width: 700px) { .big.long { font-size: clamp(5rem, 11.5vw, 10.5rem); white-space: nowrap; } .big.long br { display: none; } }
+    @media (min-width: 700px) { .big.long { font-size: clamp(5rem, 11.5vw, 10.5rem); white-space: nowrap; margin-bottom: .26em; } .big.long br { display: none; } }
     .when { font: 700 .82rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
     .sc h2 { max-width: 16em; }
     .sc h2 em { font-style: italic; font-weight: 300; }
@@ -87,9 +87,20 @@
     .rail li::before { content: ''; position: absolute; left: -26px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--cream); border: 3px solid var(--electric); }
     .rail li.lit { border-color: var(--electric); }
     .rail li.lit::before { background: var(--electric); }
-    #packet::before { display: none; }
-    #packet { padding: 0; border: 0; position: absolute; left: 0; top: 0; width: 26px; height: 18px; margin: -9px 0 0 -13px; border-radius: 4px; background: var(--ink); z-index: 2; will-change: transform; }
-    #packet::after { content: ''; position: absolute; left: 4px; top: 5px; width: 7px; height: 5px; border-radius: 1px; background: #e0bc5f; }
+    .rail li#packet { display: block; padding: 0; border: 0; background: none; position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 10px; z-index: 2; will-change: transform; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+    .rail li#packet::before { content: ''; position: absolute; left: 7px; top: 11px; width: 30px; height: 22px; margin: 0; border: 0; border-radius: 5px; background: var(--ink); box-shadow: 0 3px 8px rgba(0,0,0,.3); transition: transform .2s var(--ease-spring); }
+    #packet::after { content: ''; position: absolute; left: 12px; top: 18px; width: 8px; height: 6px; border-radius: 1px; background: #e0bc5f; pointer-events: none; }
+    .rail li#packet.drag { cursor: grabbing; } .rail li#packet.drag::before { transform: scale(1.25) rotate(-6deg); }
+    .msg { margin-top: 16px; max-width: 520px; min-height: 17rem; padding: 14px 16px; border-radius: var(--r-md); background: var(--ink); color: #d6f5dd; font: 400 .78rem/1.45 var(--font-mono); }
+    .msg h3 { font: 700 .78rem var(--font-mono); color: #93b4ff; padding-bottom: 6px; border-bottom: 1px dashed #66665D; }
+    .msg dl > div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding-top: 6px; }
+    .msg dt { color: #F7B87A; } .msg dd { overflow-wrap: anywhere; } .msg dd small { display: block; font-size: .75rem; color: #B5B5A6; }
+    .msg dl > div, .msg p, .msg .choice { animation: print .36s steps(2) backwards; }
+    .msg p { margin-top: 8px; color: #d6f5dd; }
+    .msg .choice { margin-top: 12px; } .msg .btn { background: var(--cream); color: var(--ink); box-shadow: none; }
+    @media (max-width: 699px) { .rail { margin-left: 10px; gap: 8px; } .rail li { padding-block: 7px; } }
+    @media (max-width: 699px) and (max-height: 700px) { .rail li small { display: none; } }
+    @media (min-width: 700px) { .msg { min-height: 14rem; } }
     @media (min-width: 700px) {
       .rail li::before { left: calc(50% - 8px); top: -40px; }
       .rail { grid-template-columns: repeat(5, 1fr); max-width: none; margin-top: 62px; margin-bottom: 36px; }
@@ -206,7 +217,7 @@
     #why blockquote { font: italic 300 var(--step-3)/1.2 var(--font-display); max-width: 18em; letter-spacing: -.02em; }
     #why p { margin-top: 18px; max-width: 54ch; color: var(--ink-muted); }
 
-    @media (prefers-reduced-motion: reduce) { #packet, .pg, .days i, .paper li.fresh { animation: none; } .big { transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { #packet::before { transition: none; } .msg *, .pg, .days i, .paper li.fresh { animation: none !important; } .big { transform: none !important; } }
   </style>
 </head>
 <body>
@@ -253,8 +264,9 @@
         <h2 class="h2" id="h1s">A message goes out, <em>and comes back</em>.</h2>
         <p class="say">Five parties, one yes or no. All before you have put your card away.</p>
         <ol class="rail" id="rail"></ol>
-        <div class="act"><button class="btn btn--primary btn--lg" id="tap">Tap the card · {$meal}</button></div>
+        <div class="msg" id="msg" aria-live="polite"></div>
         <p class="out" id="out1" role="status"></p>
+        <div class="act"><button class="btn btn--primary btn--lg" id="tap">Tap the card · {$meal}</button></div>
       </div>
     </section>
 
@@ -322,7 +334,7 @@
 
   <section class="finale" aria-labelledby="hf">
     <div class="sw">
-      <h2 class="h2" id="hf">That was one coffee. <em>Here is your receipt.</em></h2>
+      <h2 class="h2" id="hf">One coffee, one bill, <em>one mistake</em>.</h2>
       <div class="finale-grid">
         <div class="slip"><div class="paper torn"><h3>{merchant}</h3><ol id="rc-final"></ol></div></div>
         <div>
@@ -367,7 +379,7 @@ const { $, $$, R, rid, money, pick, regions } = DCC;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const meal = R.a.meal, debt = R.a.debt;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const state = { tapped: false, net: null, tier: null, bill: null, wrong: null };
+const state = { tapped: false, declined: false, net: null, tier: null, bill: null, wrong: null };
 const count = (el, to, fmt) => calm ? (el.textContent = fmt(to)) : DCC.animateNumber(el, to, { fmt });
 const span = m => { if (m < 12) return `${m} month${m === 1 ? '' : 's'}`; const y = (m / 12).toFixed(1).replace('.0', ''); return `${y} year${y === '1' ? '' : 's'}`; };
 
@@ -395,6 +407,7 @@ const shown = new Map();
 function lines() {
   const L = [], add = (k, a, b = '', c = '') => L.push([k, a, b, c]);
   if (state.tapped) { add('buy', 'You bought coffee', money(meal, 1)); add('ok', `${R.issuer} said`, 'APPROVED'); }
+  else if (state.declined) { add('buy', 'You tried to buy coffee', money(meal, 1)); add('ok', `${R.issuer} said`, 'DECLINED 51'); }
   else add('buy', 'Tap the card to print', '', 'todo');
   if (state.net) { add('net', 'Overnight, netted', `${state.net} transfers`, 'head'); add('unpaid', 'Shop paid so far', money(0, 1)); }
   if (state.tier !== null) {
@@ -403,7 +416,8 @@ function lines() {
     add('shop', 'Shop receives', money(meal - feeOf(state.tier), 1));
   }
   if (state.bill) {
-    add('bill', state.bill === 'full' ? 'You paid in full' : 'You paid the minimum', money(state.bill === 'full' ? debt : pay.first), 'head');
+    add('due', 'The month’s bill', money(debt), 'head');
+    add('bill', state.bill === 'full' ? 'You paid in full' : 'You paid the minimum', money(state.bill === 'full' ? debt : pay.first));
     if (state.bill === 'min') add('time', 'Debt clears after', span(pay.months));
     add('int', 'Interest', money(state.bill === 'full' ? 0 : pay.interest));
   }
@@ -414,15 +428,25 @@ function lines() {
   return L;
 }
 const row = ([, a, b, c], fresh) => `<li class="${c}${fresh ? ' fresh' : ''}"><span>${esc(a)}</span><span>${esc(b)}</span></li>`;
+// the same choices, kept for the till roll on the map
+function keep() {
+  const put = (k, t, a = '') => DCC.receipt?.add('home:' + k, t.slice(0, 90), a.slice(0, 24));
+  if (state.tapped || state.declined) put('tap', `${state.declined ? 'Declined, code 51' : 'Approved'}: coffee at ${R.merchant}`, money(meal, 1));
+  if (state.net) put('net', `Overnight, netted into ${state.net} transfers`);
+  if (state.tier !== null) put('card', `${state.tier ? 'Premium' : 'Basic'} card: ${R.merchant} receives`, money(meal - feeOf(state.tier), 1));
+  if (state.bill) put('bill', state.bill === 'full' ? `Paid the ${money(debt)} bill in full: interest` : `Paid the minimum on ${money(debt)}, ${span(pay.months)}: interest`, money(state.bill === 'full' ? 0 : pay.interest));
+  if (state.wrong) put('wrong', state.wrong === 'wait' ? 'Charged twice, did nothing: at risk' : 'Charged twice, disputed the same day', money(meal, 1));
+}
 function print() {
+  keep();
   const L = lines(); let n = 0;
   $('#rc-lines').innerHTML = L.map(l => { const fresh = shown.get(l[0]) !== l[1] + l[2]; return row(l, fresh).replace('<li', `<li style="animation-delay:${fresh ? n++ * 90 : 0}ms"`); }).join('');
   L.forEach(l => shown.set(l[0], l[1] + l[2]));
   const last = L[L.length - 1];
   $('#rc-last').textContent = `${last[1]}${last[2] ? ' · ' + last[2] : ''}`;
   const b = $('#rc-body'); b.scrollTop = b.scrollHeight;
-  const skipped = [[state.tapped, 's1', 'The tap'], [state.net, 's2', 'The netting'], [state.tier !== null, 's3', 'Your card'], [state.bill, 's4', 'The bill'], [state.wrong, 's5', 'The double charge']].filter(x => !x[0]);
-  $('#rc-final').innerHTML = (state.tapped ? L.map(l => row(l)).join('') : '') + skipped.map(([, id, n]) => `<li class="todo"><span>${n}</span><span><a href="#${id}">not chosen</a></span></li>`).join('');
+  const skipped = [[state.tapped || state.declined, 's1', 'The tap'], [state.net, 's2', 'The netting'], [state.tier !== null, 's3', 'Your card'], [state.bill, 's4', 'The bill'], [state.wrong, 's5', 'The double charge']].filter(x => !x[0]);
+  $('#rc-final').innerHTML = (state.tapped || state.declined ? L.map(l => row(l)).join('') : '') + skipped.map(([, id, n]) => `<li class="todo"><span>${n}</span><span><a href="#${id}">not chosen</a></span></li>`).join('');
   total();
 }
 let sumSeen = false, sumNow = null;
@@ -447,30 +471,117 @@ document.addEventListener('click', e => { if (!rc.contains(e.target)) openRc(fal
 // ---------- scene 1: the message ----------
 const NODES = [['card', 'Your card', 'asks to pay'], ['shop', R.merchant, 'the shop'], ['acquirer', R.gateway, 'the shop’s side'], ['network', R.network, 'the network'], ['issuer', R.issuer, 'your bank decides']];
 const rail = $('#rail');
-rail.innerHTML = NODES.map(([i, n, r]) => `<li>${DCC.icon(i)}<b>${esc(n)}</b><small>${r}</small></li>`).join('') + '<li id="packet" aria-hidden="true"></li>';
+rail.innerHTML = NODES.map(([i, n, r]) => `<li>${DCC.icon(i)}<b>${esc(n)}</b><small>${r}</small></li>`).join('') + '<li id="packet" role="slider" tabindex="0" aria-label="The message: move it between the five parties" aria-valuemin="1" aria-valuemax="5"></li>';
 const lis = $$('li:not(#packet)', rail), packet = $('#packet');
-let dots = [], p1 = calm ? 1 : 0, playing = false;
+let dots = [], p1 = 0, playing = false;
 function setPacket(p) {
   p1 = p;
-  const k = (p < .5 ? p * 2 : (1 - p) * 2) * 4, i = Math.min(3, Math.floor(k)), f = k - i;
+  const k = (p < .5 ? p * 2 : (1 - p) * 2) * 4, i = Math.max(0, Math.min(3, Math.floor(k))), f = k - i, s = Math.round(k);
   if (dots.length) packet.style.transform = `translate(${dots[i][0] + (dots[i + 1][0] - dots[i][0]) * f}px, ${dots[i][1] + (dots[i + 1][1] - dots[i][1]) * f}px)`;
   lis.forEach((li, j) => li.classList.toggle('lit', p >= .5 || j <= k + .05));
   $('#clock').textContent = (p * 1.4).toFixed(1) + 's';
+  packet.setAttribute('aria-valuenow', s + 1);
+  packet.setAttribute('aria-valuetext', `Stop ${s + 1} of 5: ${NODES[s][1]}, ${NODES[s][2]}`);
+}
+
+// what the message holds at each stop: the fields and codes of lab 23
+const CUR = pick({ in: '356', us: '840', uk: '826', au: '036' }), PAN = '453912******7821';
+const amt = ['DE 4', String(Math.round(meal * 100)).padStart(12, '0'), `amount: ${money(meal, 1)}`];
+const MSG = [
+  ['Card: the chip signs', [['DE 55', '9F26 08 A1C4…', 'chip data with the cryptogram (ARQC), a one-off signature only this card could make']]],
+  ['0100 · request leaves the terminal', [amt, ['DE 2', PAN, 'card number; a wallet sends a token'], ['DE 49', CUR, `currency: ${R.homeCur}`], ['DE 18', '5814', 'type of shop: fast food and cafés'], ['DE 22', '071', 'how it was read: contactless chip'], ['DE 41/42', 'T0041792 · M000318552', 'terminal and merchant']]],
+  ['0100 · the acquirer adds to it', [['DE 11', '482913', 'trace number'], ['DE 37', '631609482913', 'retrieval reference: follows the payment for life']]],
+  ['0100 · the network routes it', [['DE 2', PAN, 'the first 6–8 digits say which bank issued the card; a token is swapped for the real number'], ['Also', 'Fraud score', 'and a timer starts']]],
+  ['0100 · your bank decides', [['Checks', 'Card active? Cryptogram valid?', 'credit available, fraud score'], ['DE 39', '– (response)', 'empty until the issuer answers']]]
+];
+const msg = $('#msg');
+function show(title, rows, tail = '') {
+  msg.innerHTML = `<h3>${esc(title)}</h3><dl>${rows.map(([k, v, n], i) => `<div style="animation-delay:${i * 90}ms"><dt>${k}</dt><dd>${esc(v)}<small>${esc(n)}</small></dd></div>`).join('')}</dl>${tail}`;
+}
+const tail = (n, html) => html.replace('>', ` style="animation-delay:${n * 90}ms">`);
+let shownStop = -1;
+function arrive(s) {
+  if (s === shownStop) return;
+  shownStop = s;
+  show(...MSG[s], s === 4 ? tail(2, `<div class="choice" role="group" aria-label="You are the bank"><button class="btn btn--sm" data-ans="00">Approve</button><button class="btn btn--sm" data-ans="51">Decline</button></div>`) : '');
+  DCC.playClick();
+}
+const intro = () => { shownStop = -1; msg.innerHTML = `<h3>The message</h3><p>Drag the envelope along the rail, or focus it and use the arrow keys, to read what is inside at each stop. Or just tap the card.</p>`; };
+
+function answer(code, byHand) {
+  const ok = code === '00';
+  playing = false; state.tapped = ok; state.declined = !ok; shownStop = -1; setPacket(1);
+  ok ? DCC.playSuccess() : DCC.playError(); print();
+  show('0110 · the response comes back', [['DE 39', ok ? '00 · approved' : '51 · insufficient funds', ok ? 'the two-character verdict' : 'or over the limit'], ...(ok ? [['DE 38', 'Approval code', 'six characters, printed by the terminal']] : []), amt],
+    ok ? '' : tail(2, '<p>A soft decline: nothing is wrong with the card, so the same purchase could work later, or for a smaller amount.</p>') + tail(3, '<div class="choice"><button class="btn btn--sm" data-ans="again">Tap again</button></div>'));
+  $('#out1').innerHTML = ok
+    ? `<strong>Approved${byHand ? '' : ' in 1.4 seconds'}.</strong> ${esc(R.issuer)} checked your limit and fraud signals and said yes. <strong>No money has moved.</strong> Only a promise.`
+    : `<strong>Declined, code 51.</strong> ${esc(R.issuer)} said no: the amount is more than what is left to spend. No money moved.`;
+  $('#tap').textContent = 'Tap again';
+  $('#out1').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+function ride(from, to, ms, then) {
+  playing = true;
+  if (calm) return then();
+  const t0 = performance.now();
+  const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / ms)); setPacket(from + (to - from) * p); p < 1 ? requestAnimationFrame(step) : then(); };
+  requestAnimationFrame(step);
 }
 function tap() {
   if (playing) return;
-  playing = true; DCC.playClick(); $('#out1').textContent = 'Asking…';
-  const done = () => {
-    playing = false; state.tapped = true; setPacket(1); DCC.playSuccess(); print();
-    $('#out1').innerHTML = `<strong>Approved in 1.4 seconds.</strong> ${esc(R.issuer)} checked your limit and fraud signals and said yes. <strong>No money has moved.</strong> Only a promise.`;
-    $('#tap').textContent = 'Tap again';
-  };
-  if (calm) return done();
-  const t0 = performance.now();
-  const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / 1400)); setPacket(p); p < 1 ? requestAnimationFrame(step) : done(); };
-  requestAnimationFrame(step);
+  cancelAnimationFrame(glide); glide = 0; k = goal = 0; held = false; packet.classList.remove('drag');
+  DCC.playClick(); $('#out1').textContent = 'Asking…'; msg.innerHTML = '<h3>0100 · on its way</h3>';
+  ride(0, 1, 1400, () => answer('00'));
 }
 $('#tap').onclick = tap;
+
+// ---------- drive the message by hand ----------
+let k = 0, goal = 0, glide = 0, held = false;
+function pull() {
+  k += (goal - k) * (calm ? 1 : .2);
+  if (Math.abs(goal - k) < .005) k = goal;
+  setPacket(k / 8);
+  const s = Math.round(k);
+  if (Math.abs(k - s) < .1 && s === Math.round(goal)) arrive(s);
+  glide = k !== goal || held ? requestAnimationFrame(pull) : 0;
+}
+function drive(to) {
+  goal = Math.max(0, Math.min(4, to));
+  if (!glide) calm ? pull() : glide = requestAnimationFrame(pull);
+}
+function grab() {
+  if (p1 >= .99) { k = goal = 0; shownStop = -1; }
+  else if (!glide) k = goal = (p1 < .5 ? p1 : 1 - p1) * 8;
+  $('#out1').textContent = '';
+}
+const along = e => {
+  const r = rail.getBoundingClientRect(), a = innerWidth >= 700 ? 0 : 1, v = a ? e.clientY - r.top : e.clientX - r.left;
+  let i = 0; while (i < 3 && v > dots[i + 1][a]) i++;
+  const x = i + Math.max(0, Math.min(1, (v - dots[i][a]) / (dots[i + 1][a] - dots[i][a]))), s = Math.round(x);
+  return Math.abs(x - s) < .2 ? s : x;
+};
+packet.addEventListener('pointerdown', e => {
+  if (playing || e.button) return;
+  e.preventDefault(); packet.focus({ preventScroll: true }); packet.setPointerCapture(e.pointerId);
+  grab(); held = true; packet.classList.add('drag'); drive(along(e));
+});
+packet.addEventListener('pointermove', e => { if (held) goal = along(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => packet.addEventListener(n, () => { if (held) { held = false; packet.classList.remove('drag'); drive(Math.round(goal)); } }));
+packet.addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -9, End: 9 }[e.key];
+  if (!d) return;
+  e.preventDefault(); if (playing) return;
+  grab(); drive(Math.round(goal) + d);
+});
+lis.forEach((li, i) => li.addEventListener('click', () => { if (!playing) { grab(); drive(i); } }));
+msg.addEventListener('click', e => {
+  const code = e.target.closest('[data-ans]')?.dataset.ans;
+  if (!code || playing) return;
+  packet.focus({ preventScroll: true });
+  if (code === 'again') { $('#out1').textContent = ''; setPacket(0); k = goal = 0; shownStop = -1; return arrive(0); }
+  k = goal = 0; ride(.5, 1, 700, () => answer(code, true));
+});
+intro();
 { const n = DCC.allItems(), labs = n.filter(x => x.type === 'lab').length; $('#promise').textContent = `${labs} labs · ${n.length - labs} guides · 4 editions · free, no sign-up, nothing to sell`; }
 $('#herostart').onclick = $('#herocard').onclick = () => { $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('#tap').focus({ preventScroll: true }); setTimeout(tap, calm ? 0 : 700); };
 
@@ -571,6 +682,7 @@ $('#stmt').innerHTML = `<dl class="total"><dt>Total due</dt><dd>${money(debt)}</
 $('#assume').textContent = `Minimum: ${R.minRule}.${R.feeTax ? ` ${R.feeTax * 100}% ${R.tax} is added to interest.` : ''} Simplified: monthly interest, no fees, no new spending.`;
 $$('[data-bill]').forEach(btn => btn.onclick = () => {
   state.bill = btn.dataset.bill;
+  if (state.bill === 'min') try { sessionStorage.sawMin = 1; } catch { /* storage blocked */ }
   $$('[data-bill]').forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
   const full = state.bill === 'full'; full ? DCC.playSuccess() : DCC.playError();
   const years = Math.ceil(pay.months / 12), shownY = Math.min(years, 30);
@@ -603,8 +715,8 @@ $$('[data-wrong]').forEach(btn => btn.onclick = () => {
 });
 
 $('#again').onclick = () => {
-  Object.assign(state, { tapped: false, net: null, tier: null, bill: null, wrong: null });
-  shown.clear(); nett = 0; fly = calm ? 1 : 0; setPacket(calm ? 1 : 0); split(0); $('#tier').value = 0;
+  Object.assign(state, { tapped: false, declined: false, net: null, tier: null, bill: null, wrong: null });
+  shown.clear(); nett = 0; fly = calm ? 1 : 0; k = goal = 0; setPacket(0); intro(); split(0); $('#tier').value = 0;
   ['#out1', '#out2', '#out3', '#out4', '#out5', '#cal', '#days'].forEach(s => $(s).textContent = '');
   $$('.bank span').forEach(s => s.textContent = '');
   $$('[data-tier],[data-bill],[data-wrong]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
@@ -620,7 +732,7 @@ $('#door-c').innerHTML = ['cardstack', 'issuing', 'acquiring', 'rails', 'archite
 
 // ---------- the thread: one line through everything, revealed by scroll ----------
 const journey = $('#journey'), line = $('#line'), clip = $('#thread-clip'), svg = $('svg', clip), bigs = $$('.big'), scenes = $$('.sc');
-let top = 0, height = 0, tops = [], railTop = 0, railH = 0;
+let top = 0, height = 0, tops = [];
 function rounded(pts) {
   let d = `M${pts[0]}`;
   for (let i = 1; i < pts.length - 1; i++) {
@@ -633,7 +745,7 @@ function rounded(pts) {
 function measure() {
   const o = journey.getBoundingClientRect(), at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(); return [r.left - o.left + r.width * fx, r.top - o.top + r.height * fy]; };
   top = o.top + scrollY; height = o.height;
-  const wide = innerWidth >= 700, rr = rail.getBoundingClientRect(); railTop = rr.top + scrollY; railH = rr.height;
+  const wide = innerWidth >= 700, rr = rail.getBoundingClientRect();
   // node dots, in journey coordinates and relative to the rail
   const abs = lis.map(el => { const [x, y] = wide ? at(el, .5, 0) : at(el, 0, .5); return wide ? [x, y - 32] : [x - 18, y]; });
   dots = abs.map(([x, y]) => [x - (rr.left - o.left), y - (rr.top - o.top)]);
@@ -667,7 +779,6 @@ function frame() {
   const cut = Math.max(0, height - Math.max(0, y + vh * .72 - top));
   clip.style.transform = `translateY(${-cut}px)`; svg.style.transform = `translateY(${cut}px)`;
   bigs.forEach((el, i) => { const p = (y + vh - tops[i]) / (vh * 1.6); if (p > 0 && p < 1.2) el.style.transform = `translateY(${((.5 - p) * 36).toFixed(1)}px)`; });
-  if (!playing && !state.tapped) setPacket(Math.max(0, Math.min(1, (y + vh * .75 - railTop) / (railH + vh * .3))));
 }
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
 new ResizeObserver(measure).observe(journey);
