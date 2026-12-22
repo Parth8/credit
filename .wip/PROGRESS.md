@@ -10,3 +10,8 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 4 judge pass + fixes  5 tools/qa.js clean  6 update CLAUDE.md/README, remove .wip, push main
 ## Findings
 - trackNav linked to missing track.html (should be tracks.html)
+- [done] bank panel: p-bank.jsonl APPLIED (42). RBI small-fraud compensation starts 1 Jan 2027: kb/disputes.js, ch36, ch37 must say so (check p-fraud). New guides wanted (verified briefs):
+  A replacing old rails: AU dropped June 2030 BECS end date Dec 2025, no new date (auspaynet.com.au/node/723); UK RPIB consulted Jun-Sep 2026, responses 4 Nov (bankofengland.co.uk/paper/2026/cp/response-to-the-rpib-consultation); Same Day ACH $1m to $10m on 17 Sep 2027 (nacha.org/rules/increasing-same-day-ach-dollar-limit-10-million-0)
+  B digital euro: provisional deal 10 Dec 2026, holding limits/privacy/cash; formal approval pending; ECB possible first issuance 2029 (thenextweb.com/news/eu-digital-euro-legal-framework-agreement)
+  C central bank access: Fed proposed payment account May 2026, comments closed 27 Jul; Kraken 12-month limited pilot Mar 2026 (everycrsreport IN12722)
+  Unverified: FedNow count, CFPB 1033, UK Basel 3.1 date, PSR abolition law, Fed payment account final rule
