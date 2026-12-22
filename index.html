@@ -92,6 +92,7 @@
     #packet::after { content: ''; position: absolute; left: 12px; top: 18px; width: 8px; height: 6px; border-radius: 1px; background: #e0bc5f; pointer-events: none; }
     .rail li#packet.drag { cursor: grabbing; } .rail li#packet.drag::before { transform: scale(1.25) rotate(-6deg); }
     .msg { margin-top: 16px; max-width: 520px; min-height: 17rem; padding: 14px 16px; border-radius: var(--r-md); background: var(--ink); color: #d6f5dd; font: 400 .78rem/1.45 var(--font-mono); }
+    @media (max-height: 700px) { .msg { min-height: 11rem; padding-block: 10px; } }
     .msg h3 { font: 700 .78rem var(--font-mono); color: #93b4ff; padding-bottom: 6px; border-bottom: 1px dashed #66665D; }
     .msg dl > div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding-top: 6px; }
     .msg dt { color: #F7B87A; } .msg dd { overflow-wrap: anywhere; } .msg dd small { display: block; font-size: .75rem; color: #B5B5A6; }

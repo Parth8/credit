@@ -21,7 +21,7 @@
 <style>
 .desk { display: grid; gap: 28px; margin-top: 28px; align-items: start; }
 .desk > * { min-width: 0; }
-@media (max-width: 899px) { .desk > div { display: flex; flex-direction: column; } .desk > div > #paper { order: -2; } .desk > div > .acts { order: -1; margin-bottom: 16px; } }
+@media (max-width: 899px) { #form #facts { margin: 22px 0; } }
 @media (min-width: 900px) { .desk { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; } .lform { position: sticky; top: calc(var(--nav-h) + 12px); max-height: calc(100vh - var(--nav-h) - 24px); overflow: auto; padding: 3px; } }
 .sits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
 .sits button { min-height: 44px; padding: 8px 14px; border-radius: var(--r-pill); border: 1.5px solid var(--border-strong); background: var(--white); font-weight: 600; font-size: .9rem; cursor: pointer; }
@@ -417,6 +417,7 @@ $('#copy').addEventListener('click', async () => {
 $('#print').addEventListener('click', () => print());
 form(); draw();
 }
+{ const q = matchMedia('(max-width: 899px)'), f = document.getElementById('facts'), home = f.parentNode, put = () => q.matches ? document.getElementById('sits').after(f) : home.prepend(f); put(); q.addEventListener('change', put); }
 </script>
 </body>
 </html>
