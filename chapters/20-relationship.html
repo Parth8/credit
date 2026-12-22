@@ -63,7 +63,7 @@
 
 <section class="sec">
   <div class="eyebrow">If it has stopped being a game</div>
-  <h2 class="h2">Help that is <em>free</em> in {name}.</h2>
+  <h2 class="h2">Help that is <em>free</em> in <span data-r="us uk">the </span>{name}.</h2>
   <div class="callout is-success" id="help" style="margin-top:20px"></div>
 </section>
 
@@ -88,7 +88,7 @@
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
 const debt = R.a.debt, r = R.apr / 1200, tax = 1 + R.feeTax;
-const minP = Math.max(R.minFloor, rid === 'au' ? debt * R.minPct / 100 : debt * R.minPct / 100 + debt * r * tax);
+const minP = Math.max(R.minFloor, debt * R.minPct / 100); // nothing carried in yet, so no interest inside the minimum
 let honest = false;
 function stmt() {
   $('#stmt').innerHTML = `<div class="top">${R.issuer.toUpperCase()} · YOUR STATEMENT IS READY</div>` + (honest
@@ -97,12 +97,12 @@ function stmt() {
 }
 stmt();
 $('#stmt').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const min = b.dataset.p === 'min';
-  $('#exp').innerHTML = `<span class="chip ${min ? 'is-danger' : 'is-success'}">${min ? 'You took the anchor' : 'You resisted it'}</span><h3 class="h3" style="margin-block:10px">${honest ? 'Same numbers. <em>Different design.</em>' : 'Look at what the layout did.'}</h3>
+  $('#exp').innerHTML = `<span class="chip ${min ? 'is-danger' : 'is-success'}">${honest ? (min ? 'You looked past the big number' : 'The easy button was the right one') : min ? 'You took the anchor' : 'You resisted it'}</span><h3 class="h3" style="margin-block:10px">${honest ? 'Same numbers. <em>Different design.</em>' : 'Look at what the layout did.'}</h3>
     <p>${honest ? 'Here the full balance is the big number and the primary button. Nothing about your debt changed, only which figure was made easy.' : `The smallest number was the largest type and the main button. The real bill was a grey line, and paying it meant choosing “other amount”. That is <strong>anchoring</strong>: the first, most prominent figure becomes the reference for what feels reasonable.`}</p>
     <div class="kv" style="margin-top:14px"><div class="is-fee"><span>Interest next month if you pay ${money(minP)}</span><span>${money((debt - minP) * r * tax)}</span></div><div><span>Interest if you pay ${money(debt)}</span><span>${money(0)}</span></div></div>
-    <p class="small muted" style="margin-top:12px">Research on real statements finds that simply showing a minimum figure pulls payments down towards it. ${min ? 'You are in large company.' : 'Most people do not resist.'} The fix is not willpower: set autopay to the full balance so you never see the choice.</p>`;
+    <p class="small muted" style="margin-top:12px">Research on real statements finds that simply showing a minimum figure pulls payments down towards it. ${honest ? '' : min ? 'You are in large company.' : 'Plenty of people do not resist.'} The fix is not willpower: set autopay to the full balance so you never see the choice.</p>`;
   $('#swap').hidden = false; min ? DCC.playError() : DCC.playSuccess(); });
-$('#swap').onclick = () => { honest = !honest; stmt(); $('#swap').textContent = honest ? '⇄ Show the bank’s design' : '⇄ Show the honest design'; DCC.playClick(); };
+$('#swap').onclick = () => { honest = !honest; stmt(); $('#exp').innerHTML = '<span class="hand">same bill, new layout: press a button again</span>'; $('#swap').textContent = honest ? '⇄ Show the bank’s design' : '⇄ Show the honest design'; DCC.playClick(); };
 
 const big = money(Math.round(R.a.limit * 3)), thr = money(pick({ in: 2000, us: 50, uk: 40, au: 75 }));
 $('#biases').innerHTML = [

@@ -35,7 +35,7 @@
 </header>
 
 <section class="sec">
-  <div class="eyebrow">True or false in {name}</div>
+  <div class="eyebrow">True or false in <span data-r="us uk">the </span>{name}</div>
   <h2 class="h2">Five statements. <em>Which are real?</em></h2>
   <div class="stage" id="game"></div>
 </section>
@@ -48,7 +48,7 @@
     <div>
       <div class="field"><label>How are you paying abroad?</label><div class="seg" id="how" style="margin-top:6px"><button data-v="cc" class="on">Credit card</button><button data-v="lrs">Debit / forex card / wire</button></div></div>
       <div class="field"><label>For what?</label><div class="seg" id="what" style="margin-top:6px"><button data-v="other" class="on">Travel &amp; other</button><button data-v="edu">Education / medical</button></div></div>
-      <div class="field"><div class="field-top"><label for="amt">Sent or spent abroad this financial year</label><span class="val" id="amt-v"></span></div><input type="range" id="amt" min="0" max="3000000" step="50000" value="1400000"><div class="field-ends"><span>₹0</span><span>₹10L threshold</span><span>₹30L</span></div></div>
+      <div class="field"><div class="field-top"><label for="amt">Sent or spent abroad this financial year</label><span class="val" id="amt-v"></span></div><input type="range" id="amt" min="0" max="3000000" step="50000" value="1400000"><div class="field-ends" style="position:relative"><span>₹0</span><span style="position:absolute;left:33.33%;transform:translateX(-50%)">₹10L threshold</span><span>₹30L</span></div></div>
     </div>
     <div class="sticky" aria-live="polite">
       <div class="eyebrow">TCS collected by the bank</div>
@@ -87,7 +87,7 @@ const Q = pick({
        ['TCS that has been collected is money lost.', false, 'It is an advance tax credit against your PAN. It shows in your annual tax statement (Form 26AS, now Form 168 for tax year 2026–27 onwards) and is adjusted or refunded when you file your return. You lose it only if you do not file.']],
   us: [['Cashback from spending on my card is taxable income.', false, 'The IRS treats rewards earned by spending as a rebate, a reduction in the price you paid, not income.'],
        ['A bank bonus I get without having to spend anything can be taxable.', true, 'A reward that is not tied to a purchase, a bonus for opening an account, or a referral bonus, is income, and the issuer may send a 1099-INT or 1099-MISC.'],
-       ['I can deduct the interest on my personal credit card.', false, 'Personal credit-card interest has not been deductible since the 1980s. Interest on genuine business expenses is.'],
+       ['I can deduct the interest on my personal credit card.', false, 'The 1986 tax reform phased out the deduction for personal credit-card interest, and it was gone by 1991. Interest on genuine business expenses is.'],
        ['Paying my federal taxes by credit card is free.', false, 'Payment processors charge about 1.75–2.9%. It is only worth it if a sign-up bonus or reward outweighs the fee, and you clear the balance.'],
        ['If a card company forgives $600 or more of my debt, I may owe tax on it.', true, 'Cancelled debt of $600 or more is reported on Form 1099-C and generally counts as income, unless you were insolvent at the time.']],
   uk: [['Cashback on my personal credit card is taxable.', false, 'HMRC treats it as a discount on your purchases, not income.'],
@@ -111,7 +111,7 @@ if (rid === 'in') {
     $('#tcs-fill').style.width = (v / 3000000 * 100) + '%'; $('#tcs-fill').style.background = tcs ? 'var(--gold)' : 'var(--success)';
     const n = $('#tcs-note');
     if (st.how === 'cc') { n.className = 'callout is-success'; n.innerHTML = '<b>No TCS</b>Credit card spending abroad is not counted under LRS at present, whatever the amount. It is still visible to the tax department, and the forex markup and GST still apply.'; }
-    else if (!tcs) { n.className = 'callout is-success'; n.innerHTML = `<b>Under the threshold</b>${money(th - v)} of headroom left this financial year (April to March), counted per PAN across all your banks.`; }
+    else if (!tcs) { n.className = 'callout is-success'; n.innerHTML = v === th ? '<b>Exactly at the threshold</b>No TCS yet, but every further rupee sent this financial year (April to March) is above it.' : `<b>Under the threshold</b>${money(th - v)} of headroom left this financial year (April to March), counted per PAN across all your banks.`; }
     else { n.className = 'callout is-warm'; n.innerHTML = `<b>TCS at ${rate * 100}% on the excess</b>${money(v - th)} is above the threshold. ${money(tcs)} is collected up front: a cash-flow cost, not a tax: it comes back as a credit when you file your return.`; } };
   amt.addEventListener('input', calc);
   ['how', 'what'].forEach(k => $('#' + k).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[k] = b.dataset.v; $$('#' + k + ' button').forEach(x => x.classList.toggle('on', x === b)); DCC.playClick(); calc(); }));

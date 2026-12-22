@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXII. Graduation | Decoding Credit Cards</title>
-<meta name="description" content="Twelve questions drawn from all of Part I, set in the {name} edition. No looking things up. See what stuck, then collect your diploma.">
+<meta name="description" content="Twelve questions from across Part I, set in the {name} edition. No looking things up. See what stuck, then collect your diploma.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/22-graduation.html">
 <meta property="og:title" content="XXII. Graduation | Decoding Credit Cards">
@@ -37,7 +37,7 @@
 <main class="ch"><div class="wrap">
 <header class="ch-head">
   <h1><em>Graduation</em></h1>
-  <p>Twelve questions drawn from all of Part I, set in the {name} edition. No looking things up. See what stuck, then collect your diploma.</p>
+  <p>Twelve questions from across Part I, set in the {name} edition. No looking things up. See what stuck, then collect your diploma.</p>
 </header>
 
 <section class="sec" id="exam">
@@ -54,7 +54,7 @@ const { $, $$, R, rid, money, t, pick, chapters, isDone, store } = DCC;
 const d = R.a.debt, q = (ch, title, right, wrong, why) => ({ kicker: `Chapter ${chapters[ch - 1].roman} · ${chapters[ch - 1].title}`, ch, title, opts: [{ t: right, ok: true }, ...wrong.map(x => ({ t: x }))], explain: `<p>${why}</p>` });
 const QS = [
   q(1, 'You tap your card in a café. Who actually pays the café?', 'The café’s own bank (the acquirer), which then collects from your bank through the network', ['Your bank pays the café directly', `${R.network} pays the café`], 'The network carries messages and nets the banks against each other. The acquirer pays the shop, minus the merchant fee.'),
-  q(1, 'Why are credit card rewards ' + pick({ in: 'possible at all', us: 'so much richer in the US than in Europe', uk: 'so thin in the UK and EU', au: 'getting thinner in Australia' }) + '?', pick({ in: 'They are funded by interchange, a cut of the merchant fee, and by people who pay interest', us: 'US credit interchange is uncapped, so shops fund generous rewards', uk: 'Credit interchange is capped at 0.3%, leaving little to give back', au: 'The interchange cap was cut to 0.3% in October 2026' }), ['Banks pay them out of goodwill', 'The government subsidises them'], 'Rewards come out of the fee the shop pays. Where that fee is capped, rewards shrink.'),
+  q(1, 'Why are credit card rewards ' + pick({ in: 'possible at all', us: 'so much richer in the US than in Europe', uk: 'so thin in the UK and EU', au: 'getting thinner in Australia' }) + '?', pick({ in: 'They are funded by interchange, a cut of the merchant fee, and by people who pay interest', us: 'US credit interchange is uncapped, so shops fund generous rewards', uk: 'Credit interchange is capped at 0.3%, leaving little to give back', au: 'The interchange cap was cut to 0.3% in October 2026' }), pick({ in: ['Banks pay them out of goodwill', 'The government subsidises them'], us: ['US banks are simply more generous', 'The government subsidises them'], uk: ['Rewards are banned by the regulator', 'Shops refuse to accept rewards cards'], au: ['The government now taxes every point', 'Shops refuse to accept rewards cards'] }), 'Rewards come out of the fee the shop pays. Where that fee is capped, rewards shrink.'),
   q(5, 'Your statement closes on the 5th. Which purchase gets the longest interest-free period?', 'One made on the 6th', ['One made on the 4th', 'One made on the due date'], `A purchase the day after the statement closes waits a whole cycle and then the grace period, about ${R.freeDays} days.`),
   q(6, `You owe ${money(d)} at ${R.apr}% and pay only the minimum each month. What happens?`, 'It takes many years, because the minimum shrinks as the balance shrinks', ['It is cleared in about a year', 'Interest stops once you have paid back what you borrowed'], 'A falling minimum keeps the debt alive. A fixed payment, even a modest one, clears it in a fraction of the time.'),
   q(7, 'When does interest start on cash taken out with a credit card?', 'Immediately: there is no interest-free period on cash', ['After the statement closes', 'After 30 days'], 'Plus a cash fee on top. It is the most expensive thing a card does.'),

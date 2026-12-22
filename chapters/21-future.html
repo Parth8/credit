@@ -77,19 +77,21 @@
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
 const A = R.a, s = { where: 'known', subs: 'no' }, cap = $('#cap'), ask = $('#ask');
-cap.min = ask.min = A.meal; cap.max = ask.max = A.big * 1.5; cap.step = ask.step = Math.max(1, Math.round(A.meal / 2)); cap.value = A.laptop * .5; ask.value = A.groceries;
+cap.min = ask.min = cap.step = ask.step = rid === 'in' ? 500 : 10; cap.max = ask.max = A.big * 1.5; cap.value = A.laptop * .5; ask.value = A.groceries;
 const TRY = [['🛒', 'Weekly groceries, your usual shop', A.groceries, true, false], ['✈️', 'Cheapest flight for Friday', Math.round(A.trip * .2), true, false], ['🎧', 'Headphones from a site with a “90% off” banner', Math.round(A.laptop * .15), false, false], ['📺', 'A streaming trial that renews monthly', A.meal, true, true]];
 function run() {
   const c = +cap.value, a = Math.min(+ask.value, c); $('#cap-v').textContent = money(c); $('#ask-v').textContent = money(a);
-  let risky = 0, blocked = 0;
+  let risky = 0, blocked = 0, bought = 0, big = 0;
   $('#tries').innerHTML = TRY.map(([ic, n, amt, known, sub]) => {
     let v = 'ok', why = 'Within your rules: bought with a one-off token.';
     if (amt > c) { v = 'no'; why = 'Over your per-purchase cap.'; } else if (!known && s.where === 'known') { v = 'no'; why = 'Not a shop you have used.'; } else if (sub && s.subs === 'no') { v = 'no'; why = 'Recurring charge not allowed.'; } else if (amt > a) { v = 'ask'; why = 'Above your ask-first line: sent to your phone.'; }
-    if (v === 'ok' && (!known || sub)) risky++; if (v === 'no') blocked++;
+    if (v === 'ok') { bought++; if (!known || sub) risky++; else if (amt > A.groceries) big = amt; } if (v === 'no') blocked++;
     return `<div class="try ${v}"><span style="font-size:1.4rem">${ic}</span><div><b>${n}</b><small>${money(amt)} · ${why}</small></div><b class="v">${{ ok: 'bought', no: 'blocked', ask: 'asks you' }[v]}</b></div>`; }).join('');
   const n = $('#agent-note');
   if (risky) { n.className = 'callout is-danger'; n.innerHTML = '<b>Too loose</b>The agent just bought from an unknown site or signed you up to a repeat charge without asking. Who is liable when an agent is tricked is still being worked out: tighten the rules until the law catches up.'; }
   else if (blocked === TRY.length) { n.className = 'callout is-warm'; n.innerHTML = '<b>Too tight</b>Nothing gets through, so the agent is no use. Guardrails are a trade between convenience and control, not a way to avoid deciding.'; }
+  else if (big) { n.className = 'callout is-warm'; n.innerHTML = `<b>Loose on big buys</b>The agent spent ${money(big)} on a flight without checking with you. Lower the ask-first line so that everyday amounts go through and large ones come to your phone.`; }
+  else if (!bought) { n.className = 'callout is-warm'; n.innerHTML = '<b>Safe, but hands-on</b>Nothing gets bought without you, not even the weekly groceries. Set both limits a little above your routine shop if you want the agent to save you time.'; }
   else { n.className = 'callout is-success'; n.innerHTML = '<b>Sensible</b>Routine purchases go through, anything unusual stops or comes to you. This is the same thinking as a credit limit, alerts and card locks: applied to software.'; }
 }
 document.addEventListener('input', e => e.target.type === 'range' && run());
@@ -114,7 +116,7 @@ const local = pick({
        ['HAPPENING NOW', NOW, 'Pay-later is <em>regulated</em>', 'Since 15 July 2026 buy-now-pay-later is FCA-regulated credit.', 'Affordability checks, clearer information, the right to complain to the Ombudsman, and Section 75 on newer agreements. It also now appears on credit files.', 'Treat it as what it is, borrowing, and expect lenders to see it when you apply for a mortgage.'],
        ['EMERGING', SOON, 'Pay by bank, Wero and a <em>digital euro</em>', 'Account-to-account payment at checkout is growing; Europe is building its own alternatives to the card networks.', 'Wero is live in several eurozone countries and the ECB is preparing a digital euro. Reimbursement for bank-transfer scams is now mandatory in the UK, and the EU is moving the same way.', 'Paying by bank is cheap for the shop but has no chargeback and no Section 75. For a big purchase, a credit card is still the protected choice.']],
   au: [['HAPPENING NOW', NOW, 'No more <em>surcharges</em>', 'From 1 October 2026 surcharging on eftpos, Visa and Mastercard is banned and interchange is capped lower.', 'Shops pay less to accept cards; issuers earn less; points programmes are being cut back. American Express, not formally regulated here, has dropped surcharging too.', 'Re-check what your rewards card earns now against its annual fee. Many no longer pay their way.'],
-       ['EMERGING', SOON, 'Scam duties on <em>banks, telcos and platforms</em>', 'The Scams Prevention Framework will make all three legally responsible for preventing and responding to scams. Most duties start on 1 July 2027.', 'Confirmation of payee now checks the account name before a transfer, and an SMS sender ID register blocks spoofed bank names.', 'Take a name-mismatch warning seriously. It is the system telling you the account is not who it claims to be.'],
+       ['EMERGING', SOON, 'Scam duties on <em>banks, telcos and platforms</em>', 'The Scams Prevention Framework will make all three legally responsible for preventing and responding to scams. Most duties start on 1 July 2027.', 'Confirmation of payee now checks the account name before a transfer, and an SMS sender ID register, live since 1 July 2026, marks unregistered sender names as “Unverified”.', 'Take a name-mismatch warning seriously. It is the system telling you the account is not who it claims to be.'],
        ['EMERGING', SOON, 'PayTo, pay-later rules and the end of <em>cheques</em>', 'PayTo lets you approve bank-account payments in your banking app; pay-later has been regulated credit since June 2025; cheques are being phased out.', 'More payments will bypass cards entirely: cheaper for merchants, with different protections for you.', 'Before paying a business by bank transfer, ask yourself how you would get the money back.']]
 });
 const items = [local[0], common[0], local[1], common[1], local[2], common[2], common[3]];

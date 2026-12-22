@@ -92,7 +92,7 @@ const CARDS = { flat: ['💵', 'Flat cashback', `${P.flat}% on everything`], mkt
 $('#rname').textContent = R.name;
 $('#wallet').innerHTML = Object.values(CARDS).map(([ic, n, d]) => `<div class="panel"><div class="tile-icon">${ic}</div><b>${n}</b><p class="small muted">${d}</p></div>`).join('');
 const rate = (k, cat) => k === 'flat' ? P.flat : P[k][k === cat ? 0 : 1];
-const BUYS = [['A laptop from ' + R.marketplace, A.laptop, 'mkt', 'One purchase, and the co-brand card pays for a year of its usefulness. Check the cap, though: most co-brand cards limit how much bonus you can earn in a month.'],
+const BUYS = [['A laptop from ' + R.marketplace, A.laptop, 'mkt', 'One big purchase can earn more than months of small ones. Check the cap, though: most co-brand cards limit how much bonus you can earn in a month.'],
   ['A full tank at ' + R.fuel, pick({ in: 3000, us: 55, uk: 70, au: 90 }), 'fuel', 'Fuel cards win at their own brand of pump and almost nowhere else. Worth holding only if you drive a lot and that brand is on your route.'],
   ['Dinner out for four', A.meal * 6, 'dine', 'Category cards beat a flat card by a wide margin in their category, and lose to it everywhere else.'],
   ['Return flights to ' + R.abroad, Math.round(A.trip * .35), 'travel', 'Beyond the points, paying for travel on a travel card is usually what switches on its insurance and delay cover (chapter XV).'],
@@ -114,17 +114,19 @@ DCC.quiz($('#game'), { items, label: 'Purchase', onAnswer: (q, o) => { earned +=
 } });
 
 const spend = $('#spend'), rt = $('#rate'), fee = $('#fee'), carry = $('#carry');
-spend.min = A.groceries; spend.max = A.income * 1.5; spend.step = pick({ in: 1000, us: 50, uk: 25, au: 50 }); spend.value = Math.round(A.income * .35 / spend.step) * spend.step;
+spend.step = pick({ in: 1000, us: 50, uk: 25, au: 50 }); spend.min = Math.ceil(A.groceries / spend.step) * spend.step; spend.max = A.income * 1.5; spend.value = Math.round(A.income * .35 / spend.step) * spend.step;
 rt.value = pick({ in: 1.5, us: 2, uk: .5, au: .75 }); fee.max = pick({ in: 12500, us: 695, uk: 650, au: 450 }); fee.step = pick({ in: 250, us: 5, uk: 5, au: 5 }); fee.value = pick({ in: 500, us: 0, uk: 0, au: 0 });
 function net() {
   const s = +spend.value, r = +rt.value, f = +fee.value, c = +carry.value;
-  const rew = s * 12 * r / 100, feeCost = f * (1 + R.feeTax), int = c * s * (R.apr / 1200) * (1 + R.feeTax), n = rew - feeCost - int;
+  const rew = Math.round(s * 12 * r / 100), feeCost = Math.round(f * (1 + R.feeTax)), int = Math.round(c * s * (R.apr / 1200) * (1 + R.feeTax)), n = rew - feeCost - int;
+  const mths = Math.round((int / c) / (s * r / 100) * 10) / 10;
   $('#spend-v').textContent = money(s); $('#rate-v').textContent = r + '%'; $('#fee-v').textContent = money(f); $('#carry-v').textContent = c;
   $('#net').textContent = (n >= 0 ? '+' : '') + money(n); $('#net').style.color = n >= 0 ? 'var(--success)' : 'var(--danger)';
   $('#net-rows').innerHTML = `<div><span>Rewards earned</span><span>+${money(rew)}</span></div><div class="is-fee"><span>Annual fee${R.feeTax ? ' + GST' : ''}</span><span>−${money(feeCost)}</span></div><div class="is-fee"><span>Interest in the months you carried</span><span>−${money(int)}</span></div>`;
   const note = $('#net-note');
   if (c === 0 && n >= 0) { note.className = 'callout is-success'; note.innerHTML = '<b>You are on the right side</b>Paying in full every month, rewards are a small, genuine discount funded by shops and by people who revolve.'; }
-  else if (n >= 0) { note.className = 'callout is-warm'; note.innerHTML = `<b>Leaking</b>Each month you carry a balance costs about ${money(int / c)}, roughly ${Math.round((int / c) / (s * r / 100) * 10) / 10 || '–'} months of rewards.`; }
+  else if (n >= 0) { note.className = 'callout is-warm'; note.innerHTML = `<b>Leaking</b>Each month you carry a balance costs about ${money(int / c)}, roughly ${mths} ${mths === 1 ? 'month' : 'months'} of rewards.`; }
+  else if (c === 0) { note.className = 'callout is-warm'; note.innerHTML = '<b>The fee costs more than the card earns</b>You pay in full, so there is no interest, but the annual fee is bigger than your rewards. At this spending a no-fee card would leave you better off.'; }
   else { note.className = 'callout is-danger'; note.innerHTML = '<b>You are funding everyone else’s rewards</b>Interest and fees outweigh everything the card gives back. Until the balance is cleared every month, the reward rate is irrelevant: a plain low-rate card would serve you better.'; }
 }
 document.addEventListener('input', e => e.target.type === 'range' && net()); net();

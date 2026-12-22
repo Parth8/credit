@@ -84,7 +84,8 @@
 
 <aside class="checkpoint">
   <h3>You know what <em>actually moves</em> the number.</h3>
-  <p>Pay on time. Keep balances low when the statement closes. Apply rarely. Leave old accounts open. Everything else is noise. Next: rewards.</p>
+  <p data-r="in us uk">Pay on time. Keep balances low when the statement closes. Apply rarely. Leave old accounts open. Everything else is noise. Next: rewards.</p>
+  <p data-r="au">Pay on time. Owe little and hold no more limit than you need. Apply rarely. Keep your oldest good account. Everything else is noise. Next: rewards.</p>
 </aside>
 </div></main>
 <script src="../js/regions.js"></script>
@@ -95,24 +96,24 @@
 {
 const { $, $$, R, rid, t, pick } = DCC;
 const lo = R.scoreMin, hi = R.scoreMax, k = (hi - lo) / 550, sc = n => Math.round(n * k);
-const W = pick({ us: ['35%', '30%', '15%', '10%', '10%'], in: ['biggest', 'big', 'medium', 'small', 'small'] });
+const W = pick({ us: ['35%', '30%', '15%', '10%', '10%'], in: ['biggest', 'big', 'medium', 'small', 'small'], uk: ['biggest', 'big', 'medium', 'small', 'small'], au: ['biggest', 'big', 'medium', 'small', 'small'] });
 $('#lab-lede').innerHTML = pick({
   in: 'This models a CIBIL score (300–900). CIBIL does not publish its exact weights, so the sizes here are indicative: the ranking of what matters is not in doubt.',
-  us: 'This models a FICO score (300–850) using FICO’s published weights. VantageScore ranks the same factors slightly differently.',
-  uk: 'The UK has no single score: Experian (0–1250 since late 2025), Equifax (0–1000) and TransUnion (0–710) each publish one, and every lender builds its own. This models Experian’s scale; the ranking of what matters holds everywhere.',
-  au: 'This models an Equifax score (0–1200); Experian uses 0–1000. Lenders also score you themselves. The ranking of what matters holds across all of them.' });
+  us: 'This models a FICO score (300–850). The percentages are FICO’s published weights; the points for each choice are indicative. VantageScore ranks the same factors slightly differently.',
+  uk: 'The UK has no single score: Experian (0–1250 since late 2025), Equifax (0–1000) and TransUnion (0–710) each publish one, and every lender builds its own. This models Experian’s scale with indicative points; the ranking of what matters holds everywhere.',
+  au: 'This sketches how an Australian lender is likely to see you, on Equifax’s 0–1200 scale (Experian uses 0–1000). The points are indicative: lenders also score you themselves, and the ranking of what matters holds across all of them.' });
 const F = [
-  { id: 'pay', name: 'Payment history', why: 'Whether you pay on time. Nothing else comes close: one missed payment outweighs years of good behaviour.', opts: [['Often late', -180], ['One miss this year', -60], ['Always on time', 0]], d: 2, max: 180 },
-  { id: 'util', name: 'Utilisation', why: rid === 'au' ? 'Australian credit reports list your limits and whether you paid on time, not a running balance. This slider stands in for how stretched you look when a lender asks what you owe. A high total limit can count against you even if you never use it.' : 'How much of your limit is in use when the statement closes. Under 30% is fine; under 10% is best. It is a snapshot, so it recovers as soon as you pay down.', slider: true, d: 15, max: 110 },
-  { id: 'age', name: 'Length of history', why: 'The age of your oldest account and the average of all of them. The reason not to close your first card.', opts: [['Under 1 yr', -40], ['1–3 yrs', -15], ['3–7 yrs', 0], ['7+ yrs', 25]], d: 2, max: 40 },
-  { id: 'mix', name: 'Credit mix', why: 'Lenders like to see you handle more than one kind of credit, cards plus a loan. Never borrow just for this.', opts: [['Cards only', -15], ['Card + a loan', 0], ['Several types', 12]], d: 1, max: 15 },
-  { id: 'inq', name: 'Recent applications', why: 'Each application leaves a hard enquiry. A cluster in a short period looks like distress.', opts: [['None in 6 months', 0], ['2–3', -12], ['5 or more', -35]], d: 0, max: 35 }
+  { id: 'pay', name: 'Payment history', why: 'Whether you pay on time. The biggest single factor: one missed payment outweighs years of good behaviour, and it stays on your file for years.', opts: [['Often late', -180], ['One miss this year', -90], ['Always on time', 0]], d: 2, max: 180 },
+  { id: 'util', name: rid === 'au' ? 'How stretched you are' : 'Utilisation', why: rid === 'au' ? 'An Australian credit report lists your limits and whether you paid on time, not a running balance, so the bureau score itself does not see this. A lender does: it asks what you owe, and it counts your total limit against you even if you never use it.' : 'How much of your limit is in use when the statement closes. Under 30% is fine; under 10% is best. It is a snapshot, so it recovers as soon as you pay down.', slider: true, d: 15, max: 80 },
+  { id: 'age', name: 'Length of history', why: 'The age of your oldest account and the average of all of them. The reason not to close your first card.', opts: [['Under 1 yr', -40], ['1–3 yrs', -15], ['3–7 yrs', 0], ['7+ yrs', rid === 'us' ? 42 : 25]], d: 2, max: 40 },
+  { id: 'mix', name: 'Credit mix', why: 'Lenders like to see you handle more than one kind of credit, cards plus a loan. Never borrow just for this.', opts: [['Cards only', -15], ['Card + a loan', 0], ['Several types', rid === 'us' ? 15 : 12]], d: 1, max: 15 },
+  { id: 'inq', name: 'Recent applications', why: 'Each application leaves a hard enquiry. A cluster in a short period looks like distress.', opts: [['None in 6 months', 0], ['1–3', -12], ['4 or more', -35]], d: 0, max: 35 }
 ];
 const st = {}; F.forEach(f => st[f.id] = f.d);
-const utilImp = u => u <= 9 ? 18 : u <= 30 ? 0 : u <= 50 ? -28 : u <= 75 ? -65 : -110;
+const utilImp = u => u <= 9 ? (rid === 'us' ? 25 : 18) : u <= 30 ? 0 : u <= 50 ? -25 : u <= 75 ? -50 : -80;
 const imp = f => f.slider ? utilImp(st.util) : f.opts[st[f.id]][1];
 $('#factors').innerHTML = F.map((f, i) => `<div class="factor"><div class="row row--between"><h3 class="h4">${f.name}</h3><span class="chip is-accent">${W[i]}${rid === 'us' ? ' of score' : ' impact'}</span></div><p class="small muted" style="margin-block:6px 12px">${f.why}</p>
-  ${f.slider ? `<div class="field-top"><label for="util">Balance as a share of your limit</label><span class="val" id="util-v"></span></div><input type="range" id="util" min="0" max="100" step="1" value="${f.d}"><div class="field-ends"><span>0%</span><span class="c-success">30%</span><span>100%</span></div>`
+  ${f.slider ? `<div class="field-top"><label for="util">Balance as a share of your limit</label><span class="val" id="util-v"></span></div><input type="range" id="util" min="0" max="100" step="1" value="${f.d}"><div class="field-ends" style="position:relative"><span>0%</span><span class="c-success" style="position:absolute;left:30%;transform:translateX(-50%)">30%</span><span>100%</span></div>`
     : `<div class="seg" data-f="${f.id}">${f.opts.map((o, j) => `<button data-j="${j}" class="${j === f.d ? 'on' : ''}">${o[0]}<small>${o[1] > 0 ? '+' : ''}${sc(o[1]) || '±0'}</small></button>`).join('')}</div>`}</div>`).join('');
 const cols = ['var(--danger)', 'var(--warm)', 'var(--gold)', '#65a30d', 'var(--success)'], B = R.bands, col = i => cols[Math.round(i / (B.length - 1) * 4)];
 $('#bands').innerHTML = B.map((b, i) => `<div data-i="${i}"><i style="background:${col(i)}"></i><span class="mono">${b[0]}–${i < B.length - 1 ? B[i + 1][0] - 1 : hi}</span><span>${b[1]}, ${b[2]}</span></div>`).join('');
@@ -146,7 +147,7 @@ $('#myths').innerHTML = [
   ['“Checking my own score lowers it.”', 'False', 'Looking at your own report or score is a soft enquiry. Only a lender’s check for a real application is a hard enquiry. Check as often as you like.'],
   ['“Carrying a balance builds credit.”', 'False', 'You build history by <em>using</em> the card and paying it. Paying in full is reported exactly as well as paying the minimum, and costs nothing. Interest buys you no points.'],
   ['“My salary is part of my score.”', 'False', 'Income is not scored. A report may show an income figure a lender supplied, but lenders ask for it separately when deciding how much to lend. A high earner who pays late scores worse than a modest earner who never does.'],
-  ['“Closing a card I no longer use will help.”', 'Usually false', 'Closing it removes that limit from your total, which pushes utilisation up, and eventually shortens your history. If it has no fee, keep it open and put one small bill on it.'],
+  ['“Closing a card I no longer use will help.”', rid === 'au' ? 'It depends' : 'Usually false', rid === 'au' ? 'Here an unused limit counts against you when you apply for a home loan, so closing a spare card can raise what you may borrow. It also ends a clean repayment record, so keep one good card open, ideally your oldest with no fee.' : 'Closing it removes that limit from your total, which pushes utilisation up, and eventually shortens your history. If it has no fee, keep it open and put one small bill on it.'],
   ['“Paying in full means my utilisation is zero.”', 'Not necessarily', rid === 'au' ? 'Australian reports show your limit and your payment record, not your balance. Paying in full keeps that record clean, and a lower limit helps your borrowing power.' : 'The balance is usually reported on the <strong>statement date</strong>, before you pay. Run the card up to 80% each month and it shows 80%, even if you clear it. Pay part before the statement closes if a big application is coming.']
 ].map(([q, v, a]) => `<details class="fold"><summary><span class="h4">${q}</span></summary><div class="fold-body"><span class="chip is-danger">${v}</span><p>${a}</p></div></details>`).join('');
 
@@ -159,7 +160,7 @@ $('#local').innerHTML = pick({
        ['Free reports and free freezes', 'You can pull each report <strong>free every week</strong> at annualcreditreport.com. A security freeze is free, takes minutes, and stops anyone opening credit in your name.'],
        ['Seven years', 'Late payments and collections stay for seven years; hard inquiries for two (they count for one). Newer models read 24 months of trends and are starting to include pay-later loans.']],
   uk: [['Three agencies, no universal score', 'Lenders never see “your Experian score”. They take the raw data and apply their own scorecard, which is why you can be accepted by one bank and declined by another on the same day.'],
-       ['The electoral roll and your address', 'Register to vote, keep addresses consistent across accounts, and close old unused accounts linked to former addresses. Cheap, quick wins.'],
+       ['The electoral roll and your address', 'Register to vote, keep addresses consistent across accounts, and update old accounts still registered at a former address. Cheap, quick wins.'],
        ['Financial links', 'A joint account or joint mortgage links your file to the other person’s, and their history can count against you. Ask for a “notice of disassociation” once the link has ended. Statutory reports are free; most marks last six years.']],
   au: [['Comprehensive credit reporting', 'Since 2018–19 the big banks report the good as well as the bad: every account, its limit, and 24 months of whether you paid on time.'],
        ['Free reports', 'Equifax and Experian must each give you a free report every three months, or when you have been refused credit. illion’s files were merged into Experian on 1 April 2026.'],

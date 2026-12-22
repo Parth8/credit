@@ -130,17 +130,18 @@ const M = [
     ['Stay with one card', '↑', 'No extra cost', 'Three quiet months of one card paid on time is exactly what builds a record.'],
     ['Apply for both this week', '↓', 'New fees possible', 'Several applications close together leave marks on your file and look like a need for credit.']]]
 ];
-const sel = [];
+const sel = [], mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let ord = M.map(x => mix([...x[2].keys()])); // shown order; data-k stays the real option
 const sim = () => {
   $('#sim').innerHTML = `${sel.length ? `<div class="trend">${sel.map((k, i) => { const a = M[i][2][k][1]; return `<span class="${a === '↑' ? 'c-success' : a === '↓' ? 'c-danger' : ''}" style="color:var(--${a === '↑' ? 'success' : a === '↓' ? 'danger' : 'ink-muted'})">${M[i][0]} score ${a}</span>`; }).join('')}</div>` : ''}
     ${M.slice(0, sel.length + 1).map(([m, q, o], i) => { const k = sel[i], done = k !== undefined; return `<div class="m90"><div class="eyebrow c-accent">${m}</div><h3 class="h4">${q}</h3>
       ${done ? `<div class="after callout ${o[k][1] === '↑' ? 'is-success' : o[k][1] === '↓' ? 'is-danger' : 'is-warm'}"><b>${o[k][0]}</b>Score ${o[k][1]} · ${o[k][2]}. ${o[k][3]}</div>`
-        : `<div class="moves">${o.map((x, j) => `<button class="opt" data-i="${i}" data-k="${j}"><span>${x[0]}</span></button>`).join('')}</div>`}</div>`; }).join('')}
+        : `<div class="moves">${ord[i].map(j => `<button class="opt" data-i="${i}" data-k="${j}"><span>${o[j][0]}</span></button>`).join('')}</div>`}</div>`; }).join('')}
     ${sel.length === M.length ? `<div class="after"><h3 class="h3">${good()} of 3 months <em>built your record</em>.</h3><button class="btn btn--ghost" id="again" style="margin-top:10px">↺ live them again</button></div>` : ''}`;
 };
 const good = () => sel.filter(k => !k).length;
 $('#sim').addEventListener('click', e => {
-  if (e.target.closest('#again')) { sel.length = 0; sim(); return; }
+  if (e.target.closest('#again')) { sel.length = 0; ord = M.map(x => mix([...x[2].keys()])); sim(); return; }
   const b = e.target.closest('.opt'); if (!b) return; sel[+b.dataset.i] = +b.dataset.k; sim(); +b.dataset.k ? DCC.playError() : DCC.playSuccess();
   if (sel.length === M.length) { DCC.result && DCC.result(`Your first 90 days: ${good()} of 3 months built your record.`); DCC.markDone(); }
 });

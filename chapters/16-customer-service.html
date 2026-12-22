@@ -67,56 +67,57 @@
 <script>
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
-const A = R.a, late = money(R.lateFee), ag = s => ({ a: s }), you = (...c) => ({ c });
+const A = R.a, late = money(R.lateFee), ag = (s, w) => ({ a: s, w }), you = (...c) => ({ c });
+// ag(reply, reply after a weak line)
 const C = [
   ['💳', 'Lost or stolen card', 'Block it, check for fraud, get a replacement.', [
     ag(`Thank you for calling ${R.issuer}. How can I help?`),
     you(['I need to block my credit card right now: it has been lost.', 1, 'Action first. The agent goes straight to the block instead of small talk.'], ['Hi, sorry to bother you, I think I might have lost my card somewhere…', 0, 'Every second of preamble is a second the card is live. Never apologise for needing the service.'], ['I lost my card.', 0, 'True, but vague: you will be asked which card, when, and what you want. Say what you want done.']),
-    ag('Done: the card is blocked. Have you seen any transactions you do not recognise?'),
+    ag('Done: the card is blocked. Have you seen any transactions you do not recognise?', 'Let me take a few details. Which card is it, and when did you last have it? … Right, it is blocked now. Have you seen any transactions you do not recognise?'),
     you(['Please check the last few days with me now, and raise anything I did not make as unauthorised.', 1, 'You are already on the line with someone who can see everything. Use it, and it fixes your reporting time.'], ['I don’t think so. I’ll check later.', 0, 'Later is how small frauds become long disputes. Reporting promptly is what protects your liability.']),
-    ag('Nothing suspicious. A replacement will reach you in five to seven working days. Anything else?'),
+    ag('I have been through them with you: nothing suspicious. A replacement will reach you in five to seven working days. Anything else?', 'All right. Tell us as soon as you spot anything. A replacement will reach you in five to seven working days. Anything else?'),
     you(['Yes: will the number change, and can I add the new card to my phone wallet straight away?', 1, 'A new number breaks subscriptions. Most issuers can push the new card to your wallet instantly, so you are not cardless for a week.'], ['No, that’s all.', 0, 'You will now find out about each broken subscription one failed payment at a time.'])]],
   ['📋', 'Dispute a charge', 'A merchant billed you twice.', [
     ag(`${R.issuer}, how can I help?`),
     you([`I want to dispute a duplicate charge: ${money(A.meal * 5)} at ${R.foodApp} on the 15th, billed twice.`, 1, 'Amount, merchant, date, reason. The agent finds it in seconds.'], ['There’s something weird on my statement, can you look?', 0, 'They will spend the call working out which transaction you mean.']),
-    ag('I can see both. Have you contacted the merchant?'),
-    you(['Yes: I wrote to them on the 16th and the 20th and have had no reply. I can send both emails.', 1, 'A documented attempt turns “customer has not tried” into “merchant unresponsive”, which is the box the agent needs to tick.'], ['No: surely the bank can just sort it out?', 0, 'You will be told to try the merchant and call back. Two weeks lost.']),
-    ag('I have raised a dispute for duplicate processing. You should see a temporary credit within a few days.'),
+    ag('I can see both. Have you contacted the merchant?', `Let us go through it line by line… Is it the two charges of ${money(A.meal * 5)} at ${R.foodApp} on the 15th? Have you contacted the merchant?`),
+    you(['Yes: I wrote to them on the 16th and the 20th and have had no reply. I can send both emails.', 1, 'A documented attempt turns “customer has not tried” into “merchant unresponsive”, which is the box the agent needs to tick.'], ['No: surely the bank can just sort it out?', 0, 'Some agents will send you off to try the merchant first. A double charge is easier, because the bank can see both entries, but one short email to the merchant takes away the excuse.']),
+    ag('I have raised a dispute for duplicate processing. You should see a temporary credit within a few days.', 'I can see both entries, so I will raise it as duplicate processing. Please write to the merchant as well: it may take longer without their side.'),
     you(['Thank you. Please give me the reference number and confirm this by email or secure message.', 1, 'If it is not written down it did not happen. The reference is what you quote at every later step.'], ['Great, thanks!', 0, 'No reference, no record you can point to if the case stalls.'])]],
   ['📈', 'Ask for a higher limit', 'Your income has gone up.', [
     ag(`${R.issuer}, how can I help?`),
     you([`I’d like a credit limit increase. I’ve had the card two years, never missed a payment, and my income has risen to ${money(A.income * 1.3 * (rid === 'in' ? 1 : 12))}${rid === 'in' ? ' a month' : ' a year'}.`, 1, 'You have made the case for them: tenure, record, income.'], ['I keep hitting my limit and need more.', 0, 'That says you are stretched: the opposite of what gets approved.']),
-    ag(pick({ in: 'I can process that. You will need to upload your latest salary slips in the app.', us: 'I can submit that. It may require a hard inquiry on your credit report: shall I go ahead?', uk: 'I can look at that. We will need to run an affordability check, which may leave a search on your credit file.', au: 'I can take a request. We will need to reassess your income and expenses, as the law requires.' })),
-    you([pick({ in: 'Fine. Will this involve a fresh enquiry with the credit bureau?', us: 'Before you do, can it be done with a soft pull instead?', uk: 'Will that be a soft search or a hard search? I would rather avoid a hard one.', au: 'That is fine. Will this be recorded as a credit enquiry on my file?' }), 1, 'Always ask what goes on your credit file before you agree. Often the answer is “nothing”, but only if you ask.'], ['Sure, go ahead, whatever is needed.', 0, 'You may have just agreed to a hard enquiry you could have avoided.']),
-    ag('Approved: your new limit is active.'),
+    ag(...[0, 1].map(weak => (weak ? 'Being near the limit every month can count against you, but I can put the request in. ' : 'I can take that request. ') + pick({ in: 'You will need to upload your latest salary slips in the app.', us: 'It may require a hard inquiry on your credit report: shall I go ahead?', uk: 'We will need to run an affordability check, which may leave a search on your credit file.', au: 'We will need to reassess your income and expenses, as the law requires.' }))),
+    you([pick({ in: 'Fine. Will this involve a fresh enquiry with the credit bureau?', us: 'Before you do, can it be done with a soft pull instead?', uk: 'Will that be a soft search or a hard search? I would rather avoid a hard one.', au: 'That is fine. Will this be recorded as a credit enquiry on my file?' }), 1, 'Always ask what goes on your credit file before you agree. Often there is a lighter option, but only if you ask.'], ['Sure, go ahead, whatever is needed.', 0, 'You may have just agreed to a mark on your credit file without knowing it.']),
+    ag(pick({ in: 'No fresh enquiry this time: we will use the record we already hold. Approved: your new limit is active.', us: 'Yes, I can use a soft pull for this one. Approved: your new limit is active.', uk: 'We can do this one with a soft search. Approved: your new limit is active.', au: 'Yes, this one is recorded as an enquiry, and thank you for checking first. Approved: your new limit is active.' }), 'That is done. It went through as a full credit check, so it will show on your file. Approved: your new limit is active.'),
     you(['Thanks. Please leave the over-limit facility switched off.', 1, 'A higher limit is for a lower utilisation ratio, not for more spending.'], ['Brilliant: time to go shopping.', 0, 'The limit rose to make your file look better. Spending up to it undoes that.'])]],
   ['💰', 'Get a fee reversed', 'A late fee after years of paying on time.', [
     ag('How can I help today?'),
     you([`There is a ${late} late fee on my statement. I have paid on time for three years: could you waive it as a one-off courtesy?`, 1, 'Polite, factual, and the phrase “one-off courtesy” is exactly the category agents are allowed to approve.'], ['Why have you charged me this? Take it off.', 0, 'Hostility makes the agent quote policy rather than look for discretion.'], ['Put me through to a manager.', 0, 'The front-line agent almost always has authority to waive a first fee. Skipping them removes the person most able to say yes.']),
-    ag('I can see your record. I will reverse the late fee as a goodwill gesture.'),
+    ag('I can see your record. I will reverse the late fee as a goodwill gesture.', 'The fee was charged correctly under the card’s terms. … I do see it is your first in three years, so I will reverse it, this once.'),
     you([pick({ in: 'Thank you. Please also reverse the GST charged on it, and any interest that arose from it.', us: 'Thank you. Could you also remove the interest that posted because of it?', uk: 'Thank you. Could you also confirm no missed-payment marker has gone to the credit reference agencies?', au: 'Thank you. Could you confirm it will not show as a late payment in my repayment history?' }), 1, 'The fee is one line. Its side-effects are others. Agents rarely reverse what you do not ask about.'], ['Thank you so much!', 0, 'The knock-on charge or marker stays, because nobody asked.'])]],
   ['🆘', 'Tell them you are struggling', 'You cannot meet next month’s payment.', [
     ag(`${R.issuer}, how can I help?`),
-    you(['My income has dropped and I will not be able to make my full payment next month. I’d like to talk about hardship options before I miss anything.', 1, 'Calling <em>before</em> the missed payment is the whole trick. You are a customer asking for help, not an account in arrears.'], ['Can I just skip a month?', 0, 'There is no “skip”. Without an agreed arrangement it is simply a missed payment, with a fee and a mark.'], ['(Do not call. Hope it sorts itself out.)', 0, 'The most common choice, and the most expensive. Options shrink with every missed payment.']),
-    ag('I am sorry to hear that. Can you tell me what you can realistically afford each month?'),
+    you(['My income has dropped and I will not be able to make my full payment next month. I’d like to talk about hardship options before I miss anything.', 1, 'Calling <em>before</em> the missed payment is the whole trick. You are a customer asking for help, not an account in arrears.'], ['Can I just skip a month?', 0, 'There is no “skip”. Without an agreed arrangement it is simply a missed payment, with a fee and a mark.'], ['Never mind, I only wanted my balance. It will sort itself out.', 0, 'Backing out is a common choice, and an expensive one. Options shrink with every missed payment.']),
+    ag('I am sorry to hear that. Can you tell me what you can realistically afford each month?', 'Before you go: if money is tight we have options, though simply skipping a payment is not one of them. What can you realistically afford each month?'),
     you(['I have worked out my budget: I can manage about a third of the usual payment for the next three months.', 1, 'A specific, affordable figure is something the agent can put into a plan. “As little as possible” is not.'], ['Whatever the minimum is, I’ll try.', 0, 'Agreeing to a payment you cannot keep leads to a broken arrangement, which is worse than none.']),
-    ag('We can set up a reduced payment plan for three months.'),
+    ag('We can set up a reduced payment plan for three months.', 'I can put you on a plan at the minimum for three months. If you miss one of those payments, the plan ends.'),
     you(['Thank you. Will interest and fees be frozen during the plan, and how will it be reported on my credit file? Please confirm in writing.', 1, pick({ in: 'Restructuring and “settlement” are reported very differently in India. Know which one you are agreeing to before you say yes.', us: 'Hardship plans often lower the rate and waive fees, but may close the card. Get the terms in writing.', uk: 'Under FCA rules the lender should consider freezing interest and charges. Ask explicitly.', au: 'A formal hardship arrangement is reported as a neutral flag rather than a string of missed payments. Make sure that is what is recorded.' })], ['OK, thanks.', 0, 'You do not know whether interest is still running or what your credit file will say.'])]],
   ['🧗', 'Escalate a complaint', 'A dispute was rejected and you think they are wrong.', [
     ag('I have reviewed the case and the decision stands, I’m afraid.'),
-    you(['I’d like to make a formal complaint, please. Can you log it and give me the complaint reference?', 1, 'The word “complaint” starts a regulated process with a clock on it. A grumble does not.'], ['This is ridiculous. I’m going to post about this everywhere.', 0, 'A threat is not a complaint. Nothing is logged and no clock starts.']),
-    ag('I have logged it. Is there anything you would like to add?'),
+    you(['I’d like to make a formal complaint, please. Can you log it and give me the complaint reference?', 1, 'The word “complaint” leaves no doubt: it starts a formal process with a clock on it. A grumble may never be logged.'], ['This is ridiculous. I’m going to post about this everywhere.', 0, 'It is easy to treat a threat as noise. Unless someone logs it as a complaint, no clock starts and you have no reference.']),
+    ag('I have logged it. Is there anything you would like to add?', 'I am sorry you feel that way. If you want it looked at again, I will log it as a formal complaint. … Done. Is there anything you would like to add?'),
     you(['Yes: the facts in date order, the evidence I hold, and the outcome I want, a refund of the disputed amount.', 1, 'Whoever reviews it later sees only the file. Make the file complete, short and specific about the remedy.'], ['Just that I’m very unhappy.', 0, 'A reviewer cannot uphold a feeling. They can uphold a fact pattern.']),
     ag('You will receive our final response in writing.'),
     you([`Thank you. If I have not had a satisfactory answer within ${R.ombWait}, I will take it to ${R.ombudsman}.`, 1, 'It is free, it is independent, and banks know that every case costs them. Saying it calmly often changes the tone of the reply.'], ['Fine. I’ll wait to hear.', 0, 'Waiting without a date is how complaints die. Know the deadline and what comes after it.'])]]
 ];
 $('#calls').innerHTML = C.map((c, i) => `<button class="tile" data-i="${i}"><span class="tile-icon">${c[0]}</span><span class="tile-name">${c[1]}</span><span class="tile-sub">${c[2]}</span></button>`).join('');
-let ci, si, good, total;
+let ci, si, good, total, weak, timer;
 function start(i) {
-  ci = i; si = 0; good = 0; total = 0; $$('#calls .tile').forEach((x, k) => x.classList.toggle('on', k === i));
+  clearTimeout(timer); weak = false; ci = i; si = 0; good = 0; total = 0; $$('#calls .tile').forEach((x, k) => x.classList.toggle('on', k === i));
   $('#call').hidden = false;
   $('#call').innerHTML = `<div class="callbar"><div class="dot">📞</div><div><b>${R.issuer} customer service</b><div class="mono faint">${C[i][1]}</div></div><button class="btn btn--ghost btn--sm" style="margin-left:auto" data-end>End call</button></div><div class="thread" id="thread" aria-live="polite"></div><div class="say" id="say"></div>`;
-  $('#call').scrollIntoView({ behavior: 'smooth', block: 'start' }); step();
+  $('#call').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' }); step();
 }
 const push = (cls, who, text) => $('#thread').insertAdjacentHTML('beforeend', `<div class="msg ${cls}"><small>${who}</small>${text}</div>`);
 function step() {
@@ -125,17 +126,17 @@ function step() {
     say.innerHTML = `<div class="fb ${good === total ? 'good' : ''}"><div class="fb-title">Call ended · ${good} of ${total} strong lines</div><p>The pattern never changes: <strong>say the action you want, give the facts, stay civil, get it in writing.</strong></p><div class="row"><button class="btn btn--outline" data-redo>↻ Redo this call</button><button class="btn btn--primary" data-end>Pick another</button></div></div>`;
     DCC.playSuccess(); if ($$('#calls .tile.done').length === C.length) DCC.markDone(); return; }
   if (s.a) { say.innerHTML = ''; $('#thread').insertAdjacentHTML('beforeend', '<div class="typing"><i></i><i></i><i></i></div>');
-    setTimeout(() => { const ty = $('.typing'); ty && ty.remove(); push('agent', 'Agent', t(s.a)); si++; step(); }, DCC.calm ? 0 : 750); return; }
+    timer = setTimeout(() => { const ty = $('.typing'); ty && ty.remove(); push('agent', 'Agent', t(weak && s.w || s.a)); si++; step(); }, DCC.calm ? 0 : 750); return; }
   const order = s.c.map((_, k) => k).sort(() => Math.random() - .5);
   say.innerHTML = `<div class="eyebrow">What do you say?</div>${order.map(k => `<button class="opt" data-k="${k}"><span>${s.c[k][0]}</span></button>`).join('')}`;
 }
 $('#calls').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) { DCC.playClick(); start(+b.dataset.i); } });
 $('#call').addEventListener('click', e => {
-  if (e.target.closest('[data-end]')) { $('#call').hidden = true; $$('#calls .tile').forEach(x => x.classList.remove('on')); $('#calls').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (e.target.closest('[data-end]')) { clearTimeout(timer); $('#call').hidden = true; $$('#calls .tile').forEach(x => x.classList.remove('on')); $('#calls').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'center' }); return; }
   if (e.target.closest('[data-redo]')) return start(ci);
   if (e.target.closest('[data-go]')) { si++; step(); return; }
   const b = e.target.closest('.opt'); if (!b) return;
-  const c = C[ci][3][si].c[+b.dataset.k]; total++; if (c[1]) good++;
+  const c = C[ci][3][si].c[+b.dataset.k]; total++; weak = !c[1]; if (c[1]) good++;
   push('you' + (c[1] ? '' : ' bad'), 'You', c[0]);
   $('#say').innerHTML = `<div class="fb ${c[1] ? 'good' : 'bad'}"><div class="fb-title">${c[1] ? '✓ Strong line' : '✗ Weak line'}</div><p>${c[2]}</p><div class="row"><button class="btn btn--primary" data-go>Continue →</button></div></div>`;
   c[1] ? DCC.playSuccess() : DCC.playError();

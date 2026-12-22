@@ -47,6 +47,7 @@
   <div class="eyebrow">The control room</div>
   <h2 class="h2">Four hundred payments. <em>Where do you draw the line?</em></h2>
   <p class="lede">Each dot is a payment, placed by its fraud score. Red dots are fraud, which the engine does not know. Move the threshold and switch rules on. Your target is the lowest total cost.</p>
+  <p class="small muted" style="margin-top:8px">How the cost is counted: a fraud you miss costs its full amount; a good customer you decline costs a quarter of the sale, in lost margin and goodwill. Fraud is far more common here than in real life, where it is usually fewer than one payment in a thousand, so that you can see it.</p>
   <div class="stage split">
     <div class="sticky">
       <svg class="plot" id="plot" viewBox="0 0 400 210" role="img" aria-label="Payments plotted by fraud score"></svg>
@@ -117,6 +118,7 @@ function tally(T, rules) { let stop = 0, miss = 0, fp = 0, fpN = 0, ok = 0, miss
   return { stop, miss, fp, fpN, ok, missN, total: miss + fp }; }
 const worst = tally(101, new Set()).total; let benchT = 100, bench = Infinity;
 for (let T = 5; T <= 100; T++) { const c = tally(T, new Set()).total; if (c < bench) { bench = c; benchT = T; } }
+const bestT = rules => { let b = null; for (let T = 5; T <= 100; T++) { const c = tally(T, rules).total; if (!b || c < b.total) b = { T, total: c }; } return b; };
 let best = Infinity;
 function update() {
   const T = +$('#thr').value, r = tally(T, on);
@@ -129,12 +131,12 @@ function update() {
   $('#k-bar').style.width = Math.min(100, r.total / worst * 100) + '%'; $('#k-bar').style.background = r.total <= bench ? 'var(--success)' : r.total < worst * .6 ? 'var(--gold)' : 'var(--danger)';
   if (r.total < best) best = r.total;
   $('#k-best').textContent = `your best: ${money(best)} · best with the score alone: ${money(bench)} (threshold ${benchT})`;
-  const c = $('#coach'), ratio = r.fpN && (r.stop > 0) ? (r.fpN / Math.max(1, TX.filter(x => x.fraud && decide(x, T, on) === 'dec').length)).toFixed(1) : 0;
+  const c = $('#coach'), caught = TX.filter(x => x.fraud).length - r.missN, ratio = (r.fpN / Math.max(1, caught)).toFixed(1), opt = bestT(on);
   if (T >= 100 && !on.size) { c.className = 'callout is-danger'; c.innerHTML = `<b>Wide open</b>Every payment is approved, including all ${TX.filter(x => x.fraud).length} frauds. Drag the threshold left.`; }
-  else if (r.total <= bench * .97) { c.className = 'callout is-success'; c.innerHTML = `<b>You beat the score alone</b>Rules and step-up verification let you catch fraud the score missed without declining as many good customers. That is what a fraud team actually does all day. ${on.has('step') ? 'Gold dots are customers who were challenged and carried on.' : ''}`; DCC.markDone(); }
-  else if (r.fp > r.miss * 1.5) { c.className = 'callout is-warm'; c.innerHTML = `<b>Too strict</b>You are declining about ${ratio} genuine customers for every fraud you stop, and lost sales now cost more than the fraud would have. Across the industry, wrongly declined payments cost merchants several times more than fraud itself.`; }
-  else if (r.miss > r.fp * 1.5) { c.className = 'callout is-warm'; c.innerHTML = `<b>Too loose</b>${r.missN} frauds are still getting through (the ringed red dots). Tighten the threshold or add a targeted rule.`; }
-  else { c.className = 'callout'; c.innerHTML = `<b>Close</b>The two kinds of mistake are roughly in balance. Now try rules: can you get under ${money(bench)}? Hint: try verification in the grey zone, then compare the blunt rule with the targeted ones.`; }
+  else if (r.total <= bench * .97) { c.className = 'callout is-success'; c.innerHTML = `<b>You beat the score alone</b>Your total is ${Math.round((1 - r.total / bench) * 100)}% below the best the score can do by itself: ${r.missN} fraud${r.missN === 1 ? '' : 's'} missed, ${r.fpN} good customer${r.fpN === 1 ? '' : 's'} declined. ${r.total > opt.total * 1.05 ? `There is more to find with these rules: try moving the threshold ${T < opt.T ? 'right' : 'left'}.` : 'That balancing is what a fraud team does all day.'} ${on.has('step') ? 'Gold dots are customers who were challenged and carried on.' : ''}`; DCC.markDone(); }
+  else if (r.total <= opt.total * 1.05) { c.className = 'callout'; c.innerHTML = on.size ? `<b>As good as these rules get</b>No threshold brings this mix clearly below ${money(bench)}, because it also declines ${r.fpN} good customers. Switch off the blunt foreign-payment rule, or add a targeted one.` : `<b>As good as the score gets</b>No threshold on its own does clearly better than this. Now try rules: can you get under ${money(bench)}? Hint: try verification in the grey zone, then compare the blunt rule with the targeted ones.`; }
+  else if (T < opt.T) { c.className = 'callout is-warm'; c.innerHTML = `<b>Too strict</b>You are declining about ${ratio} genuine customers for every fraud you stop. Move the threshold right: the sales you win back are worth more than the extra fraud you let in. By many industry estimates, wrongly declined payments cost merchants more than fraud itself.`; }
+  else { c.className = 'callout is-warm'; c.innerHTML = `<b>Too loose</b>${r.missN} fraud${r.missN === 1 ? ' is' : 's are'} still getting through (the larger red dots). Move the threshold left or add a targeted rule.`; }
 }
 $('#thr').addEventListener('input', update);
 $('#rules').addEventListener('click', e => { const b = e.target.closest('.rule'); if (!b) return; const k = b.dataset.k; on.has(k) ? on.delete(k) : on.add(k); b.classList.toggle('on', on.has(k)); b.setAttribute('aria-pressed', on.has(k)); DCC.playClick(); update(); });
@@ -145,9 +147,9 @@ $('#signals').innerHTML = [
   ['Your history', 'Typical spend, usual merchants, home location, how often you travel. The model is really asking: “how unlike this customer is this payment?”'],
   ['The device and the session', 'For online payments: device fingerprint, IP address, whether the delivery address is new, how fast the form was filled in. Typing speed and mouse movement can distinguish a person from a script.'],
   ['Velocity', 'Counts over time windows: payments in the last hour, distinct merchants today, declined attempts in a row. Simple, old, and still one of the strongest signals.'],
-  ['The network’s view', 'Visa and Mastercard see every card at every merchant, so they can spot a compromised shop or a card-testing attack that no single bank could. They attach their own risk score to each authorisation for the issuer to use.'],
+  ['The network’s view', 'A network such as Visa or Mastercard sees all of its own cards at every shop that takes them, so it can spot a compromised shop or a card-testing attack that no single bank could. It attaches its own risk score to each authorisation for the issuer to use.'],
   ['Rules and machine learning together', 'Models produce the score; humans write rules on top for new attack patterns, because a rule can be deployed in an hour and a model retrained in weeks. The hard part is feedback: a fraud is only confirmed when the customer complains, often a month later.'],
-  ['The costs are lopsided, in the other direction', 'A missed fraud costs the amount of the payment. A wrongly declined customer costs the sale, sometimes the customer, and for an issuer the place at the “top of the wallet”. This is why engines increasingly challenge rather than decline.']
+  ['Two kinds of mistake, two kinds of cost', 'One missed fraud costs more than one wrong decline: the whole payment is gone. But good customers vastly outnumber criminals, so wrong declines pile up quickly, and each one costs a sale, sometimes the customer, and for an issuer the place at the “top of the wallet”. This is why engines increasingly challenge rather than decline.']
 ].map(([h, p]) => `<details class="fold"><summary><span class="h4">${h}</span></summary><div class="fold-body"><p>${p}</p></div></details>`).join('');
 $('#you').innerHTML = [
   ['You look unlike yourself', 'A new country, an unusually large amount, a merchant type you never use. Approve the alert in your app, or reply to the text, and the next attempt normally goes through.'],

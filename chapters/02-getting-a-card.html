@@ -102,30 +102,32 @@ function update() {
   const f = []; let pass = true, review = false, limit = income * mult, apr = R.apr;
   const add = (c, x) => f.push([c, x]);
 
-  if (age < young) { add('b', pick({ in: 'Under 21, most Indian issuers want 21+ for an unsecured card. A card against a fixed deposit, or an add-on card, is the way in.', us: 'Under 21, the CARD Act requires your own income or a co-signer. Student and secured cards exist for exactly this.' })); if (st.emp === 'student' || income < mInc * .5) pass = false; else review = true; }
+  if (age < young) { add('b', pick({ in: 'Under 21, most Indian issuers want 21+ for an unsecured card. A card against a fixed deposit, or an add-on card, is the way in.', us: income < mInc * .5 ? 'Under 21, the CARD Act requires your own income or a co-signer. Student and secured cards exist for exactly this.' : 'Under 21, the CARD Act lets the lender count only your own income: yours is enough, but expect to prove it.' })); if ((rid === 'in' && st.emp === 'student') || income < mInc * .5) pass = false; else review = true; }
   else if (age <= 25) add('w', 'Young file: expect a low starting limit that grows with on-time payments');
   else if (age <= 58) add('g', 'Working-age profile: no age friction');
   else add('w', 'Near retirement: the lender may ask how the income continues');
 
   if (income < mInc * .4 && st.emp !== 'student') { add('b', `Income of ${money(income * k)}${annual ? ' a year' : ' a month'} is under this card’s minimum`); pass = false; }
+  else if (income < mInc * .4) { add('w', 'Income is under this card’s usual minimum: a person decides whether a small student limit fits'); review = true; }
   else if (income < mInc * .8) { add('w', 'Income clears the minimum, but only just: smaller limit'); limit *= .6; }
   else if (income < mInc * 2.5) add('g', 'Income comfortably supports this card');
   else { add('g', 'Strong income: premium products open up'); limit *= 1.3; }
 
   if (score < fair) { add('b', `${R.score} of ${score} is in the “${B[0][1].toLowerCase()}” band: seen as high risk`); pass = false; }
-  else if (score < good) { add('w', `${R.score} of ${score} is only “${B[1][1].toLowerCase()}”: approval is uncertain and pricing is worse`); review = true; limit *= .6; apr += pick({ in: 3, us: 5, uk: 9, au: 0 }); }
+  else if (score < good) { add('w', `${R.score} of ${score} is only “${B[1][1].toLowerCase()}”: approval is uncertain and ${rid === 'au' ? 'the limit is lower' : 'pricing is worse'}`); review = true; limit *= .6; apr += pick({ in: 3, us: 5, uk: 9, au: 0 }); }
   else if (score < top) add('g', `${R.score} of ${score}: solid, standard terms`);
-  else { add('g', `${R.score} of ${score}: top band, best terms on offer`); limit *= 1.25; apr -= pick({ in: 3, us: 4, uk: 3, au: 0 }); }
+  else { add('g', `${R.score} of ${score}: top band, ${rid === 'au' ? 'the largest limits' : 'best terms'} on offer`); limit *= 1.25; apr -= pick({ in: 3, us: 4, uk: 3, au: 0 }); }
 
-  if (st.emp === 'student') { add('w', pick({ in: 'Student, unsecured cards are rare; think FD-backed card or add-on card on a parent’s account', us: 'Student, student cards exist, with small limits; being an authorised user on a parent’s card also builds history', uk: 'Student, a student account card or a credit-builder card with a £250–£500 limit is realistic', au: 'Student, low-rate, low-limit cards only; lenders must check you can afford the whole limit' })); limit = Math.min(limit, mInc * .5); }
+  if (st.emp === 'student') { add('w', pick({ in: 'Student, unsecured cards are rare; think FD-backed card or add-on card on a parent’s account', us: 'Student, student cards exist, with small limits; being an authorised user on a parent’s card also builds history', uk: 'Student, a student account card or a credit-builder card with a £250–£500 limit is realistic', au: 'Student, low-rate, low-limit cards only; lenders must check you can afford the whole limit' })); limit = Math.min(limit, pick({ in: 15000, us: 1000, uk: 500, au: 1000 })); if (rid === 'in') review = true; }
   else if (st.emp === 'self') { add('w', pick({ in: 'Self-employed, expect to show 2 years of ITRs; limits start lower', us: 'Self-employed, stated income is accepted, but may be verified with tax returns', uk: 'Self-employed, variable income can mean a lower limit or a request for SA302s', au: 'Self-employed, two years of tax returns and BAS are commonly requested' })); limit *= .85; }
   else add('g', 'Salaried: the most predictable income a lender can see');
 
-  if (st.cards === 0) add('w', 'No credit history: nothing for the model to learn from (a “thin file”)');
+  if (st.cards === 0) add('w', 'No cards yet: little card history for the model to learn from (a “thin file”)');
+  else if (st.cards === 1 && score < good) add('w', 'Cards already open, and the score says they have not all been handled well');
   else if (st.cards === 1) add('g', 'Existing cards managed well: proof you can handle credit');
   else { add('w', 'Plenty of credit already open: the lender counts your total exposure'); limit *= .7; }
 
-  if (st.apps === 1) add('w', 'A couple of recent applications: a small, temporary score dip');
+  if (st.apps === 1) add('w', 'One or two recent applications: a small, temporary score dip');
   else if (st.apps === 3) { add('b', 'Three or more applications in six months reads as credit-hungry'); review = true; limit *= .7; }
   else add('g', 'No recent applications');
 

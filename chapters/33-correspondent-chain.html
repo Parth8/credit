@@ -24,7 +24,6 @@
 .chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
 .hop { text-align: center; background: var(--paper); border-radius: var(--r-md); padding: 10px 4px; position: relative; transition: background .4s, transform .4s var(--ease-spring); }
 .hop.on { background: var(--electric-soft); transform: translateY(-4px); }
-.hop.skip { opacity: .3; }
 .hop i { font-style: normal; font-size: 1.4rem; display: block; }
 .hop b { display: block; font-size: clamp(.6rem, 2.2vw, .8rem); line-height: 1.2; overflow-wrap: anywhere; }
 .hop .sm { display: none; } @media (max-width: 559px) { .hop .lg { display: none; } .hop .sm { display: inline; } }
@@ -73,7 +72,7 @@
 
 <aside class="checkpoint" data-icon="🌍">
   <h3>You can see the <em>hidden cost</em>.</h3>
-  <p>The fee is the part they show you. The exchange-rate margin is usually bigger, and the intermediaries take theirs on the way. Next: the ledger every one of those banks is keeping.</p>
+  <p>The fee is the part they show you. The exchange-rate margin is hidden in the rate and grows with the amount, and the intermediaries take theirs on the way. Next: the ledger every one of those banks is keeping.</p>
 </aside>
 </div></main>
 <script src="../js/regions.js"></script>
@@ -87,43 +86,44 @@ const D = pick({ in: ['USD', '$', 1 / 93, 'a US university', 'New York', '🇺�
 const [ccy, sym, rate, who, city, flag] = D;
 $('#title').innerHTML = `${R.flag} ${R.homeCur} → ${flag} ${ccy}, to <em>${who}</em>.`;
 const amt = $('#amt'); amt.min = R.a.big / 4; amt.max = R.a.big * 5; amt.step = R.a.big / 20; amt.value = R.a.big;
-const fx = v => sym + Math.round(v).toLocaleString('en');
+const fx = v => sym + Math.round(v).toLocaleString(ccy === 'INR' ? 'en-IN' : 'en');
 const sendFee = pick({ in: 1000, us: 45, uk: 25, au: 30 }), ourFee = pick({ in: 1500, us: 25, uk: 20, au: 25 }), mtoFee = pick({ in: 250, us: 5, uk: 3, au: 4 });
 const inter = 25, recvFee = 10;   // in destination-dollar terms, converted below
 const toDest = v => v * rate;
 function calc(route, A, mg) {
-  const m = route === 'mto' ? .5 : mg, fxLoss = A * m / 100;
-  const sent = A - (route === 'mto' ? mtoFee : sendFee) - (route === 'our' ? ourFee : 0);
-  let dest = toDest(sent - fxLoss); const cuts = [];
+  const sent = A - (route === 'mto' ? mtoFee : sendFee) - (route === 'our' ? ourFee : 0);  // fees come off first, only the rest is converted
+  const m = route === 'mto' ? .5 : mg, fxLoss = sent * m / 100, conv = Math.round(toDest(sent - fxLoss));
+  let dest = conv; const cuts = [];
   const usd = x => ccy === 'USD' ? x : x * (ccy === 'INR' ? 93 : 62); // intermediary fees are charged in dollars, shown in destination currency
   if (route === 'sha') { cuts.push(['Correspondent 1', usd(inter)], ['Correspondent 2', usd(inter * .6)], ['Receiving bank', usd(recvFee)]); }
   if (route === 'our') cuts.push(['Receiving bank', usd(recvFee)]);
   cuts.forEach(c => dest -= c[1]);
   const ideal = toDest(A), lost = ideal - dest;
-  return { m, fxLoss, sendFee: route === 'mto' ? mtoFee : sendFee, ourFee: route === 'our' ? ourFee : 0, cuts, dest, ideal, pct: lost / ideal * 100, eta: route === 'mto' ? 'minutes to a day' : '1–3 business days' };
+  return { m, fxLoss, sendFee: route === 'mto' ? mtoFee : sendFee, ourFee: route === 'our' ? ourFee : 0, cuts, conv, dest, ideal, pct: lost / ideal * 100, eta: route === 'mto' ? 'minutes to a day' : '1–3 business days' };
 }
-let route = 'sha';
+let route = 'sha', timers = [];
 const HOPS = [['🏦', 'Your bank'], ['🏛️', '<span class="lg">Correspondent</span><span class="sm">Corresp.</span>', 'cut'], ['🏛️', '<span class="lg">Correspondent</span><span class="sm">Corresp.</span>', 'cut'], ['🏪', '<span class="lg">Receiving bank</span><span class="sm">Their bank</span>', 'cut'], ['🙂', city]];
-function draw(anim) {
+function draw() {
+  timers.forEach(clearTimeout);
   const A = +amt.value, mg = +$('#mg').value, r = calc(route, A, mg);
   $('#amt-v').textContent = money(A); $('#mg-v').textContent = (route === 'mto' ? '0.5% (provider)' : mg + '%');
   $('#got').textContent = fx(r.dest); $('#eff').textContent = `${r.pct.toFixed(1)}% lost against the mid-market rate · arrives in ${r.eta}`;
-  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the mid-market rate (approximate, late 2026)</span><span>${fx(r.ideal)}</span></div>`;
+  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div><div><span>${route === 'mto' ? 'Paid out by the provider' : 'Leaves your bank'}, converted</span><span>${fx(r.conv)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the mid-market rate (approximate, late 2026)</span><span>${fx(r.ideal)}</span></div>`;
   $('#note').className = 'callout ' + (r.pct < 2 ? 'is-success' : r.pct < 5 ? 'is-warm' : 'is-danger');
-  $('#note').innerHTML = route === 'mto' ? '<b>No chain at all</b>The provider holds accounts in both countries. You pay it locally, it pays out locally from its own balance, and only its books cross the border. Fewer hands, fewer cuts.'
-    : route === 'our' ? '<b>You paid up front</b>OUR asks your bank to cover every intermediary fee so the full amount arrives. Useful for invoices that must be paid exactly. The receiving bank may still charge its own customer.'
+  $('#note').innerHTML = route === 'mto' ? '<b>Two short local hops</b>The provider holds accounts in both countries. You pay it locally, it pays out locally from its own balance, and only its books cross the border. No correspondent banks, so no cuts on the way.'
+    : route === 'our' ? '<b>You paid up front</b>OUR has your bank cover the fees along the chain, so no correspondent trims the payment. Useful for invoices that must be paid exactly. The receiving bank may still charge its own customer for an incoming wire, as it does here.'
     : '<b>Shared fees, shaved amount</b>With SHA, intermediaries deduct their fees from the payment itself. The recipient gets less than you sent and neither of you knows exactly how much in advance. That is why invoices go part-paid.';
-  $('#chain').innerHTML = HOPS.map((h, i) => { const skip = route === 'mto' && (i === 1 || i === 2), cut = route === 'sha' ? [null, r.cuts[0], r.cuts[1], r.cuts[2]][i] : route === 'our' && i === 3 ? r.cuts[0] : null;
-    return `<div class="hop ${skip ? 'skip' : ''}" data-i="${i}"><i>${h[0]}</i><b>${skip ? 'skipped' : h[1]}</b><small>${cut ? '−' + fx(cut[1]) : ''}</small></div>`; }).join('');
+  $('#chain').innerHTML = HOPS.map((h, i) => { const own = route === 'mto' && (i === 1 || i === 2) ? `<span class="lg">Provider’s account ${i === 1 ? 'at home' : 'abroad'}</span><span class="sm">${i === 1 ? 'Provider, here' : 'Provider, there'}</span>` : '', cut = route === 'sha' ? [null, r.cuts[0], r.cuts[1], r.cuts[2]][i] : route === 'our' && i === 3 ? r.cuts[0] : null;
+    return `<div class="hop" data-i="${i}"><i>${own ? '💱' : h[0]}</i><b>${own || h[1]}</b><small>${cut ? '−' + fx(cut[1]) : ''}</small></div>`; }).join('');
   $('#cmp').innerHTML = `<tr><th>Route</th><th>Arrives</th><th>Lost</th><th>Time</th></tr>` + [['sha', 'Bank wire, SHA'], ['our', 'Bank wire, OUR'], ['mto', 'Specialist provider']].map(([k, l]) => { const x = calc(k, A, mg); return [k, l, x]; }).sort((a, b) => b[2].dest - a[2].dest).map(([k, l, x], i) => `<tr class="${i ? '' : 'best'}"><td>${l}</td><td>${fx(x.dest)}</td><td>${x.pct.toFixed(1)}%</td><td>${x.eta}</td></tr>`).join('');
 }
-$('#send').onclick = () => { draw(); const hs = $$('.hop'); hs.forEach(h => h.classList.remove('on')); hs.forEach((h, i) => setTimeout(() => { hs.forEach(x => x.classList.remove('on')); if (!h.classList.contains('skip')) { h.classList.add('on'); i === hs.length - 1 ? DCC.playSuccess() : DCC.playClick(); } }, DCC.calm ? 0 : i * 520)); DCC.markDone(); };
+$('#send').onclick = () => { draw(); const hs = $$('.hop'); timers = hs.map((h, i) => setTimeout(() => { hs.forEach(x => x.classList.remove('on')); h.classList.add('on'); i === hs.length - 1 ? DCC.playSuccess() : DCC.playClick(); }, DCC.calm ? 0 : i * 520)); DCC.markDone(); };
 $('#route').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; route = b.dataset.v; $$('#route button').forEach(x => x.classList.toggle('on', x === b)); draw(); DCC.playClick(); });
 document.addEventListener('input', e => e.target.type === 'range' && draw());
 draw();
 $('#why').innerHTML = [
   ['Nobody owns a pipe between two countries', 'Your bank can only pay a foreign bank it holds an account with. If it has none, it pays one that does, and so on. Each bank in the chain screens the payment for sanctions, may apply its own cut-off times, and may charge.'],
-  ['The margin you do not see', 'Banks quote a rate, not a fee, for the currency conversion. Compare it with the mid-market rate on any market data site: the gap, often 2–4% at a bank, is usually the largest cost of the transfer.'],
+  ['The margin you do not see', 'Banks quote a rate, not a fee, for the currency conversion. Compare it with the mid-market rate on any market data site: the gap, often 2–4% at a bank, grows with the amount. On a small transfer the fixed fees cost more; on a large one the margin does.'],
   ['Why specialists are cheaper', 'They pre-fund accounts in each country and match money flowing in opposite directions, so most transfers never cross a border at all. Newer routes go further: linked instant payment systems between countries, and dollar stablecoins for some business payments.'],
   ['What is improving', 'Swift says 75% of payments on its network reach the destination bank within ten minutes; most of the remaining delay is the last step into the recipient’s account. Its tracking shows each hop, the new ISO 20022 messages carry richer data, and the G20 has targets for faster and cheaper cross-border payments. The global average cost of sending money home is still above 6%, against a 3% goal.']
 ].map(([h, p]) => `<details class="fold"><summary><span class="h4">${h}</span></summary><div class="fold-body"><p>${p}</p></div></details>`).join('');

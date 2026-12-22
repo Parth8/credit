@@ -23,12 +23,12 @@
 <style>
 .banks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .bank { text-align: center; background: var(--paper); border-radius: var(--r-md); padding: 12px 6px; position: relative; overflow: hidden; }
-.bank b { display: block; font-size: clamp(.68rem, 2.4vw, .95rem); } .bank i { font-style: normal; font-size: 1.5rem; }
-.bank .pos { display: block; font: 700 clamp(.72rem, 2.6vw, 1rem) var(--font-mono); margin-top: 4px; min-height: 1.3em; transition: color .3s; }
+.bank b { display: block; font-size: clamp(.75rem, 2.4vw, .95rem); } .bank i { font-style: normal; font-size: 1.5rem; }
+.bank .pos { display: block; font: 700 clamp(.75rem, 2.6vw, 1rem) var(--font-mono); margin-top: 4px; min-height: 1.3em; transition: color .3s; }
 .bank .fillbar { position: absolute; left: 0; right: 0; bottom: 0; height: 0; opacity: .16; transition: height .8s var(--ease-out), background .3s; }
 .arena { position: relative; height: 150px; margin-block: 14px; background: repeating-linear-gradient(0deg, transparent 0 29px, var(--border) 29px 30px); border-radius: var(--r-md); overflow: hidden; }
 .dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--electric); top: 0; opacity: .85; }
-.hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 999px; font: 700 .7rem var(--font-mono); z-index: 2; white-space: nowrap; }
+.hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 999px; font: 700 .75rem var(--font-mono); z-index: 2; white-space: nowrap; }
 .who { display: grid; gap: 8px; margin-top: 14px; }
 .who div { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--paper); border-left: 4px solid var(--ink-ghost); transition: background .4s, border-color .4s; }
 .who div.yes { background: var(--success-soft); border-color: var(--success); } .who div.out { background: var(--danger-soft); border-color: var(--danger); }
@@ -115,8 +115,8 @@ function add() {
   const arena = $('#arena');
   for (let j = 0; j < 40; j++) { let a = Math.floor(Math.random() * 4), b = Math.floor(Math.random() * 4); if (a === b) b = (b + 1) % 4;
     const amt = Math.round(unit * (1 + Math.random() * 30)); tx.push({ a, b, amt });
-    if (!DCC.calm && j < 24) { const d = document.createElement('div'); d.className = 'dot'; arena.appendChild(d);
-      d.animate([{ left: xOf(a) + '%', top: '-10px' }, { left: xOf(b) + '%', top: '150px' }], { duration: 900 + Math.random() * 900, delay: j * 35, easing: 'ease-in-out' }).onfinish = () => d.remove(); } }
+    if (!DCC.calm) { const d = document.createElement('div'); d.className = 'dot'; arena.appendChild(d);
+      d.animate([{ left: xOf(a) + '%', top: '-10px' }, { left: xOf(b) + '%', top: '150px' }], { duration: 900 + Math.random() * 900, delay: j * 25, easing: 'ease-in-out', fill: 'backwards' }).onfinish = () => d.remove(); } }
   stats(); DCC.playClick();
   $('#net-note').className = 'callout'; $('#net-note').innerHTML = `${num(tx.length)} separate debts between four banks. Now press <strong>Net them</strong>.`;
 }
@@ -129,7 +129,7 @@ function net() {
     f.style.height = Math.abs(p) / mx * 100 + '%'; f.style.background = p >= 0 ? 'var(--success)' : 'var(--danger)'; });
   netted = true; $('#n-moves').textContent = moves; $('#n-net').textContent = money(moved);
   $('#net-note').className = 'callout is-success';
-  $('#net-note').innerHTML = `<b>${num(tx.length)} payments settled with ${moves} transfers</b>Only ${money(moved)} had to move to settle ${money(gross)} of payments: <strong>${Math.round((1 - moved / gross) * 100)}% less money in motion</strong>. Red banks pay the settlement account; green banks are paid from it. Add more payments and net again: the saving grows, because flows in opposite directions cancel out.`;
+  $('#net-note').innerHTML = `<b>${num(tx.length)} payments settled with ${moves} transfers</b>Only ${money(moved)} had to move to settle ${money(gross)} of payments: <strong>${Math.round((1 - moved / gross) * 100)}% less money in motion</strong>. Red banks pay the settlement account; green banks are paid from it. Add more payments and net again: the saving usually grows, because flows in opposite directions cancel out.`;
   DCC.playSuccess(); DCC.markDone();
 }
 function reset(all = true) { netted = false; if (all) tx = []; $$('.bank').forEach(el => { $('.pos', el).textContent = ''; $('.fillbar', el).style.height = 0; }); stats(); }
@@ -137,17 +137,17 @@ $('#add').onclick = add; $('#net').onclick = net; $('#clear').onclick = () => { 
 stats();
 
 // ---- float ----
-const g = R.graceDays, big = R.a.big, cof = pick({ in: 7.5, us: 5, uk: 4.5, au: 4.5 });
+const g = R.graceDays, big = R.a.big, cof = pick({ in: 7.5, us: 5, uk: 4.5, au: 4.5 }), mdr = pick({ in: 1.8, us: 2.9, uk: 1.4, au: 1.1 });
 function who() {
   const d = +$('#day').value, stmt = 24, due = stmt + g > 50 ? 50 : stmt + g;
   $('#day-v').textContent = d === 0 ? 'the tap' : 'day ' + d;
   const rows = [
-    ['🏪', R.store, d === 0 ? 'Has an approval code, no money' : d < 2 ? 'Batch submitted, waiting for payout' : `Paid ${money(big * .985)}, the price less the merchant fee`, d >= 2 ? 'yes' : ''],
-    ['🏛️', R.issuer, d === 0 ? 'Has placed a hold on your limit' : d < due ? `Has paid out ${money(big)} and received nothing from you` : 'Repaid in full', d >= 1 && d < due ? 'out' : d >= due ? 'yes' : ''],
+    ['🏪', R.store, d === 0 ? 'Has an approval code, no money' : d < 2 ? 'Batch submitted, waiting for payout' : `Paid ${money(big * (1 - mdr / 100))}, the price less the merchant fee`, d >= 2 ? 'yes' : ''],
+    ['🏛️', R.issuer, d === 0 ? 'Has placed a hold on your limit' : d < due ? `Has paid out the ${money(big)}, less its interchange, and received nothing from you` : 'Repaid in full', d >= 1 && d < due ? 'out' : d >= due ? 'yes' : ''],
     ['💳', 'You', d < stmt ? 'Have the television. Nothing is due yet' : d < due ? `Statement issued: ${money(big)} due on day ${due}` : 'Paid the statement in full, no interest', d >= due ? 'yes' : '']];
   $('#who').innerHTML = rows.map(([ic, n, s, c]) => `<div class="${c}"><span style="font-size:1.4rem">${ic}</span><span><b>${n}</b><small>${s}</small></span><span class="mono">${c === 'yes' ? '✓ settled' : c === 'out' ? 'out of pocket' : 'waiting'}</span></div>`).join('');
   const days = Math.max(0, Math.min(d, due) - 1), cost = big * cof / 100 * days / 365;
-  $('#float-note').innerHTML = `<b>The float</b>The shop was paid on about day 2. You pay on day ${due}. For the ${days} day${days === 1 ? '' : 's'} so far, ${R.issuer} has funded your television at its own cost of money, roughly ${money(cost, true)} at ${cof}% a year. Interchange is what pays for that. When cardholders pay in full, this float is a cost the issuer carries; when they do not, it becomes the most profitable loan in banking.`;
+  $('#float-note').innerHTML = d < 2 ? `<b>The float</b>${d ? '' : 'Only a promise so far. '}${R.issuer} pays its share through the network on about day 1, and the shop is paid on about day 2. You pay on day ${due}. Keep dragging.` : `<b>The float</b>The shop was paid on about day 2. You pay on day ${due}. For the ${days} day${days === 1 ? '' : 's'} so far, ${R.issuer} has funded your television at its own cost of money, roughly ${money(cost, true)} at ${cof}% a year. Interchange is what pays for that. When cardholders pay in full, this float is a cost the issuer carries; when they do not, it becomes the most profitable loan in banking.`;
 }
 $('#day').addEventListener('input', who); who();
 

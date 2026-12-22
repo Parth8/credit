@@ -134,11 +134,11 @@ const ord = n => n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'n
 $('#m0').addEventListener('click', e => { const b = e.target.closest('button.day'); if (b) { buy(+b.dataset.d); DCC.playClick(); } });
 $('#tries').textContent = 'try 3 days';
 
-const debt = R.a.debt, mr = R.apr / 1200, minPay = Math.max(R.minFloor, DCC.rid === 'au' ? debt * R.minPct / 100 : debt * R.minPct / 100 + debt * mr * (1 + R.feeTax));
+const debt = R.a.debt, mr = R.apr / 1200, minPay = Math.max(R.minFloor, debt * R.minPct / 100); // first bill after paying in full: no interest in the minimum yet
 const PAY = {
   full: ['is-success', 'You owe nothing more', [['Paid', money(debt)], ['Interest', money(0)], ['Next month’s purchases', 'interest-free again']],
     'This is the whole game. Clear the statement balance by the due date and the bank has lent you its money for up to ' + maxFree + ' days at 0%. Set autopay to “full statement balance” and you never have to think about it.'],
-  min: ['is-warm', 'You kept the account in good standing, and lost the free period', [['Paid', money(minPay)], ['Carried forward', money(debt - minPay)], ['Interest next statement, roughly', money((debt - minPay) * mr * (1 + R.feeTax)), 1]],
+  min: ['is-warm', 'You kept the account in good standing, and lost the free period', [['Paid (first minimum, no interest in it yet)', money(minPay)], ['Carried forward', money(debt - minPay)], [pick({ in: 'Interest next statement, at least', us: 'Interest next statement, roughly', uk: 'Interest next statement, at least', au: 'Interest next statement, roughly' }), money((debt - minPay) * mr * (1 + R.feeTax)), 1]],
     pick({
       in: 'Paying less than the full amount cancels the interest-free period. Interest (about ' + R.apr + '% a year, plus 18% GST) is charged on <strong>each purchase from the day you made it</strong>, and every new purchase starts accruing immediately until the whole balance is cleared.',
       us: 'Pay less than the full statement balance and you lose the grace period. Interest accrues daily on the average daily balance, <strong>new purchases start accruing from the day you make them</strong>, and you need to pay in full, often two months running, to get the grace period back. That lingering charge is called trailing interest.',
@@ -157,7 +157,7 @@ function pay(v) { const [cls, head, rows, text] = PAY[v];
 $('#pay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pay(b.dataset.v); b.dataset.v === 'full' ? DCC.playSuccess() : b.dataset.v === 'late' ? DCC.playError() : DCC.playClick(); } });
 
 $('#dates').innerHTML = [
-  ['Statement (closing) date', 'The day the bank adds up the cycle and issues the bill. The balance on this day is normally what gets reported to the credit bureaus, so it, not your payment record, drives your utilisation.'],
+  ['Statement (closing) date', 'The day the bank adds up the cycle and issues the bill. ' + pick({ in: 'The balance on this day is normally what gets reported to the credit bureaus, so it, not your payment record, drives your utilisation.', au: 'Australian credit reports show your limit and whether you paid on time, not this balance, so a high statement does not itself lower your score.' })],
   ['Payment due date', pick({ in: 'Usually 18–20 days after the statement. You can ask the bank to change your billing cycle at least once to suit your salary date.', us: 'By law at least 21 days after the statement is sent, and it must fall on the same date each month. You can ask to move it.', uk: 'Typically 25 days after the statement; cards advertise “up to 56 days interest-free”. Set a direct debit for the full balance.', au: 'Typically 14–25 days after the statement; cards advertise “up to 44” or “up to 55 days interest-free”.' })],
   ['Minimum payment due', `The least you can pay to stay out of arrears: here, ${R.minRule}. It keeps your record clean. It does not stop interest. Chapter VI shows what it really costs.`],
   ['Total / statement balance', 'The only figure that matters. Pay this and the card costs you nothing. “Current balance” may be higher because it includes purchases since the statement closed: those are not due yet.']
