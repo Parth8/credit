@@ -50,7 +50,7 @@
 
 <section class="sec">
   <div class="eyebrow">Scene 2 · The netting machine</div>
-  <h2 class="h2">A thousand payments. <em>Three transfers.</em></h2>
+  <h2 class="h2">Hundreds of payments. <em>Four transfers.</em></h2>
   <p class="lede">Each dot is one card payment: a customer of one bank buying from a shop that banks with another. Add a day of them, then press Net.</p>
   <div class="stage">
     <div class="banks" id="banks"></div>
@@ -151,7 +151,7 @@ function who() {
 $('#day').addEventListener('input', who); who();
 
 $('#local').innerHTML = pick({
-  in: [['Who settles', 'Visa, Mastercard, RuPay and Amex are all authorised payment systems under RBI oversight. RuPay clears through NPCI. Final settlement between banks happens in central-bank money through the RBI’s systems.'], ['Merchant payouts', 'Payment aggregators must hold merchant funds in an escrow account and pass them on within a set time after the transaction, in practice the next working day.'], ['Data and reconciliation', 'Payment data must be stored in India. Merchants reconcile three things daily: sales, the settlement report, and the bank credit, the differences are fees, refunds and chargebacks.']],
+  in: [['Who settles', 'Visa, Mastercard, RuPay and Amex are all authorised payment systems under RBI oversight. RuPay clears through NPCI and settles across accounts at the RBI. The international networks settle through their appointed settlement banks.'], ['Merchant payouts', 'Payment aggregators must hold merchant funds in an escrow account and pass them on within a set time after the transaction, in practice the next working day.'], ['Data and reconciliation', 'Payment data must be stored in India. Merchants reconcile three things daily: sales, the settlement report, and the bank credit, the differences are fees, refunds and chargebacks.']],
   us: [['Who settles', 'Visa and Mastercard calculate net positions and settle through member banks, with funds ultimately moving over Fedwire. American Express and Discover mostly settle with merchants directly, because they are the network and often the issuer.'], ['Merchant payouts', 'Standard funding is one to two business days. “Instant payouts” push money to a debit card in minutes for an extra fee of around 1–1.5%.'], ['Reserves', 'New or risky merchants may have a rolling reserve, a percentage of sales held back for months, because the acquirer is liable for chargebacks if the merchant disappears.']],
   uk: [['Who settles', 'Card schemes calculate net positions; final settlement between UK banks is made across accounts at the Bank of England. Eurozone settlement runs over the ECB’s systems.'], ['Merchant payouts', 'Typically one to three working days, depending on the acquirer. The Payment Systems Regulator has pressed for clearer pricing and easier switching.'], ['Safeguarding', 'Payment firms that are not banks must safeguard customer funds in segregated accounts: the rule that matters when a payment company fails.']],
   au: [['Who settles', 'Card schemes and eftpos calculate obligations, which settle across Exchange Settlement Accounts at the Reserve Bank. The NPP, by contrast, settles each payment individually in real time.'], ['Merchant payouts', 'Usually next business day; some acquirers offer same-day settlement, including weekends.'], ['Why it matters to a shop', 'Cash-flow timing is a reason small merchants choose one provider over another, often more than the headline fee.']]

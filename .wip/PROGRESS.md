@@ -22,3 +22,7 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
   Unverified: US 2026 late fee ($30/$41 vs CFPB page $27/$38), India 10 lakh SFT under 2026 rules, RBI prepaid final rules, UK MTD threshold, RBI recovery agents.
   New guide D: India fraud rules from 1 Jan 2027 (5 calendar days, shadow reversal of reported credit card fraud within 5 days, negligent: bear losses until report, up to 50,000 loss -> 85% of net capped 25,000 once in lifetime if also 1930/cybercrime portal in 5 days; complaints 45 days domestic, 60 cross-border)
   CLAUDE.md facts table still says Experian 0-999 and 3 working days: update at the end.
+- [done] cards panel (51) and fraud panel (64) APPLIED. letters.md saved. AU Scams Framework start = 1 July 2027 (moved 21 Dec 2026).
+  New guide E: surcharges by country (UK ban consumer cards incl Amex/PayPal not business; AU ended 1 Oct 2026 via network rules; business.gov.au/news/card-payment-surcharge-changes, gov.uk/government/news/card-surcharge-ban-means-no-more-nasty-surprises-for-shoppers)
+  New guide F: merchant monitoring (Visa ratio = CNP fraud reports + disputes / settled; 2.2% to 1.5% on 1 Apr 2026 US/CA/EU/APAC, min 1,500 cases a month; pre-dispute resolutions excluded; corporate.visa.com VAMP fact sheet 2025)
+  New guide G: fixing a credit report error (US 30 up to 45 days 15 USC 1681i; UK 28 days, 200-word notice CCA s159; IN 30 days then Rs100/day RBI Id=12554; AU 30 days OAIC)

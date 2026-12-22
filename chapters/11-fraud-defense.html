@@ -95,7 +95,7 @@ const AT = [
   ['🌐', 'Card number used online', 'Someone has your number, expiry and security code and goes shopping.', ['no', 'no', weak ? 'helps' : 'stops', 'no', 'helps', 'helps'],
     weak ? 'This is the soft spot in the US: without mandatory two-factor checks, card-not-present fraud is the largest category. Monitoring stops much of it, alerts tell you about the rest, and the law makes the loss the bank’s, not yours.' : 'The payment triggers a challenge that only your phone or app can answer. Without it, the purchase fails. Some low-value or “trusted merchant” payments are exempt, which is where monitoring takes over.', weak ? 'Mostly stopped' : 'Stopped'],
   ['👜', 'Wallet stolen', 'Your physical card is taken and tapped until it stops working.', ['no', 'no', 'no', 'no', 'helps', 'stops'],
-    `Contactless is limited (${R.contactless}) and issuers force a PIN after a few taps in a row. The damage ends the moment you lock the card in the app. ${R.lostRule}.`, 'Limited, then stopped by you'],
+    `${weak ? 'US contactless taps have no legal cap and rarely ask for a PIN, so monitoring does the early work.' : `Contactless is limited (${R.contactless}) and issuers force a PIN after a few taps in a row.`} The damage ends the moment you lock the card in the app. ${R.lostRule}.`, 'Limited, then stopped by you'],
   ['🎣', 'You are talked into it', 'A caller persuades you to read out a code or approve a payment in your app.', ['no', 'no', 'fail', 'no', 'helps', 'fail'],
     'Every technical layer works perfectly, and that is the problem. The second factor was satisfied, by you. To the bank it looks like a payment you made, so refunds are harder and may be refused. <strong>No bank ever needs a code it has just sent you.</strong>', 'Gets through']
 ];
