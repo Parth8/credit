@@ -47,3 +47,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - round 2 A done; B running
 - [RELEASE 3 pushed]. All tasks done; only live check and final report left.
 - round 3: small-phone reveal(), map print, RBI scope wording, facts rechecked (see CLAUDE.md). Then QA shards, release 4.
+- PLAY AUDIT started: brief .wip/PLAY.md, 7 Opus auditors A-G edit their own labs directly; I judge git diff, then QA, release 5. Groups: A 01 02 03 05 06 07 13 | B 04 08 09 11 14 18 19 20 | C 10 12 15 16 17 21 22 36 37 | D 23 24 25 26 27 28 30 | E 29 31 32 33 34 35 | F engine, index, map, toolbox, letters, tracks/library | G guide quizzes, recall, flows, glossary
