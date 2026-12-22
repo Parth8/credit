@@ -31,3 +31,6 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] W7b kb/recall-labs.js judged OK (37).
 - [done] W7a 7 guides + kb/recall-guides.js (90). New copy to be judged in final accuracy pass (git diff of kb + recall-guides.js).
 - [done] js/icons.js (44).
+- [done] code panel: tools/qa.js (688 loads, 0 failures), CSP, self-hosted fonts, sitemap, 404, hostile-input fixes. tools/heads.js rebuilds sitemap.
+- release: bash .wip/release.sh "title" "body" squashes tree minus .wip onto main. Release 1 (accuracy + security) pushed first.
+- Next: W1 engine, W5/W6 labs, W8 quiz explanations in parallel; then W2 home, W3 map, W4 toolbox/letters; then judges; then CLAUDE.md/README; release 2.
