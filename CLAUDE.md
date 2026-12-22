@@ -80,6 +80,7 @@ chapters/NN-slug.html   37 labs in three parts: shared <head>, a small <style> f
 tools/                  qa.js, heads.js
 sw.js, manifest         offline fallback, network first
 og-image.png / .svg     social card
+google0c9c1963fa8a4277.html   Google Search Console ownership file: never delete or edit
 ```
 
 ### How a chapter is put together
