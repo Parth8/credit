@@ -42,3 +42,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] W3 map (judged beautiful), W5 labs. Running: W2 home; accuracy judge on new copy -> p-new.jsonl. Then design/UX/teaching judge, then docs, qa, release 2.
 - [done] accuracy judge p-new.jsonl APPLIED. To fix by hand: lab 08 AU balances not reported, lab 26 Diwali line, lab 12 block-merchant order, letters.md UK credit = CCA ss.83-84.
 - [done] W2 home. Next: I judge home visually, design judge re-score, docs, release 2.
+- [RELEASE 2 pushed]. Running: final design judge. Then fixes, CLAUDE.md + README, release 3, delete .wip. Keep QA sharded with parallel --only runs.
