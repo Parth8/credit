@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XIII. Going International | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/13-international.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .term { width: min(100%, 320px); margin-inline: auto; background: var(--ink-soft); border-radius: 22px; padding: 16px; box-shadow: var(--shadow-lift); }
@@ -120,10 +123,10 @@ function trip() {
   const cost = c => cardCost(c) + cashCost(c);
   const you = cost(s), best = cost({ card: 'zero', dcc: 'local', cash: s.cash === 'none' ? 'none' : 'debit' }), worst = cost({ card: 'reg', dcc: 'home', cash: s.cash === 'none' ? 'none' : 'credit' });
   const row = (l, c, col) => `<div><div class="lbl"><span>${l}</span><b>${money(c)}</b></div><div class="meter"><i style="width:${Math.max(3, (c - v * .97) / (worst - v * .97) * 100)}%;background:${col}"></i></div></div>`;
-  $('#bars').innerHTML = row('At the real exchange rate', v, 'var(--ink-ghost)') + row('Best you can do', best, 'var(--success)') + row('<strong>Your choices</strong>', you, you - best < 1 ? 'var(--success)' : you >= worst - 1 ? 'var(--danger)' : 'var(--gold)') + row('What most travellers do', worst, 'var(--danger)');
+  $('#bars').innerHTML = row('At the real exchange rate', v, 'var(--ink-ghost)') + row('Best you can do', best, 'var(--success)') + row('<strong>Your choices</strong>', you, you - best < 1 ? 'var(--success)' : you >= worst - 1 ? 'var(--danger)' : 'var(--gold)') + row('The worst combination', worst, 'var(--danger)');
   const n = $('#trip-note'), extra = you - v;
-  if (you - best < 1) { n.className = 'callout is-success'; n.innerHTML = `<b>Best possible</b>You pay ${money(extra)} over the real rate and keep ${money(worst - you)} that the default choices would have cost.`; }
-  else { n.className = 'callout ' + (you >= worst - 1 ? 'is-danger' : 'is-warm'); n.innerHTML = `<b>${money(extra)} in avoidable costs</b>` + [s.dcc === 'home' ? 'Paying in your home currency is the biggest leak: switch it and watch the bar.' : '', s.dcc === 'local' && s.card === 'reg' ? `The ${R.fx}% foreign fee${R.feeTax ? ' plus GST' : ''} applies to everything you buy.` : '', s.cash === 'credit' ? 'Cash from a credit card adds a withdrawal fee and interest from day one.' : ''].filter(Boolean).join(' '); }
+  if (you - best < 1) { n.className = 'callout is-success'; n.innerHTML = `<b>Best possible</b>You pay ${money(extra)} over the real rate and keep ${money(worst - you)} that the worst combination would have cost.`; }
+  else { n.className = 'callout ' + (you >= worst - 1 ? 'is-danger' : 'is-warm'); n.innerHTML = `<b>${money(you - best)} in avoidable costs</b>` + [s.dcc === 'home' ? 'Paying in your home currency is the biggest leak: switch it and watch the bar.' : '', s.dcc === 'local' && s.card === 'reg' ? `The ${R.fx}% foreign fee${R.feeTax ? ' plus GST' : ''} applies to everything you buy.` : '', s.cash === 'credit' ? 'Cash from a credit card adds a withdrawal fee and interest from day one.' : ''].filter(Boolean).join(' '); }
 }
 spend.addEventListener('input', trip);
 $('#dests').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; s.dest = ALL[+b.dataset.i]; $$('#dests .tile').forEach(x => x.classList.toggle('on', x === b)); DCC.playClick(); trip(); });

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXII. Graduation | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/22-graduation.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .dip { background: var(--white); border: 3px double var(--ink); border-radius: var(--r-md); padding: clamp(24px, 6vw, 60px) clamp(18px, 5vw, 56px); text-align: center; position: relative; box-shadow: var(--shadow-lift); animation: rise .8s var(--ease-out); }
@@ -58,7 +61,7 @@ const QS = [
     pick({ in: 'No late fee or bureau report until the payment is more than three days overdue', us: 'Apply a penalty APR of around 30% to your balance', uk: '£12', au: 'Your interest-free days on new purchases' }),
     pick({ in: ['A late fee applies from the first minute', 'The card is cancelled'], us: ['Nothing beyond the late fee', 'Close the account without notice and keep your payments'], uk: ['£35', '5% of the balance'], au: ['Nothing, interest only applies to the old balance', 'Your credit limit'] }),
     pick({ in: 'The three-day buffer came in with RBI’s 2022 card directions. Interest still runs from the due date.', us: 'Six on-time payments in a row oblige the issuer to review it.', uk: 'Plus interest on the balance and a marker on your credit file.', au: 'Until a statement is paid in full, new purchases accrue interest from the day you make them.' })),
-  q(8, 'Which habit moves a credit score the most?', 'Paying on time, every time', ['Earning a higher salary', 'Checking your score often'], 'Payment history outweighs everything else. Income is not on a credit report at all, and checking your own file costs nothing.'),
+  q(8, 'Which habit moves a credit score the most?', 'Paying on time, every time', ['Earning a higher salary', 'Checking your score often'], 'Payment history outweighs everything else. Income is not part of the score, and checking your own file costs nothing.'),
   q(10, `A caller from “${R.issuer} fraud team” knows your name and card number and asks you to ${pick({ in: 'read out the OTP you just received', us: 'read out a code and then move money with Zelle', uk: 'move your money to a safe account', au: 'read out a code and move money to a secure account' })}. You…`, 'Hang up and call the number on the back of your card', ['Do it: they knew your details', 'Ask them to prove who they are'], 'Knowing your details proves nothing; they leak constantly. No bank needs a code it just sent you, and no bank moves your money to keep it safe.'),
   q(12, 'A ' + money(R.a.laptop) + ' laptop you paid for by credit card never arrives and the seller has vanished. Your strongest move?', pick({ in: 'Raise a “goods not received” dispute with your card issuer', us: 'Dispute it with your issuer in writing within 60 days of the statement', uk: 'Claim from the card provider under Section 75', au: 'Ask your bank to raise a chargeback' }), ['Keep emailing the seller', 'Accept the loss: you authorised the payment'], pick({ in: 'The merchant must prove delivery. Disputes have deadlines, so do not wait.', us: 'The Fair Credit Billing Act gives you this right, and you need not pay the disputed amount meanwhile.', uk: 'Over £100, so the card provider is jointly liable with the seller.', au: 'Chargebacks have time limits; if the bank refuses, AFCA is free.' })),
   q(13, 'Abroad, the terminal offers to charge you in ' + R.homeCur + ' at a “guaranteed rate”. You choose…', 'The local currency', [R.homeCur + ': no surprises', 'It makes no difference'], 'That offer is dynamic currency conversion: the terminal’s rate is typically 3–8% worse than your bank’s.'),
@@ -69,7 +72,7 @@ function diploma(s, n, again) {
   const done = chapters.filter(c => isDone(c.n)).length, missed = QS.filter((x, i) => marks[i] === false), name = store.get('name', '');
   const line = s === n ? 'A perfect paper. You understand how this works better than most people who have carried a card for twenty years.' : s >= n * .75 ? 'A strong pass. You have a working command of the mechanics, the costs and the traps.' : s >= n * .5 ? 'A pass. The foundations are in place; the chapters below are worth another visit.' : 'Not this time, and that is fine. The chapters below are where to go back to. It sticks better the second time.';
   $('#game').innerHTML = `<div class="dip"><div class="eyebrow c-gold">${s >= n * .5 ? 'Certified' : 'Attended'}</div><h2>Diploma in <em>Card Literacy</em></h2><p class="muted">awarded to</p>
-    <input id="nm" placeholder="type your name" value="${name.replace(/"/g, '&quot;')}" aria-label="Your name" maxlength="40">
+    <input id="nm" placeholder="type your name" value="${name.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" aria-label="Your name" maxlength="40">
     <p class="muted" style="margin-top:16px">${R.flag} ${R.name} edition</p><div class="score">${s} / ${n}</div><p style="max-width:48ch;margin:12px auto 0">${line}</p>
     <div class="seal">DECODING · CREDIT CARDS · ${new Date().toLocaleDateString(R.locale, { month: 'long', year: 'numeric' }).toUpperCase()}</div>
     <p class="small faint" style="margin-top:14px">${done} of ${chapters.length} chapters completed on this device</p>

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXX. The Chargeback Machine | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/30-chargeback-machine.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .case-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
@@ -83,7 +86,7 @@ const fee = pick({ in: 750, us: 25, uk: 20, au: 30 }), arb = pick({ in: 45000, u
 const CASES = [
   { icon: '🎧', title: 'Order #4471, headphones', amt: Math.round(L * .3), reason: 'Fraud, “I did not make this purchase”',
     evid: [['y', 'Delivered to the address on the account, signed for'], ['y', 'Same device and IP address as two earlier orders that were never disputed'], ['y', 'The customer logged in and tracked the parcel'], ['n', 'No 3-D Secure on the payment']],
-    alert: 'fight', cb: 'fight', truth: 'This is <strong>friendly fraud</strong>: a real customer who forgot the purchase, did not recognise the name on the statement, or is trying it on. Network rules now accept “compelling evidence”, two prior undisputed purchases from the same device and address, to overturn a fraud claim.',
+    alert: 'fight', cb: 'fight', truth: 'This is <strong>friendly fraud</strong>: a real customer who forgot the purchase, did not recognise the name on the statement, or is trying it on. Network rules now accept “compelling evidence”, to overturn a fraud claim. Visa’s version needs two earlier undisputed purchases, at least 120 days old, that share details such as the device or IP address.',
     won: true },
   { icon: '💻', title: 'Order #4502, a laptop', amt: L, reason: 'Fraud, “My card details were stolen”',
     evid: [['n', 'Shipped to a freight-forwarding address never used before'], ['n', 'First order from this account, created ten minutes earlier'], ['n', 'No 3-D Secure, so no liability shift'], ['y', 'Security code matched']],
@@ -131,8 +134,8 @@ $('#game').addEventListener('click', e => { const b = e.target.closest('[data-a]
 function end() {
   const net = results.reduce((a, r) => a + r.net, 0), cbs = results.filter(r => r.cb).length, good = results.filter(r => r.good).length, pct = cbs / 3 * 100;
   $('#game').innerHTML = `<div style="text-align:center"><h3 class="h2">${good} of 3 <em>handled well</em>.</h3><p class="lede" style="margin-inline:auto">Net result across the three orders: <strong>${sgn(net)}</strong>. Played perfectly, defend the first, refund the other two at the alert, it is ${sgn(CASES[0].amt - fee - Math.round(fee * .8))}.</p></div>
-    <div class="panel" style="margin-top:20px"><div class="row row--between"><b>Your dispute ratio this month</b><span class="mono">${cbs} chargeback${cbs === 1 ? '' : 's'} on 200 orders · ${(cbs / 200 * 100).toFixed(1)}%</span></div><div class="ratio"><i style="left:${Math.min(98, cbs / 200 * 100 / 1.5 * 60)}%"></i><b>monitoring threshold ≈ 0.9–1.5%</b></div>
-    <p class="small muted" style="margin-top:30px">Networks track every merchant’s disputes and fraud as a share of sales. Cross the threshold and you enter a monitoring programme with monthly fines; stay there and you lose the right to accept cards. Winning a chargeback does not remove it from the count, only preventing it does.</p></div>
+    <div class="panel" style="margin-top:20px"><div class="row row--between"><b>Your dispute ratio this month</b><span class="mono">${cbs} chargeback${cbs === 1 ? '' : 's'} on 200 orders · ${(cbs / 200 * 100).toFixed(1)}%</span></div><div class="ratio"><i style="left:${Math.min(98, cbs / 200 * 100 / 1.5 * 60)}%"></i><b>monitoring threshold ≈ 1.5%</b></div>
+    <p class="small muted" style="margin-top:30px">Networks track disputes and fraud as a share of transactions. As of 2026 Visa’s line in the US, Canada, EU and Asia-Pacific is 1.5% and at least 1,500 cases a month; Mastercard’s starts at 1.5% and 100 chargebacks. India has its own timetable. A shop this small is under the count, but its acquirer will still act. Cross the line and fees follow; stay there and you can lose the right to accept cards. Winning a chargeback does not normally remove it from the count; resolving it before it is filed does.</p></div>
     <div class="row" style="justify-content:center;margin-top:18px"><button class="btn btn--outline" data-a="again">↻ Run the month again</button></div>`;
   if (good === 3) DCC.burstConfetti(); DCC.playSuccess(); DCC.markDone();
 }
@@ -144,7 +147,7 @@ $('#fam').innerHTML = [
   ['Processing errors', 'Duplicate charges, wrong amounts, wrong currency, a refund processed as a sale, a transaction presented too late. Mechanical mistakes with mechanical remedies.'],
   ['Consumer disputes', 'Goods not received, not as described, cancelled subscriptions, refunds not processed. The cardholder took part but is unhappy. Evidence decides these: delivery proof, the published policy, the correspondence.'],
   [pick({ in: 'In India', us: 'In the US', uk: 'In the UK and EU', au: 'In Australia' }), pick({
-    in: 'RBI’s customer-protection rules sit on top of the network process: the issuer must credit the customer within 10 working days of a reported unauthorised transaction and resolve it within 90, regardless of how the chargeback itself is going. UPI has its own separate dispute system run by NPCI.',
+    in: 'RBI’s customer-protection rules sit on top of the network process: for transactions from 1 January 2027 a credit card issuer must give a provisional credit within 5 calendar days of a fraud report and decide within 45 days, or 60 if cross-border (10 working days and 90 days before that), regardless of how the chargeback itself is going. UPI has its own separate dispute system run by NPCI.',
     us: 'The Fair Credit Billing Act gives cardholders a statutory right alongside the network rules, which is one reason US dispute volumes are the highest in the world. Regulation E gives similar, weaker rights for debit.',
     uk: 'Section 75 is separate from chargeback and can be claimed directly against the card issuer for purchases over £100: the issuer may then recover from the merchant through the chargeback process, but its liability to the customer does not depend on winning.',
     au: 'The ePayments Code and the banking code oblige banks to use chargeback rights where they exist, and AFCA can review a bank’s handling of a dispute.' })]

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XIV. Managing Like a Pro | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/14-management.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .hud { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 5; display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; background: var(--ink); color: var(--cream); border-radius: var(--r-md); padding: 12px 16px; box-shadow: var(--shadow-lift); margin-bottom: 20px; }
@@ -70,7 +73,7 @@ const M = [
   { sub: 'Holiday', ev: [['✈️', `A week in ${R.abroad}`, 'Hotels, food, everything', trip], ['🏨', 'Hotel checkout', `“Shall I charge that in ${R.homeCur} for you?”`, 0]], q: `The receptionist is holding the terminal. The total is ${m(trip * .5)} worth of ${R.abroadCur}.`,
     a: [[`“${R.abroadCur}, please.”`, 'local currency', 0, 0, `Your bank converts at the network rate plus its ${R.fx}% fee. You avoided the hotel’s own exchange rate.`], [`“Yes, ${R.homeCur} is fine.”`, 'it sounds safer', 0, -trip * .5 * .04, `Dynamic currency conversion, roughly ${m(trip * .5 * .04)} more than letting your own bank convert. Chapter XIII.`]] },
   { sub: 'Something is wrong', ev: [['🚨', `A charge of ${m(fraud)}`, 'A merchant you have never heard of, in another country', fraud]], q: 'You notice it while scrolling the app on the sofa.',
-    a: [['Lock the card and report it now', 'two minutes in the app', 0, 0, `${R.lostRule}. The charge is reversed and a new card is on its way.`], ['Wait and see if it corrects itself', 'probably a pending hold', -6, -fraud * .3, 'Two more charges follow. Late reporting weakens your position' + pick({ in: ': after three working days your liability is no longer zero.', us: ' and drags out the dispute.', uk: ' and drags out the dispute.', au: ', unreasonable delay can make you partly liable.' })], ['Email the merchant', 'ask them to refund it', -4, -fraud * .2, 'You have just confirmed a live card to a fraudster, and lost a day. Unknown charge means issuer first, always.']] },
+    a: [['Lock the card and report it now', 'two minutes in the app', 0, 0, `${R.lostRule}. The charge is reversed and a new card is on its way.`], ['Wait and see if it corrects itself', 'probably a pending hold', -6, -fraud * .3, 'Two more charges follow. Late reporting weakens your position' + pick({ in: ': once the reporting window closes (three working days, or five calendar days from January 2027) your liability is no longer guaranteed to be zero.', us: ' and drags out the dispute.', uk: ' and drags out the dispute.', au: ', unreasonable delay can make you partly liable.' })], ['Email the merchant', 'ask them to refund it', -4, -fraud * .2, 'You have just confirmed a live card to a fraudster, and lost a day. Unknown charge means issuer first, always.']] },
   { sub: 'A pay rise', ev: [['💼', 'New job', 'Income up by a fifth', 0], ['🎯', '“You’re pre-approved!”', 'Three offers for premium cards this week', 0]], q: 'More income, and the bank has noticed. What do you do with your credit?',
     a: [['Update your income and ask for a limit increase', 'on the card you have', 5, 0, 'Lower utilisation and no new account. ' + pick({ in: 'Banks usually do this from their own records, without a fresh bureau enquiry.', us: 'Ask whether it will be a soft or hard pull first, many issuers do this with a soft pull.', uk: 'Lenders must check affordability; it may leave a search on your file, so ask first.', au: 'You have to ask: banks cannot offer limit increases unprompted, and they will reassess your finances.' })], ['Take one premium card', 'for the perks', -6, -fee, `A hard enquiry and a younger average account age, a small dip for a few months, plus a ${m(fee)} fee you now need to earn back.`], ['Take all three', 'more limit is better', -22, -fee * 3, 'Three applications in a week reads as distress, and the fees triple. Space new cards at least six months apart.']] },
   { sub: 'Renewal', ev: [['📅', `Annual fee: ${m(fee)}`, 'Posts in two weeks', fee], ['🎁', 'Points', 'A year’s worth, unused', 0]], q: 'The card has been fine. The fee notice arrives.',

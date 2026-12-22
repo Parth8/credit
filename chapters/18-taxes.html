@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XVIII. Taxes &amp; Your Card | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/18-taxes.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .tcs-vis { position: relative; height: 22px; background: var(--parchment); border-radius: 11px; overflow: hidden; margin-block: 18px 6px; }
@@ -52,7 +55,7 @@
       <div class="bigv" id="tcs"></div>
       <div class="tcs-vis"><i id="tcs-fill"></i><b style="left:33.33%"></b></div>
       <div class="callout" id="tcs-note" style="margin-top:14px"></div>
-      <p class="small faint" style="margin-top:12px">Rules for FY 2026–27 as understood in November 2026: ₹10 lakh threshold per person per year; 20% above it for most purposes, 2% for education and medical treatment, nil for education funded by a loan. Overseas tour packages have their own rate. Confirm with your bank before a large remittance.</p>
+      <p class="small faint" style="margin-top:12px">Rules for FY 2026–27 as understood in November 2026: ₹10 lakh threshold per person per year; 20% above it for most purposes, 2% for education and medical treatment, nil for education funded by a loan. Overseas tour packages are charged 2% from the first rupee. Confirm with your bank before a large remittance.</p>
     </div>
   </div>
 </section>
@@ -80,7 +83,7 @@ const Q = pick({
        ['Every fee on my card statement carries 18% GST.', true, 'Annual fee, late fee, interest, forex markup, EMI processing: all attract 18% GST. If a fee is reversed, ask for the GST on it to be reversed too.'],
        ['Cashback and reward points are taxable income.', false, 'For personal cards they are treated as a discount on what you bought, not income. (Rewards earned on business spending that you claimed as an expense are a question for your CA.)'],
        ['The income-tax department can see large card payments.', true, 'Banks report card bill payments of ₹10 lakh or more in a year (₹1 lakh or more in cash) in the Statement of Financial Transactions. It appears in your AIS. It is reporting, not a tax, but it should be explainable by your income.'],
-       ['TCS that has been collected is money lost.', false, 'It is an advance tax credit against your PAN. It shows in Form 26AS and is adjusted or refunded when you file your return. You lose it only if you do not file.']],
+       ['TCS that has been collected is money lost.', false, 'It is an advance tax credit against your PAN. It shows in your annual tax statement (Form 26AS, now Form 168 for tax year 2026–27 onwards) and is adjusted or refunded when you file your return. You lose it only if you do not file.']],
   us: [['Cashback from spending on my card is taxable income.', false, 'The IRS treats rewards earned by spending as a rebate, a reduction in the price you paid, not income.'],
        ['A bank bonus I get without having to spend anything can be taxable.', true, 'A reward that is not tied to a purchase, a bonus for opening an account, or a referral bonus, is income, and the issuer may send a 1099-INT or 1099-MISC.'],
        ['I can deduct the interest on my personal credit card.', false, 'Personal credit-card interest has not been deductible since the 1980s. Interest on genuine business expenses is.'],
@@ -95,7 +98,7 @@ const Q = pick({
        ['Points earned on business spending can never have tax consequences.', false, 'Usually they do not, but the ATO has said points received under an arrangement tied to business activity, in large volumes, can be assessable or attract FBT. Unusual, but real.'],
        ['Card interest can be deductible if the card was used for investment or business costs.', true, 'Interest is deductible to the extent the borrowing paid for income-producing expenses. Mixed personal and business use on one card makes the apportionment painful: keep them separate.'],
        ['There is GST on my card’s interest and annual fee.', false, 'Credit is an input-taxed financial supply: no GST on interest or the annual fee.'],
-       ['Paying the ATO by credit card costs extra.', true, 'A card payment fee applies (under 1% for Visa and Mastercard, more for Amex). It can be deductible for a business.']]
+       ['I will always be able to pay the ATO directly by credit card.', false, 'Card surcharges ended on 1 October 2026, so the ATO can no longer pass its card fee on to you, and it plans to stop taking credit cards directly after 30 June 2027. Debit card and bank transfer remain. Third-party services that accept credit cards will continue, so check what they charge.']]
 });
 DCC.quiz($('#game'), { label: 'Statement', items: Q.map(([q, ok, why]) => ({ title: `“${q}”`, opts: [{ t: 'True', ok, why }, { t: 'False', ok: !ok, why }], yes: 'Correct.', no: 'The other one.' })),
   onEnd(s, n, again) { $('#game').innerHTML = `<div style="text-align:center"><h3 class="h3">${s} of ${n} <em>correct</em>.</h3><p class="lede" style="margin-inline:auto">${s === n ? 'You know more about this than most people who give advice on it.' : 'These catch nearly everyone, the myths are repeated far more often than the rules.'}</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn btn--outline" id="again">↻ Again</button></div></div>`; $('#again').onclick = again; DCC.playSuccess(); DCC.markDone(); } });
@@ -117,7 +120,7 @@ if (rid === 'in') {
 $('#facts').innerHTML = pick({
   in: [['GST on everything the bank charges', 'A ₹1,500 annual fee is ₹1,770. Interest of ₹1,000 is ₹1,180. It is the reason carrying a balance in India costs noticeably more than the headline rate.'], ['Reporting, not taxing', 'Card payments of ₹10 lakh or more a year are reported by the bank and appear in your Annual Information Statement. Spending far beyond your declared income invites a query.'], ['Paying other people’s bills', 'Letting friends use your card for points makes their spending look like yours in the tax records. Repayments to you can look like unexplained income.'], ['Business use', 'If you freelance or run a business, card statements are your cleanest expense record, and GST input credit needs a proper tax invoice in the business’s name, not just a card slip. Use a separate card.']],
   us: [['Sales tax is part of the purchase', 'It is charged by the merchant and simply included in what goes on the card. Rewards are earned on the full amount including tax.'], ['Business cards and deductions', 'Interest, annual fees and purchases for a business are deductible business expenses. Keep business and personal spending on separate cards; mixed statements are what audits pick apart.'], ['Forgiven debt', 'A settlement that writes off $600 or more usually produces a 1099-C. Budget for the tax before agreeing a settlement.'], ['HSA and FSA cards', 'These debit cards spend pre-tax money and only on eligible medical costs. Keep receipts: the administrator can ask you to substantiate.']],
-  uk: [['Almost nothing to declare', 'For an employee using a personal card, there is no tax angle at all: no VAT on fees, no tax on cashback, no relief on interest.'], ['Self-employed', 'Business purchases on a card are allowable expenses when they are wholly and exclusively for the business; so are the interest and fees on them. Making Tax Digital now requires digital records: a separate card helps.'], ['VAT on what you buy', 'VAT is in the price of the goods, not a card matter. A VAT-registered business needs a VAT invoice to reclaim it; a card receipt alone is not enough above £25.'], ['Elsewhere in EMEA', 'The pattern is similar across the EU: credit is VAT-exempt and personal rewards are untaxed. In the UAE, 5% VAT does apply to card fees.']],
+  uk: [['Almost nothing to declare', 'For an employee using a personal card, there is no tax angle at all: no VAT on fees, no tax on cashback, no relief on interest.'], ['Self-employed', 'Business purchases on a card are allowable expenses when they are wholly and exclusively for the business; so are the interest and fees on them. Since April 2026 Making Tax Digital requires digital records if your self-employment and property income is over £50,000, and the threshold is due to fall: a separate card helps.'], ['VAT on what you buy', 'VAT is in the price of the goods, not a card matter. A VAT-registered business needs a VAT invoice to reclaim it; a card slip alone is not normally enough.'], ['Elsewhere in EMEA', 'The pattern is similar across the EU: credit is VAT-exempt and personal rewards are untaxed. In the UAE, 5% VAT does apply to card fees.']],
   au: [['No GST on credit', 'Interest and annual fees are input-taxed, so there is no GST in them and nothing to claim back.'], ['Deductible interest', 'Card interest is deductible only to the extent the card paid for income-producing costs. One card for work, one for everything else.'], ['Salary-packaged and corporate cards', 'Personal spending on an employer’s card can create a fringe-benefits-tax issue for the employer, and points earned may belong to them under company policy.'], ['Receipts', 'The ATO accepts card statements as evidence of payment, but you still need a record showing what was bought. myDeductions in the ATO app does the job.']]
 }).map(([h, p]) => `<details class="fold"><summary><span class="h4">${h}</span></summary><div class="fold-body"><p>${p}</p></div></details>`).join('');
 }

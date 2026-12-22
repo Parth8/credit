@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>V. The Billing Cycle | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/05-the-billing-cycle.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(3px, .8vw, 6px); }
@@ -118,8 +121,8 @@ const PAY = {
       in: 'Paying less than the full amount cancels the interest-free period. Interest (about ' + R.apr + '% a year, plus 18% GST) is charged on <strong>each purchase from the day you made it</strong>, and every new purchase starts accruing immediately until the whole balance is cleared.',
       us: 'Pay less than the full statement balance and you lose the grace period. Interest accrues daily on the average daily balance, <strong>new purchases start accruing from the day you make them</strong>, and you need to pay in full, often two months running, to get the grace period back. That lingering charge is called trailing interest.',
       uk: 'Pay less than the full balance and interest is charged on the whole statement, usually backdated to each transaction date, and new purchases accrue from day one. On a 0% promotional deal, the minimum is fine, but missing even one payment usually ends the 0% rate.',
-      au: 'Pay less than the closing balance and you lose your interest-free days: interest is charged on purchases back to the day you made them, and new purchases accrue immediately until you pay a statement in full.' })],
-  late: ['is-danger', 'Now it gets expensive', [['Late fee', pick({ in: 'up to ' + money(1300) + ' + 18% GST', us: 'about ' + money(32), uk: money(12), au: 'about ' + money(25) }), 1], ['Interest', 'on the whole balance', 1], ['Credit report', pick({ in: 'if more than 3 days late', us: 'once 30 days late', uk: 'missed payment marker', au: 'once 14 days late' }), 1]],
+      au: 'Pay less than the closing balance and you lose your interest-free days: the unpaid balance starts to accrue interest and new purchases accrue from day one until you pay a statement in full. Since 2019 the bank may not go back and charge interest for days that were already interest-free.' })],
+  late: ['is-danger', 'Now it gets expensive', [['Late fee', pick({ in: 'up to ' + money(1300) + ' + 18% GST', us: 'about ' + money(30), uk: money(12), au: 'about ' + money(25) }), 1], ['Interest', 'on the whole balance', 1], ['Credit report', pick({ in: 'if more than 3 days late', us: 'once 30 days late', uk: 'missed payment marker', au: 'once 14 days late' }), 1]],
     pick({
       in: 'RBI rules give you a three-day buffer: the bank can charge a late fee and report you to the bureaus only if the payment is <strong>more than three days</strong> past the due date, and the fee is charged on the unpaid amount, not the total. After that the fee, interest and a mark on your CIBIL report all arrive together.',
       us: 'The late fee is charged straight away. At 30 days late the issuer reports it to the bureaus, where it stays for <strong>seven years</strong>. At 60 days late the issuer may impose a <strong>penalty APR</strong> near 30% on your balance.',

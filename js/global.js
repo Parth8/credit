@@ -5,8 +5,12 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // own-property lookup: ids arrive from URLs and localStorage, so 'constructor' or '__proto__' must miss
+  const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : undefined;
+  const kind = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
   const store = {
-    get(k, d) { try { const v = localStorage.getItem('dcc.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    // a stored value of a different type than the default (corrupt or tampered) falls back to the default
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem('dcc.' + k)); return v === null || (d != null && kind(v) !== kind(d)) ? d : v; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('dcc.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
   };
 
@@ -56,7 +60,7 @@
   function roman(n) { const m = [[40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of m) while (n >= v) { s += r; n -= v; } return s; }
 
   const chN = parseInt(document.body.dataset.ch || '0', 10);
-  const base = chN ? '../' : '';
+  const base = document.body.dataset.base || (chN ? '../' : '');
   const href = c => `${base}chapters/${c.slug}.html`;
 
   // ---------- region ----------
@@ -73,8 +77,8 @@
   const urlR = new URLSearchParams(location.search).get('r');
   let stored = store.get('region', null);
   let guessed = false;
-  let rid = REG[urlR] ? urlR : REG[stored] ? stored : (guessed = true, guessRegion());
-  if (REG[urlR]) store.set('region', urlR);
+  let rid = own(REG, urlR) ? urlR : own(REG, stored) ? stored : (guessed = true, guessRegion());
+  if (own(REG, urlR)) store.set('region', urlR);
   const R = REG[rid];
   document.documentElement.dataset.edition = rid;
 
@@ -83,10 +87,10 @@
   const money = (n, dec) => (n < 0 ? '−' : '') + R.cur + (dec ? nf2 : nf).format(Math.abs(n));
   const num = n => nf.format(n);
   // {issuer} → region value, {$debt} → formatted amount from R.a
-  const t = s => String(s).replace(/\{(\$?)([a-zA-Z_]+)\}/g, (m, d, k) => d ? (k in R.a ? money(R.a[k]) : m) : (k in R ? R[k] : m));
+  const t = s => String(s).replace(/\{(\$?)([a-zA-Z_]+)\}/g, (m, d, k) => d ? (Object.hasOwn(R.a, k) ? money(R.a[k]) : m) : (Object.hasOwn(R, k) ? R[k] : m));
   const pick = v => (v && typeof v === 'object' && !Array.isArray(v) && ('in' in v || 'us' in v || 'uk' in v || 'au' in v)) ? (v[rid] ?? (rid === 'in' ? v.in : v.us) ?? v.in ?? v.us) : v;
   function setRegion(id) {
-    if (!REG[id]) return;
+    if (!own(REG, id)) return;
     store.set('region', id);
     const u = new URL(location.href); u.searchParams.delete('r');
     if (id === rid && !urlR) { closeSheets(); return; }
@@ -114,12 +118,12 @@
   const readSet = new Set(store.get('read', []));
   const item = id => {
     if (/^ch\d+$/.test(id)) { const c = CH[+id.slice(2) - 1]; return c && { id, type: 'lab', title: c.title, desc: c.desc, mins: c.mins, domain: CAT.labDomain[c.n], href: href(c), n: c.n }; }
-    const g = CAT.guides[id]; return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
+    const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
   };
   const allItems = () => [...CH.map(c => item('ch' + c.n)), ...Object.keys(CAT.guides).map(item)];
   const itemDone = id => /^ch\d+$/.test(id) ? doneSet.has(+id.slice(2)) : readSet.has(id);
   function markRead(id) { if (readSet.has(id)) return; readSet.add(id); store.set('read', [...readSet]); }
-  const track = id => { const t = CAT.tracks[id]; return t && { id, icon: t[0], title: t[1], who: t[2], items: t[3].map(item).filter(Boolean) }; };
+  const track = id => { const t = own(CAT.tracks, id); return t && { id, icon: t[0], title: t[1], who: t[2], items: t[3].map(item).filter(Boolean) }; };
   const setTrack = id => store.set('track', id || null);
   // "next in track" block for the bottom of a lab or guide
   function trackNav(curId) {
@@ -127,7 +131,7 @@
     const i = tr.items.findIndex(x => x.id === curId); if (i < 0) return '';
     const nx = tr.items[i + 1], done = tr.items.filter(x => itemDone(x.id)).length;
     return `<div class="track-next"><div><span class="mono">${tr.icon} TRACK · ${tr.title.toUpperCase()} · STEP ${i + 1} OF ${tr.items.length}</span><div class="meter"><i style="width:${done / tr.items.length * 100}%"></i></div></div>
-      <div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Next: ${nx.title} →</a>` : `<a class="btn btn--primary" href="${base}track.html?t=${tr.id}">Track complete ✓</a>`}<a class="btn btn--ghost btn--sm" href="${base}track.html?t=${tr.id}">Track overview</a></div></div>`;
+      <div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Next: ${nx.title} →</a>` : `<a class="btn btn--primary" href="${base}tracks.html?t=${tr.id}">Track complete ✓</a>`}<a class="btn btn--ghost btn--sm" href="${base}tracks.html?t=${tr.id}">Track overview</a></div></div>`;
   }
 
   // ---------- sound + haptics ----------

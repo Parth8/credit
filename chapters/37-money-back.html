@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXXVII. Get Your Money Back | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/37-money-back.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 8px; margin-top: 8px; }
@@ -97,13 +100,13 @@ const L = {
 if (rid === 'uk') { L.cc.fa = 3; L.cc.bu = 3; }
 const LV = [['Little or none', 'var(--danger)'], ['Weak', 'var(--warm)'], ['Partial', 'var(--gold)'], ['Strong', 'var(--success)']];
 const DL = { // deadlines and rules by method family
-  card: pick({ in: 'Report unauthorised use within <strong>3 working days</strong> for zero liability. Disputes about goods: within the network window, usually about 120 days.', us: 'Credit card: write to the issuer within <strong>60 days</strong> of the statement (Fair Credit Billing Act). Debit card: report within <strong>2 business days</strong> of noticing to cap loss at $50. Network windows are about 120 days.', uk: 'Unauthorised: up to <strong>13 months</strong>, but report at once. Chargeback: about 120 days. Credit card purchases of £100–£30,000: <strong>Section 75</strong>, up to 6 years.', au: 'Report unauthorised use immediately. Chargebacks: usually within about 120 days.' }),
-  push: pick({ in: 'Call <strong>1930</strong> or file at cybercrime.gov.in within the first hours, and tell your bank. RBI’s small-value fraud compensation needs reporting within days.', us: 'Call your bank the same day to request a recall. There is no legal right to reverse an authorised transfer.', uk: 'Tell your bank at once. Scam (APP) claims can be made up to <strong>13 months</strong> later; reimbursement is due within 5 business days.', au: 'Tell your bank at once. For a mistaken payment, reporting within <strong>10 business days</strong> gives the best chance of return.' }),
+  card: pick({ in: 'Report unauthorised use the same day: the zero-liability window is <strong>5 calendar days</strong> for transactions from 1 January 2027 (3 working days for earlier ones). Disputes about goods: within the network window, usually about 120 days.', us: 'Credit card: write to the issuer within <strong>60 days</strong> of the statement (Fair Credit Billing Act). Debit card: report a lost or stolen card within <strong>2 business days</strong> of noticing to cap your loss at $50, and any unauthorised charge within <strong>60 days</strong> of the statement, after which later losses can be unlimited. Network windows are about 120 days.', uk: 'Unauthorised: up to <strong>13 months</strong>, but report at once. Chargeback: about 120 days. Credit card purchases over £100 and up to £30,000: <strong>Section 75</strong>, generally up to 6 years (5 in Scotland).', au: 'Report unauthorised use immediately. Chargebacks: usually within about 120 days.' }),
+  push: pick({ in: 'Call <strong>1930</strong> or file at cybercrime.gov.in within the first hours, and tell your bank. RBI’s small-value fraud compensation (fraud from 1 January 2027, loss up to ₹50,000) needs a report to <strong>both</strong> 1930 and your bank within <strong>5 calendar days</strong>.', us: 'Call your bank the same day to request a recall. There is no legal right to reverse an authorised transfer.', uk: 'Tell your bank at once. Scam (APP) claims can be made up to <strong>13 months</strong> later; reimbursement is due within 5 business days.', au: 'Tell your bank at once. For a mistaken payment, reporting within <strong>10 business days</strong> gives the best chance of return.' }),
   dd: pick({ in: 'Ask your bank to revoke the mandate and dispute unauthorised debits immediately.', us: 'Tell your bank within <strong>60 days</strong> of the statement for unauthorised ACH debits. You can stop future debits with 3 business days’ notice.', uk: 'Under the <strong>Direct Debit Guarantee</strong>, an immediate refund from your bank for any payment taken in error. No time limit.', au: 'Your bank must act on a request to stop a direct debit. PayTo agreements can be paused or cancelled in your banking app.' })
 };
 function first(m, p) {
-  if (m === 'ca' || m === 'gc') return [p === 'un' && m === 'gc' ? 'Contact the card issuer with the receipt: registered cards can sometimes be frozen.' : 'Go to the seller in writing, quoting your consumer rights.', 'Report scams to the police and, for gift cards, the brand that issued them, immediately: occasionally the balance can be frozen.'];
-  if (p === 'un') return [m === 'bt' || m === 'ip' ? 'Call your bank now: a payment you did not make yourself is unauthorised, and the bank is liable.' : 'Lock the card or account in the app, then report it as unauthorised.', 'Change passwords and check for other payments.'];
+  if (m === 'ca' || m === 'gc') return [p === 'un' || p === 'sc' ? (m === 'gc' ? 'Contact the gift card brand, or the crypto exchange you used, now with the receipt: a balance can sometimes be frozen.' : 'Stop all contact and report it to the police now. If you posted the cash, ask the courier to stop the parcel.') : 'Go to the seller in writing, quoting your consumer rights.', 'Report scams to the police and, for gift cards, the brand that issued them, immediately: occasionally the balance can be frozen.'];
+  if (p === 'un') return [m === 'bt' || m === 'ip' ? 'Call your bank now: a payment you did not make yourself is unauthorised, and the bank is usually liable if you report it in time.' : 'Lock the card or account in the app, then report it as unauthorised.', 'Change passwords and check for other payments.'];
   if (p === 'sc') return [m === 'cc' || m === 'dc' || m === 'bn' || m === 'wl' ? 'Report it to the provider as a scam today. If you paid a business that never delivered or misrepresented what it sold, a dispute is often still possible.' : 'Call your bank immediately and ask them to contact the receiving bank to freeze the funds.', pick({ in: 'Report on 1930 or cybercrime.gov.in.', us: 'Report at reportfraud.ftc.gov and ic3.gov.', uk: 'Report to Report Fraud, and ask your bank about APP reimbursement.', au: 'Report to Scamwatch and ReportCyber.' })];
   if (m === 'bt' || m === 'ip') return ['Go to the seller in writing and quote your consumer rights. Your bank cannot reverse it.', 'If the seller has vanished, report it as possible fraud: some sellers are scams.'];
   return ['Write to the seller first, with a clear deadline. Keep the reply, or the silence.', `Then raise a dispute with your ${m === 'dd' ? 'bank' : 'card or payment provider'}, naming the reason: ${{ nd: 'not received', fa: 'not as described', su: 'cancelled recurring payment', bu: 'not received (merchant insolvent)' }[p]}.`];
@@ -115,7 +118,7 @@ function out() {
   const lv = L[pm][pb], fam = ['cc', 'dc', 'wl', 'bn'].includes(pm) ? 'card' : pm === 'dd' ? 'dd' : ['bt', 'ip'].includes(pm) ? 'push' : null, f = first(pm, pb);
   const mN = M.find(x => x[0] === pm)[2], pN = P.find(x => x[0] === pb)[2];
   let extra = '';
-  if (pm === 'cc' && rid === 'uk' && ['nd', 'fa', 'bu'].includes(pb)) extra = '<p class="small" style="margin-top:8px"><strong>Section 75</strong> makes the card provider jointly liable for purchases of £100–£30,000, even if you paid only the deposit by card.</p>';
+  if (pm === 'cc' && rid === 'uk' && ['nd', 'fa', 'bu'].includes(pb)) extra = '<p class="small" style="margin-top:8px"><strong>Section 75</strong> makes the card provider jointly liable for purchases over £100 and up to £30,000, even if you paid only the deposit by card.</p>';
   if (pm === 'wl') extra = '<p class="small" style="margin-top:8px">Wallet protection usually covers purchases from businesses, not money sent to “friends and family”. Choosing that option to save a fee removes your protection.</p>';
   if (pm === 'bn') extra = '<p class="small" style="margin-top:8px">Raise it with the pay-later provider and ask them to pause repayments while it is investigated.</p>';
   if (['nd', 'fa', 'su', 'bu'].includes(pb)) extra += '<p class="small" style="margin-top:8px">Whatever you paid with, you still have <strong>consumer-law rights against the seller</strong>. See the refunds and returns guide.</p>';

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXVIII. Tokens, Wallets &amp; 3-D Secure | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/28-tokens-3ds.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-block: 14px; }
@@ -94,7 +97,7 @@ const FLOWS = [
     { from: 0, to: 1, tag: 'token + cryptogram', title: 'Face, then tap', body: 'Your face or fingerprint unlocks the secure chip. It sends the <strong>token</strong> and a <strong>one-time cryptogram</strong> computed for this exact payment. The terminal cannot tell it from a contactless card.' },
     { from: 1, to: 2, tag: '0100', title: 'An ordinary authorisation request', body: 'The shop and its acquirer see only the token. If their systems are breached, there is no real card number to steal.' },
     { from: 2, to: 3, tag: '0100', title: 'The network swaps the token back', body: '{network} checks that this token is allowed from this kind of device, validates the cryptogram, and looks up the real card number in its vault.' },
-    { from: 3, to: 4, tag: 'real number', title: 'The issuer sees the real card', body: '{issuer} receives your actual card number plus flags saying “wallet, device-authenticated”. Because your biometrics were checked, issuers approve these more readily and without a contactless limit.' },
+    { from: 3, to: 4, tag: 'real number', title: 'The issuer sees the real card', body: '{issuer} receives your actual card number plus flags saying “wallet, device-authenticated”. Because your biometrics were checked, issuers approve these more readily and, in most countries, without the plastic card’s contactless limit.' },
     { from: 4, to: 1, tag: '00', kind: 'res', title: 'Approved', body: 'The approval travels back with the token, not the card number. The receipt shows the last four digits of the token, which is why they do not match your plastic.', lit: [1, 2, 3, 4] } ] },
   { nodes: [['🧑', 'You', 'browser'], ['🛒', 'Merchant', 'checkout'], ['🌐', R.network, 'directory'], ['🏛️', R.issuer, 'access control']], steps: [
     { from: 0, to: 1, tag: 'pay', title: 'You press Pay', body: 'The checkout collects your card and, quietly, about a hundred data points: device fingerprint, delivery address, how long you have been a customer.' },
@@ -129,15 +132,15 @@ $('#s-tok').textContent = '4539 1234 5678 7821'; $('#steal').innerHTML = '<span 
 const L = { chip: ['iss', 'The card was genuine as far as the chip could tell, so the merchant did everything right. The issuer absorbs the loss (and, for a lost or stolen card, checks whether a PIN was used).'],
   swipe: ['mer', 'The <strong>EMV liability shift</strong>: if a chip card is swiped because the terminal could not, or would not, read the chip, counterfeit fraud lands on whichever side had the weaker technology: here the merchant. It is how the networks forced terminals to upgrade.'],
   none: ['mer', 'For card-not-present payments the default is simple: the merchant accepted a card it could not see, so the merchant pays, through a fraud chargeback, and pays a chargeback fee on top.'],
-  tds: ['iss', 'The issuer authenticated the cardholder, or chose not to challenge. Either way it vouched for the payment, so a fraud chargeback is not allowed. This is the commercial reason merchants use 3-D Secure.'],
+  tds: ['iss', 'The issuer authenticated the cardholder, or chose not to challenge. Either way it vouched for the payment, so a fraud chargeback is generally not allowed. This is the commercial reason merchants use 3-D Secure.'],
   ex: ['mer', pick({ in: 'Skipping the second factor is permitted only for specific cases such as small recurring payments under an e-mandate. Where the merchant’s side takes that route, the loss stays there.', us: 'In the US most merchants skip 3-D Secure entirely to avoid losing sales to friction. They keep the liability and manage it with their own fraud tools.', uk: 'Under strong-customer-authentication rules a merchant’s acquirer may claim an exemption, low value, or low-risk analysis, to skip the challenge. Convenient, but the liability stays with the merchant’s side.', au: 'Merchants can skip the challenge on low-risk payments while their fraud rate stays under industry thresholds. If fraud occurs, it is theirs.' })] };
 function liab(k) { const [who, text] = L[k]; $$('#how button').forEach(b => b.classList.toggle('on', b.dataset.v === k)); $('#p-iss').classList.toggle('hit', who === 'iss'); $('#p-mer').classList.toggle('hit', who === 'mer');
-  $('#liab').innerHTML = `<b>${who === 'iss' ? 'Issuer liability' : 'Merchant liability'}</b>${text} <em>You, the cardholder, are refunded in every one of these cases.</em>`; }
+  $('#liab').innerHTML = `<b>${who === 'iss' ? 'Issuer liability' : 'Merchant liability'}</b>${text} <em>This is about who pays between the bank and the shop. If you did not authorise the payment you are normally refunded, but a bank may contest it if you shared a code or approved the prompt.</em>`; }
 $('#how').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { liab(b.dataset.v); DCC.playClick(); } }); liab('chip');
 
 $('#local').innerHTML = pick({
   in: [['Card-on-file tokenisation', 'Since October 2022 no merchant, gateway or aggregator may store card numbers. Saved cards are network or issuer tokens, created with your explicit consent and a second factor: one of the most complete tokenisation mandates anywhere.'], ['A second factor, nearly always', 'RBI requires an additional factor on online card payments, with narrow exceptions such as small recurring payments under an e-mandate. From April 2026 it need not be an SMS code: app approval, biometrics and passkeys qualify.'], ['Tap to pay on phones', 'Google Pay has supported tokenised tap-to-pay for some years; Apple Pay arrived in September 2026 for selected credit cards.']],
-  us: [['3-D Secure is optional', 'No law requires it, and many merchants avoid it for fear of abandoned carts. Card-not-present fraud is correspondingly the largest category, and merchants rely on their own risk scoring.'], ['Network tokens are spreading anyway', 'Large merchants and processors replace stored card numbers with network tokens because approval rates are higher, interchange can be lower, and tokens update themselves when a card is reissued.'], ['Wallets', 'Around half of in-store card payments at some large retailers are now made with a phone or watch.']],
+  us: [['3-D Secure is optional', 'No law requires it, and many merchants avoid it for fear of abandoned carts. Card-not-present fraud is correspondingly the largest category, and merchants rely on their own risk scoring.'], ['Network tokens are spreading anyway', 'Large merchants and processors replace stored card numbers with network tokens because approval rates are higher, interchange can be lower, and tokens update themselves when a card is reissued.'], ['Wallets', 'A growing share of in-store card payments is made with a phone or watch, and each one carries a device token rather than the card number.']],
   uk: [['Strong customer authentication', 'Two independent factors are required for most online payments. 3-D Secure version 2 is how it is delivered, with exemptions for low-value, recurring and demonstrably low-risk payments.'], ['Exemptions are a negotiation', 'Merchants with low fraud rates can ask to skip the challenge. Issuers can refuse and “step up” anyway. Tuning this is a specialist job at large retailers.'], ['Wallets count as authenticated', 'A phone payment already combines a device and a biometric, so it satisfies the rule on its own: one reason wallets took off quickly in Europe.']],
   au: [['A fraud-rate framework', 'An industry framework requires stronger authentication for online payments when a merchant’s or issuer’s fraud rate exceeds set thresholds, rather than mandating it across the board.'], ['Tokens and eftpos', 'eftpos runs its own token service, so Australian debit cards in wallets can still be routed down the cheaper domestic rail.'], ['Wallet share', 'Australia has one of the highest rates of phone-wallet use in the world; most in-person card payments are contactless.']]
 }).map(([h, p], i) => `<div class="panel reveal" style="--i:${i}"><h3 class="h4" style="margin-bottom:6px">${h}</h3><p class="small">${p}</p></div>`).join('');

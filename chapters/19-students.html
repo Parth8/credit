@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XIX. Your First Card, Right | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/19-students.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .pstep { display: grid; grid-template-columns: auto 1fr; gap: clamp(12px, 3vw, 28px); padding-block: 28px; border-bottom: 1px dashed var(--border-strong); }
@@ -86,7 +89,7 @@ const ROUTE = pick({
         rebuild: ['A credit-builder card', 'High APR, low limit: irrelevant if you pay in full. Get your statutory credit reports (free) and correct errors; defaults drop off after six years.'] },
   au: { student: ['A low-rate, minimum-limit card, or wait', 'You must be 18 with a regular income. Lenders must assess whether you could repay the whole limit in three years, so ask for the smallest limit on offer. A debit card is a perfectly good choice until you have steady pay.'],
         first: ['A no-annual-fee, low-rate card at a low limit', 'Ask for a limit of $1,000–$2,000 even if more is offered. Remember that any limit, used or not, reduces what a bank will lend you for a home.'],
-        rebuild: ['A basic low-limit card, after checking your file', 'Get your free reports from the three bureaus. Repayment history clears after two years and defaults after five; then a small card paid in full rebuilds it.'] }
+        rebuild: ['A basic low-limit card, after checking your file', 'Get your free reports from Equifax and Experian. Repayment history clears after two years and defaults after five; then a small card paid in full rebuilds it.'] }
 });
 $('#who').innerHTML = WHO.map(([k, l], i) => `<button data-k="${k}" class="${i === 1 ? 'on' : ''}">${l}</button>`).join('');
 const route = k => { const r = ROUTE[k]; $$('#who button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#route').innerHTML = `<div class="eyebrow c-accent">Your way in · ${R.flag} ${R.name}</div><h3 class="h3">${r[0]}</h3><p style="margin-top:10px">${r[1]}</p>`; };

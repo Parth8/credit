@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XVI. Talking to Your Bank | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/16-customer-service.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .callbar { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
@@ -138,9 +141,9 @@ $('#call').addEventListener('click', e => {
 });
 
 $('#ladder').innerHTML = pick({
-  in: [['The front line', 'Phone, chat or in-app. Get a complaint or service-request number every time.'], ['The bank’s grievance redressal officer', 'Every bank publishes an escalation matrix: nodal officer, then principal nodal officer. Write, quoting the earlier reference.'], ['The RBI Integrated Ombudsman', 'If you have no reply within 30 days, or are unhappy with it, file free at <strong>cms.rbi.org.in</strong> (within a year). The Ombudsman can award compensation, and banks are also liable to pay ₹500 a day for delays in closing a card on request.'], ['Consumer commission', 'For larger losses, the consumer disputes commissions (e-Daakhil) remain open to you.']],
+  in: [['The front line', 'Phone, chat or in-app. Get a complaint or service-request number every time.'], ['The bank’s grievance redressal officer', 'Every bank publishes an escalation matrix: nodal officer, then principal nodal officer. Write, quoting the earlier reference.'], ['The RBI Integrated Ombudsman', 'If you have no reply within 30 days, or are unhappy with it, file free at <strong>cms.rbi.org.in</strong> within the next <strong>90 days</strong>. The Ombudsman can award up to ₹30 lakh for your loss, plus up to ₹3 lakh for harassment, time and expenses, and banks are also liable to pay ₹500 a day for delays in closing a card on request.'], ['Consumer commission', 'For larger losses, the consumer disputes commissions (e-Daakhil) remain open to you.']],
   us: [['The front line', 'Phone, chat or secure message. Note the date, the name and the reference.'], ['A written dispute or the executive office', 'Billing-error rights under the Fair Credit Billing Act apply to disputes sent <strong>in writing</strong> to the address for billing inquiries. Most issuers also have an executive customer relations team.'], ['The CFPB', 'File at <strong>consumerfinance.gov/complaint</strong>. The issuer must respond, normally within 15 days, and the complaint is logged with the regulator.'], ['Your state and small claims', 'State attorneys general take banking complaints; small-claims court is an option, though most card agreements require arbitration.']],
-  uk: [['The front line', 'Phone, chat or secure message. Say the word “complaint”.'], ['The firm’s final response', 'Regulated firms have up to <strong>8 weeks</strong> to send a final response (15 days for payment-services complaints).'], ['The Financial Ombudsman Service', 'Free. Go there after the final response or after 8 weeks, and within 6 months of the final response. Its decisions bind the firm.'], ['Small claims', 'Section 75 claims can also be pursued through the county court’s small-claims track.']],
+  uk: [['The front line', 'Phone, chat or secure message. Say the word “complaint”.'], ['The firm’s final response', 'Regulated firms have up to <strong>8 weeks</strong> to send a final response (15 business days for payment-services complaints).'], ['The Financial Ombudsman Service', 'Free. Go there after the final response or after 8 weeks, and within 6 months of the final response. Its decisions bind the firm.'], ['Small claims', 'Section 75 claims can also be pursued through the county court’s small-claims track.']],
   au: [['The front line', 'Phone, chat or secure message. Ask for the complaint to be logged.'], ['Internal dispute resolution', 'The bank must respond within <strong>30 days</strong> (21 days for hardship and default-notice complaints).'], ['AFCA', 'The Australian Financial Complaints Authority is free and its decisions bind the bank. Lodge at <strong>afca.org.au</strong>, generally within two years of the bank’s final response.'], ['In New Zealand', 'The Banking Ombudsman Scheme plays the same role once the bank’s own process is exhausted.']]
 }).map(([h, p], i) => `<details class="fold" ${i ? '' : 'open'}><summary><span class="mono faint">Rung ${i + 1} · </span><span class="h4">${h}</span></summary><div class="fold-body"><p>${p}</p></div></details>`).join('');
 }

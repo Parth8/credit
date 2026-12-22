@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XII. Disputes &amp; Chargebacks | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/12-disputes.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .pbar { display: flex; gap: 6px; margin-bottom: 20px; }
@@ -66,13 +69,13 @@
 {
 const { $, $$, R, rid, t, pick } = DCC;
 $('#rights').innerHTML = pick({
-  in: [['Unauthorised use', 'RBI’s 2017 rules: <strong>zero liability</strong> if you report within 3 working days. From 4 to 7 days your loss is capped (₹10,000–₹25,000 by card type). The bank must credit the amount within 10 working days and settle the case within 90.'], ['Goods and services', 'A chargeback under Visa, Mastercard or RuPay rules, usually within 120 days of the purchase or expected delivery. This is a network rule, not a law.'], ['If the bank stalls', 'After 30 days without a satisfactory answer, complain free to the RBI Integrated Ombudsman at cms.rbi.org.in.']],
-  us: [['Unauthorised use', 'The Fair Credit Billing Act caps your liability at <strong>$50</strong>; every major network makes it zero.'], ['Billing errors and non-delivery', 'Dispute in writing within <strong>60 days</strong> of the statement that shows the charge. The issuer must acknowledge within 30 days and resolve within two billing cycles. You need not pay the disputed amount meanwhile.'], ['Poor quality', 'For purchases over $50 you may also raise “claims and defenses” against the issuer after trying the merchant in good faith. Unresolved? File with the CFPB.']],
+  in: [['Unauthorised use', 'For transactions from <strong>1 January 2027</strong>: zero liability if the bank was at fault, or if you report a third-party breach within <strong>5 calendar days</strong>. Credit cards get a provisional credit within 5 days, and the bank must decide within 45 days (60 for cross-border). Earlier transactions follow the 2017 rules: 3 working days to report, credit within 10 working days, settled within 90 days.'], ['Goods and services', 'A chargeback under Visa, Mastercard or RuPay rules, usually within 120 days of the purchase or expected delivery. This is a network rule, not a law.'], ['If the bank stalls', 'After 30 days without a satisfactory answer, complain free to the RBI Integrated Ombudsman at cms.rbi.org.in, within the next 90 days.']],
+  us: [['Unauthorised use', 'The Fair Credit Billing Act caps your liability at <strong>$50</strong>; every major network makes it zero.'], ['Billing errors and non-delivery', 'Dispute in writing within <strong>60 days</strong> of the statement that shows the charge. The issuer must acknowledge within 30 days and resolve within two billing cycles. You need not pay the disputed amount meanwhile.'], ['Poor quality', 'For purchases over $50 you may also raise “claims and defenses” against the issuer after trying the merchant in good faith. By law this covers purchases in your home state or within 100 miles, and only the amount you have not yet paid. Unresolved? File with the CFPB.']],
   uk: [['Section 75', 'For anything costing <strong>over £100 and up to £30,000</strong>, the card provider is jointly liable with the seller for breach of contract or misrepresentation, even if you paid only the deposit by card. It is law, and there is no 120-day clock.'], ['Chargeback', 'A scheme rule, not a legal right, covering purchases of any size, credit or debit, usually within 120 days.'], ['If the provider says no', 'Complain; after 8 weeks or a final response, take it free to the Financial Ombudsman Service.']],
-  au: [['Unauthorised use', 'Under the ePayments Code you are not liable unless you contributed to the loss, for example by sharing a PIN or code.'], ['Chargeback', 'A card-scheme rule your bank must use where one is available: time limits apply, commonly 120 days. Your consumer guarantees under Australian Consumer Law apply as well.'], ['If the bank says no', 'Complain to the bank, then free to AFCA, typically after 30 days.']]
+  au: [['Unauthorised use', 'Under the ePayments Code you usually owe nothing, or at most $150 where a passcode was used, unless you contributed to the loss, for example by sharing a PIN or code or delaying your report.'], ['Chargeback', 'A card-scheme rule your bank must use where one is available: time limits apply, commonly 120 days. Your consumer guarantees under Australian Consumer Law apply as well.'], ['If the bank says no', 'Complain to the bank, then free to AFCA, typically after 30 days.']]
 }).map(([h, p], i) => `<div class="panel reveal" style="--i:${i};background:var(--white);border:1px solid var(--border-strong)"><h3 class="h4" style="margin-bottom:6px">${h}</h3><p class="small">${p}</p></div>`).join('');
 
-const prov = pick({ in: 'within 10 working days', us: 'usually within days', uk: 'often within days', au: 'usually within days' });
+const prov = pick({ in: 'provisionally (within 5 calendar days on a credit card for transactions from January 2027, 10 working days before that)', us: 'usually within days', uk: 'often within days', au: 'usually within days' });
 const C = [
   ['🚫', 'A charge you never made', 'Someone else used your card details or a cloned card.', [
     ['Lock the card', 'Freeze it in the app before anything else. You can sort out how it happened later.', '2 minutes'],

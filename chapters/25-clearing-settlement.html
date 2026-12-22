@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXV. Clearing &amp; Settlement | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/25-clearing-settlement.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .banks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -47,7 +50,7 @@
 
 <section class="sec">
   <div class="eyebrow">Scene 2 · The netting machine</div>
-  <h2 class="h2">A thousand payments. <em>Three transfers.</em></h2>
+  <h2 class="h2">Hundreds of payments. <em>Four transfers.</em></h2>
   <p class="lede">Each dot is one card payment: a customer of one bank buying from a shop that banks with another. Add a day of them, then press Net.</p>
   <div class="stage">
     <div class="banks" id="banks"></div>
@@ -148,7 +151,7 @@ function who() {
 $('#day').addEventListener('input', who); who();
 
 $('#local').innerHTML = pick({
-  in: [['Who settles', 'Visa, Mastercard, RuPay and Amex are all authorised payment systems under RBI oversight. RuPay clears through NPCI. Final settlement between banks happens in central-bank money through the RBI’s systems.'], ['Merchant payouts', 'Payment aggregators must hold merchant funds in an escrow account and pass them on within a set time after the transaction, in practice the next working day.'], ['Data and reconciliation', 'Payment data must be stored in India. Merchants reconcile three things daily: sales, the settlement report, and the bank credit, the differences are fees, refunds and chargebacks.']],
+  in: [['Who settles', 'Visa, Mastercard, RuPay and Amex are all authorised payment systems under RBI oversight. RuPay clears through NPCI and settles across accounts at the RBI. The international networks settle through their appointed settlement banks.'], ['Merchant payouts', 'Payment aggregators must hold merchant funds in an escrow account and pass them on within a set time after the transaction, in practice the next working day.'], ['Data and reconciliation', 'Payment data must be stored in India. Merchants reconcile three things daily: sales, the settlement report, and the bank credit, the differences are fees, refunds and chargebacks.']],
   us: [['Who settles', 'Visa and Mastercard calculate net positions and settle through member banks, with funds ultimately moving over Fedwire. American Express and Discover mostly settle with merchants directly, because they are the network and often the issuer.'], ['Merchant payouts', 'Standard funding is one to two business days. “Instant payouts” push money to a debit card in minutes for an extra fee of around 1–1.5%.'], ['Reserves', 'New or risky merchants may have a rolling reserve, a percentage of sales held back for months, because the acquirer is liable for chargebacks if the merchant disappears.']],
   uk: [['Who settles', 'Card schemes calculate net positions; final settlement between UK banks is made across accounts at the Bank of England. Eurozone settlement runs over the ECB’s systems.'], ['Merchant payouts', 'Typically one to three working days, depending on the acquirer. The Payment Systems Regulator has pressed for clearer pricing and easier switching.'], ['Safeguarding', 'Payment firms that are not banks must safeguard customer funds in segregated accounts: the rule that matters when a payment company fails.']],
   au: [['Who settles', 'Card schemes and eftpos calculate obligations, which settle across Exchange Settlement Accounts at the Reserve Bank. The NPP, by contrast, settles each payment individually in real time.'], ['Merchant payouts', 'Usually next business day; some acquirers offer same-day settlement, including weekends.'], ['Why it matters to a shop', 'Cash-flow timing is a reason small merchants choose one provider over another, often more than the headline fee.']]

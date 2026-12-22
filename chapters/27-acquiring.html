@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXVII. The Acquiring Stack | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/27-acquiring.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .layers { display: grid; gap: 8px; }
@@ -124,7 +127,7 @@ draw();
 
 const INT = [
   ['A handful', 'The customer leaves your site to pay on the provider’s page and comes back afterwards. Card data never touches your servers or your page. You attest to about thirty basic requirements once a year. The price is a checkout you cannot fully design.', [0, 1, 1, 1]],
-  ['Dozens', 'The card fields are small frames served by the provider, sitting inside your own page. It looks seamless and the numbers still never reach your servers, but because your page hosts those frames, you must now protect it against tampering scripts, a requirement that became mandatory in 2025.', [0, 1, 1, 1]],
+  ['A handful more', 'The card fields are small frames served by the provider, sitting inside your own page. It looks seamless and the numbers still never reach your servers, and if every field sits in the provider’s frame you normally qualify for the same short questionnaire. The extra condition, since 2025: you must confirm your site is not open to script attacks that could tamper with the payment.', [0, 1, 1, 1]],
   ['Hundreds', 'Your own form posts card numbers to your own server, which calls the processor. Full control, and the full standard: network segmentation, encryption, logging, quarterly scans, penetration tests and, above a certain volume, an external audit. Almost nobody should choose this.', [1, 1, 1, 1]]
 ];
 const PATH = [['🛒', 'Your website and servers'], ['🚪', 'Gateway'], ['⚙️', 'Processor and acquirer'], ['🌐', 'Card network']];
@@ -136,7 +139,7 @@ $('#integ').addEventListener('click', e => { const b = e.target.closest('button'
 DCC.flow($('#onb'), { nodes: [['🏪', 'Merchant', 'applies'], ['🔎', 'Onboarding', 'KYC / KYB'], ['⚖️', 'Underwriting', 'risk'], ['🏦', 'Acquirer', 'sponsor'], ['🌐', 'Network', 'registration']],
   steps: [
     { from: 0, to: 1, tag: 'apply', title: 'The application', body: 'Legal entity, owners, bank account, website, what is sold and how. ' + pick({ in: 'In India the aggregator must complete full KYC on every merchant under RBI’s payment-aggregator directions.', us: 'Beneficial owners with 25% or more are identified, and names are screened against sanctions lists.', uk: 'Directors and beneficial owners are verified under the money-laundering regulations.', au: 'Owners are verified under the AML/CTF rules, which were broadened in 2026.' }) },
-    { from: 1, to: 2, tag: 'checks', title: 'Screening', body: 'Sanctions lists, fraud databases, and the networks’ shared list of merchants terminated for cause (MATCH or VMAS). A business on that list will struggle to get an account anywhere for five years.' },
+    { from: 1, to: 2, tag: 'checks', title: 'Screening', body: 'Sanctions lists, fraud databases, and the networks’ shared list of merchants terminated for cause (such as Mastercard’s MATCH). A business on that list will struggle to get an account anywhere for five years.' },
     { from: 2, to: 3, tag: 'risk', title: 'Underwriting the exposure', body: 'The acquirer is liable for chargebacks if the merchant cannot pay. So it asks: how long between payment and delivery? What is the refund rate? A café is low-risk; a travel agent selling trips six months out is not. The answer sets pricing, payout speed and whether a reserve is held back.' },
     { from: 3, to: 4, tag: 'MID + MCC', title: 'Registered with the network', body: 'The merchant gets a <strong>merchant ID</strong> and a four-digit <strong>category code</strong>. The code matters more than it looks: it decides the interchange rate, the cardholder’s reward category and which fraud rules apply. Deliberately choosing the wrong one is a serious breach.' },
     { from: 3, to: 0, tag: 'live', kind: 'res', title: 'Live, and watched', body: 'Approval is not the end. The acquirer monitors sales patterns, refunds and chargeback ratios continuously. Breach the networks’ thresholds and the merchant enters a monitoring programme with fines; keep breaching and the account is closed.' }

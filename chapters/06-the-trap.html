@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>VI. The Minimum Payment Trap | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/06-the-trap.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .horror { --min: 200px; margin-top: 24px; }
@@ -82,7 +85,7 @@
   <h2 class="h2">Why does the minimum <em>exist</em>?</h2>
   <div class="grid vs" style="margin-top:24px">
     <div class="panel reveal" style="--c:var(--danger)"><div class="eyebrow c-danger">The bank’s design</div><h3 class="h4" style="margin-bottom:12px">Keep you just able to pay</h3><ul class="crosses">
-      <li>The minimum is set low enough that almost anyone can meet it, and high enough that the account never defaults</li><li>In the early years most of each minimum payment is interest, not debt</li><li>Interest on carried balances is the largest source of card revenue</li><li>As the balance falls, so does the minimum, stretching the debt out for years</li><li id="design-extra"></li></ul></div>
+      <li>The minimum is set low enough that almost anyone can meet it, and high enough that the account never defaults</li><li>In the early years a large part of each minimum payment, often more than half, is interest, not debt</li><li>Interest on carried balances is the largest source of card revenue</li><li>As the balance falls, so does the minimum, stretching the debt out for years</li><li id="design-extra"></li></ul></div>
     <div class="panel reveal" style="--c:var(--success);--i:1"><div class="eyebrow c-success">Your move</div><h3 class="h4" style="margin-bottom:12px">Pay it in full. Always.</h3><ul class="ticks">
       <li>Autopay the <strong>full statement balance</strong>: take the decision away from tired, future you</li><li>Treat the card as a short float, never as a loan</li><li>If you cannot clear it, pay a <strong>fixed amount</strong> and never let it fall with the minimum</li><li>Stop using the card while you are paying it down: new spending restarts the clock</li><li>If it would not fit in this month’s budget in cash, it does not go on the card</li></ul></div>
   </div>
