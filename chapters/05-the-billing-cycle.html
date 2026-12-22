@@ -35,7 +35,19 @@ button.day:hover { transform: scale(1.1); border-color: var(--electric); z-index
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 .72rem var(--font-mono); color: var(--ink-muted); margin-top: 16px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .big { font: 800 clamp(3.4rem, 12vw, 5.5rem)/.95 var(--font-display); letter-spacing: -.04em; color: var(--success); font-variant-numeric: tabular-nums; }
-@media (max-width: 899px) { .stage.split > .sticky { order: -1; } .big { font-size: 3rem; } }
+.readout { display: grid; gap: 8px; }
+.readout .nums { display: flex; align-items: baseline; gap: 12px; }
+.readout .nums span { font: 400 .75rem var(--font-mono); color: var(--ink-muted); }
+.legend { font-size: .75rem; }
+#story { min-height: 4.6em; }
+#trick { animation: rise .4s var(--ease-out); }
+#pay button { min-height: 44px; }
+@media (max-width: 899px) {
+  .stage.split > .side { order: -1; position: sticky; top: var(--nav-h); z-index: 3; background: var(--white); padding-block: 8px; }
+  .stage.split { gap: 10px; }
+  .big { font-size: 3rem; } #story { font-size: .9rem; }
+  .cal { margin-inline: -12px; gap: 2px; } button.day, .day { aspect-ratio: auto; height: 44px; font-size: .8rem; }
+}
 </style>
 </head>
 <body data-ch="5">
@@ -55,13 +67,13 @@ button.day:hover { transform: scale(1.1); border-color: var(--electric); z-index
       <div><div class="month-name">Next month</div><div class="cal" id="m1"></div></div>
       <div class="legend" style="grid-column:1/-1"><span><i style="background:var(--ink)"></i>You buy</span><span><i style="background:var(--success-soft);outline:1px solid var(--success)"></i>Interest-free</span><span><i style="background:var(--electric)"></i>Statement closes</span><span><i style="background:var(--gold)"></i>Payment due</span><span><i style="background:var(--danger)"></i>Late</span></div>
     </div>
-    <div class="sticky" aria-live="polite">
-      <div class="eyebrow">Interest-free days on this purchase</div>
-      <div class="big" id="days">0</div>
-      <div class="meter" style="margin-block:14px"><i id="bar" style="background:var(--success)"></i></div>
-      <p id="story"></p>
-      <div class="callout is-success" style="margin-top:16px"><b>The quiet trick</b>Buy the day <em>after</em> your statement closes and you get the longest free loan the card offers, up to about <span id="maxd"></span> days. Buy the day before and you get the shortest. Same card, same price.</div>
+    <div class="side sticky readout">
+      <div class="eyebrow" style="margin:0">Interest-free days on this purchase</div>
+      <div class="nums"><div class="big" id="days">?</div><span id="tries"></span></div>
+      <div class="meter"><i id="bar" style="background:var(--success)"></i></div>
+      <p id="story" aria-live="polite">Before you tap: which day of this month would you pick to get the longest free loan?</p>
     </div>
+    <div id="trick" class="callout is-success" style="grid-column:1/-1" hidden><b>The quiet trick</b>Buy the day <em>after</em> your statement closes and you get the longest free loan the card offers, up to about <span id="maxd"></span> days. Buy just before it closes and you get the shortest. It only works if you pay every statement in full: carry a balance and the free days usually vanish.</div>
   </div>
 </section>
 
@@ -70,8 +82,8 @@ button.day:hover { transform: scale(1.1); border-color: var(--electric); z-index
   <h2 class="h2">Three ways to pay. <em>Three different months.</em></h2>
   <p class="lede">The statement says you owe {$debt}. Choose what you do.</p>
   <div class="stage">
-    <div class="seg" id="pay"><button data-v="full" class="on">Pay in full</button><button data-v="min">Pay the minimum</button><button data-v="late">Miss the date</button></div>
-    <div id="pay-out" style="margin-top:22px" aria-live="polite"></div>
+    <div class="seg" id="pay"><button data-v="full" aria-pressed="false">Pay in full</button><button data-v="min" aria-pressed="false">Pay the minimum</button><button data-v="late" aria-pressed="false">Miss the date</button></div>
+    <div id="pay-out" style="margin-top:22px" aria-live="polite"><p class="muted">Pick one to see the month it causes.</p></div>
   </div>
 </section>
 
@@ -88,6 +100,7 @@ button.day:hover { transform: scale(1.1); border-color: var(--electric); z-index
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -96,21 +109,30 @@ const S = 5, g = R.graceDays, dueDay = S + g, maxFree = 30 - (S + 1) + S + g;
 $('#maxd').textContent = maxFree;
 ['m0', 'm1'].forEach((id, m) => {
   $('#' + id).innerHTML = 'MTWTFSS'.split('').map(d => `<div class="cal-h">${d}</div>`).join('') + '<div></div>'.repeat(m ? 4 : 2) +
-    Array.from({ length: 30 }, (_, i) => m ? `<div class="day" data-m="1" data-d="${i + 1}">${i + 1}</div>` : `<button class="day" data-m="0" data-d="${i + 1}" aria-label="Buy on day ${i + 1}">${i + 1}</button>`).join('');
+    Array.from({ length: 30 }, (_, i) => m ? `<div class="day" data-m="1" data-d="${i + 1}">${i + 1}</div>` : `<button class="day" data-m="0" data-d="${i + 1}" aria-pressed="false" aria-label="Buy on ${['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday'][i % 7]}, day ${i + 1} of this month">${i + 1}</button>`).join('');
 });
 const abs = (m, d) => m * 30 + d;
+const tried = new Map();
 function buy(d) {
   const stmt = d <= S ? abs(0, S) : abs(1, S), due = stmt + g, free = due - d;
   $$('.day').forEach(el => { const a = abs(+el.dataset.m, +el.dataset.d);
     el.className = 'day' + (a === d ? ' buy' : a === stmt ? ' stmt' : a === due ? ' due' : a > d && a < due ? ' free' : a > due && a <= due + 3 ? ' late' : ''); });
-  DCC.animateNumber($('#days'), free, { from: +$('#days').textContent || 0, dur: 500 });
+  $$('button.day').forEach(el => el.setAttribute('aria-pressed', +el.dataset.d === d));
+  DCC.animateNumber($('#days'), free, { from: +$('#days').textContent || 0, dur: 400 });
+  tried.set(d, free);
   $('#bar').style.width = (free / maxFree * 100) + '%';
   const dm = n => n > 30 ? `the ${n - 30}${ord(n - 30)} of next month` : `the ${n}${ord(n)}`;
   $('#story').innerHTML = `Bought on <strong>${dm(d)}</strong>. It lands on the statement that closes on <strong>${dm(stmt)}</strong>, and that statement is due on <strong>${dm(due)}</strong>. Pay it in full by then and the ${money(R.a.phone)} cost you nothing extra for <strong>${free} days</strong>.`;
+  const n = tried.size;
+  $('#tries').textContent = n < 3 ? `try ${3 - n} more day${n === 2 ? '' : 's'}` : `best so far: ${Math.max(...tried.values())}`;
+  if (n === 3 && $('#trick').hidden) {
+    $('#trick').hidden = false; DCC.playSuccess(); DCC.markDone();
+    DCC.result && DCC.result(`Your best of three days gave ${Math.max(...tried.values())} interest-free days. The most this card offers is about ${maxFree}.`);
+  }
 }
 const ord = n => n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th';
 $('#m0').addEventListener('click', e => { const b = e.target.closest('button.day'); if (b) { buy(+b.dataset.d); DCC.playClick(); } });
-buy(12);
+$('#tries').textContent = 'try 3 days';
 
 const debt = R.a.debt, mr = R.apr / 1200, minPay = Math.max(R.minFloor, DCC.rid === 'au' ? debt * R.minPct / 100 : debt * R.minPct / 100 + debt * mr * (1 + R.feeTax));
 const PAY = {
@@ -130,10 +152,9 @@ const PAY = {
       au: 'A late fee is added and your interest-free days go. If the payment is more than 14 days overdue, your repayment history for that month is recorded as late, where lenders can see it for <strong>two years</strong>. Sixty days overdue on $150 or more can be listed as a default for five years.' })]
 };
 function pay(v) { const [cls, head, rows, text] = PAY[v];
-  $$('#pay button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('#pay button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
   $('#pay-out').innerHTML = `<div class="split"><div><h3 class="h3">${head}</h3><div class="kv" style="margin-top:14px">${rows.map(r => `<div class="${r[2] ? 'is-fee' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div></div><div class="callout ${cls}">${text}</div></div>`; }
 $('#pay').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pay(b.dataset.v); b.dataset.v === 'full' ? DCC.playSuccess() : b.dataset.v === 'late' ? DCC.playError() : DCC.playClick(); } });
-pay('full');
 
 $('#dates').innerHTML = [
   ['Statement (closing) date', 'The day the bank adds up the cycle and issues the bill. The balance on this day is normally what gets reported to the credit bureaus, so it, not your payment record, drives your utilisation.'],

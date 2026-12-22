@@ -21,18 +21,20 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
-.taccts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.taccts { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
 .tac { background: var(--white); border: 1.5px solid var(--border-strong); border-radius: var(--r-md); padding: 10px 12px; transition: border-color .3s, box-shadow .3s, transform .3s var(--ease-spring); text-align: left; width: 100%; }
 .tac.pickD { border-color: var(--electric); box-shadow: 0 0 0 4px var(--electric-soft); }
 .tac.pickC { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
 .tac.bump { transform: scale(1.04); }
-.tac .k { font: 400 .6rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.tac .k { font: 400 .75rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
 .tac b { display: block; font: 700 .98rem/1.2 var(--font-display); }
 .tac .bal { font: 800 1.25rem var(--font-display); font-variant-numeric: tabular-nums; margin-top: 4px; }
-.tac .lines { font: 400 .68rem var(--font-mono); color: var(--ink-muted); margin-top: 4px; min-height: 1em; }
+.tac .lines { font: 400 .75rem var(--font-mono); color: var(--ink-muted); margin-top: 4px; }
 .ev { background: var(--ink); color: var(--cream); border-radius: var(--r-md); padding: 16px 18px; }
-.ev .mono { opacity: .7; } .ev h3 { font: 700 var(--step-1)/1.25 var(--font-display); margin-top: 4px; }
-.step-hint { font: 700 .74rem var(--font-mono); margin-top: 10px; } .step-hint .d { color: #93b4ff; } .step-hint .c { color: #F7B87A; }
+.ev .mono { opacity: .7; } .ev h2 { font: 700 var(--step-1)/1.25 var(--font-display); margin-top: 4px; }
+.step-hint { font: 700 .78rem var(--font-mono); margin-top: 10px; } .step-hint.faded { opacity: .55; font-weight: 400; }
+.why { margin-top: 10px; font-size: .88rem; border-top: 1px solid rgba(255,255,255,.2); padding-top: 10px; animation: rise .3s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .why { animation: none; } } .step-hint .d { color: #93b4ff; } .step-hint .c { color: #F7B87A; }
 .tb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .tb .stat-v { font-size: var(--step-1); }
 .ok { color: var(--success); } .no { color: var(--danger); }
@@ -81,6 +83,7 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -94,17 +97,22 @@ const EV = [
   ['The bank charges Ben a monthly fee', .1, 'ben', 'fees', 'Ben’s balance falls (debit his liability) and the bank earns income (credit). This is how fee income appears.'],
   ['The bank lends Asha money into her account', 50, 'loans', 'asha', 'A new asset (the loan) and a new liability (her deposit) appear together. This is how lending creates money: no one else’s savings were used.'],
   ['Asha sends money to someone at another bank', 2, 'asha', 'clear', 'Her balance falls. The money is now owed to the other bank but has not settled, so it sits in a clearing account, a liability in transit.'],
-  ['Settlement with the other bank', 2, 'clear', 'cash', 'The clearing account is emptied (debit) and the bank’s reserves fall (credit) as it pays the other bank through the central bank.']
+  ['Repair 1: reverse the bad entry', 2, 'fees', 'clear', 'The bad entry stays in the journal and an equal, opposite one cancels it. Never delete.'],
+  ['Repair 2: post the settlement correctly', 2, 'clear', 'cash', 'The clearing account is emptied (debit) and the bank’s reserves fall (credit) as it pays the other bank through the central bank.']
 ];
+let slips = 0, why = '', bad = false;
 let ei = 0, pickD = null; const bal = { cash: 0, loans: 0, asha: 0, ben: 0, clear: 0, fees: 0 }; let TD = 0, TC = 0; const log = [];
 const signed = (k, d, c) => A[k][2] * (d - c);
 function drawAccts() {
-  $('#accts').innerHTML = Object.entries(A).map(([k, a]) => `<button class="tac ${pickD === k ? 'pickD' : ''}" data-k="${k}"><span class="k">${a[0]}</span><b>${a[1]}</b><div class="bal">${m(bal[k])}</div><div class="lines" id="l-${k}"></div></button>`).join('');
+  $('#accts').innerHTML = Object.entries(A).map(([k, a]) => `<button class="tac ${pickD === k ? 'pickD' : ''}" data-k="${k}"><span class="k">${a[0]}</span><b>${a[1]}</b><div class="bal">${m(bal[k])}</div></button>`).join('');
 }
 function drawEv() {
-  if (ei >= EV.length) { $('#ev').innerHTML = `<span class="mono">ALL SIX POSTED</span><h3>The books balance.</h3><p class="small" style="margin-top:6px;opacity:.85">Assets ${m(bal.cash + bal.loans)} = liabilities and income ${m(bal.asha + bal.ben + bal.clear + bal.fees)}.</p>`; $('#break').hidden = false; DCC.playSuccess(); DCC.burstConfetti(); return; }
+  const w = why ? `<div class="why">${why}</div>` : '';
+  if (ei >= EV.length) { $('#ev').innerHTML = `<span class="mono">ALL SIX POSTED</span><h2>The books balance.</h2><p class="small" style="margin-top:6px;opacity:.85">Assets ${m(bal.cash + bal.loans)} = liabilities and income ${m(bal.asha + bal.ben + bal.clear + bal.fees)}.</p>${w}`; return; }
   const e = EV[ei];
-  $('#ev').innerHTML = `<span class="mono">EVENT ${ei + 1} OF ${EV.length}</span><h3>${e[0]}: ${m(e[1])}</h3><div class="step-hint">${pickD ? `<span class="d">Debit: ${A[pickD][1]}</span> · now tap the account to <span class="c">credit</span>` : 'Tap the account to <span class="d">debit</span>'}</div>`;
+  const hint = pickD ? `<span class="d">Debit: ${A[pickD][1]}</span> · now ${ei < 2 ? 'tap the account to <span class="c">credit</span>' : '<span class="c">credit</span>?'}` : ei < 2 ? 'Tap the account to <span class="d">debit</span>' : 'Two taps.';
+  $('#ev').innerHTML = `<span class="mono">EVENT ${Math.min(ei + 1, 6)} OF 6</span><h2>${ei < 5 ? `${e[0]}: ${m(e[1])}` : `${e[0]}: ${m(e[1])}`}</h2>
+    ${ei === 5 ? '<p class="small" style="margin-top:6px;opacity:.85">Settlement was posted wrongly. The journal shows Dr Outgoing clearing / Cr Fee income. The totals still agree, yet no cash left the bank. Cancel that entry first.</p>' : ''}<div class="step-hint ${ei >= 2 && !pickD ? 'faded' : ''}">${hint}</div>${w}`;
 }
 function drawTB() {
   $('#td').textContent = m(TD); $('#tc').textContent = m(TC);
@@ -120,10 +128,15 @@ function post(d, c, v, label) {
 $('#accts').addEventListener('click', e => {
   const b = e.target.closest('.tac'); if (!b || ei >= EV.length) return; const k = b.dataset.k, ev = EV[ei];
   if (!pickD) { pickD = k; drawAccts(); drawEv(); DCC.playClick(); return; }
-  const d = pickD; pickD = null;
-  if (d === ev[2] && k === ev[3]) { post(d, k, ev[1], ev[0]); ei++; drawAccts(); [d, k].forEach(x => { const el = $(`.tac[data-k="${x}"]`); el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 300); });
-    DCC.toast(`✓ ${ev[4]}`, 6500); DCC.playSuccess(); }
-  else { drawAccts(); DCC.toast(`✗ Not quite. Hint: ${ev[2] === d ? 'right debit, wrong credit.' : ev[3] === k ? 'right credit, wrong debit.' : 'think about which balance rises and which falls.'} Tap the debit again.`, 5000); DCC.playError(); }
+  const d = pickD; pickD = null; why = '';
+  if (d === ev[2] && k === ev[3]) {
+    post(d, k, ev[1], ev[0].split(':')[0]); ei++; why = `✓ ${ev[4]}`;
+    if (ei === 5 && !bad) { bad = true; post('clear', 'fees', 2, 'Settlement (wrong)'); why = ''; }
+    drawAccts(); [d, k].forEach(x => { const el = $(`.tac[data-k="${x}"]`); el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 300); });
+    DCC.playSuccess();
+    if (ei >= EV.length) { $('#break').hidden = false; DCC.result && DCC.result(`You posted all six events, repaired a bad entry and made ${slips} wrong posting${slips === 1 ? '' : 's'}.`); DCC.markDone(); }
+  }
+  else { slips++; drawAccts(); why = `✗ Not quite: ${ev[2] === d ? 'right debit, wrong credit.' : ev[3] === k ? 'right credit, wrong debit.' : 'think about which balance rises and which falls.'} Tap the debit again.`; DCC.playError(); }
   drawEv(); drawTB();
 });
 drawAccts(); drawEv(); drawTB();

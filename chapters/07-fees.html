@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>VII. Every Fee Explained | Decoding Credit Cards</title>
-<meta name="description" content="Eight charges a card can put on your statement. Pick one, play it through, and watch the cost counter climb, then learn the move that avoids it.">
+<meta name="description" content="Eight charges a card can put on your statement. Pick one, bet on what it costs, watch the counter climb, then find it on the statement and learn the move that avoids it.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/07-fees.html">
 <meta property="og:title" content="VII. Every Fee Explained | Decoding Credit Cards">
@@ -24,12 +24,20 @@
 .meterbox { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 5; background: var(--ink); color: var(--cream); border-radius: var(--r-md); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: var(--shadow-lift); }
 .meterbox b { font: 800 var(--step-2)/1 var(--font-display); font-variant-numeric: tabular-nums; color: #ff8f8f; }
 .steps { margin-top: 18px; display: grid; gap: 12px; }
-.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--paper); border-left: 4px solid var(--ink-ghost); animation: rise .5s var(--ease-out); }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--paper); border-left: 4px solid var(--ink-ghost); animation: rise .4s var(--ease-out); }
 .step.hit { background: var(--danger-soft); border-color: var(--danger); }
 .step i { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 700 .8rem var(--font-mono); font-style: normal; }
 .step.hit i { background: var(--danger); }
 .step h4 { font: 700 1.08rem/1.25 var(--font-display); }
 .step .plus { font: 700 .85rem var(--font-mono); color: var(--danger); }
+.bets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bets button { flex: 1 1 90px; min-height: 48px; font: 700 1rem var(--font-mono); }
+.stmt { font-family: var(--font-mono); border-top: 2px solid var(--ink); margin-top: 8px; }
+.stmt button { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; align-items: center; padding: 8px 6px; border: 0; border-bottom: 1px dashed var(--border-strong); background: none; font: 400 .82rem var(--font-mono); text-align: left; color: var(--ink); transition: transform .15s; }
+.stmt button:active { transform: scale(.98); }
+.stmt button.hit { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.stmt button.miss { color: var(--ink-faint); text-decoration: line-through; }
+#say { min-height: 3em; margin-top: 8px; font-size: .9rem; }
 .story { font: italic 500 var(--step-1)/1.45 var(--font-display); color: var(--ink-soft); }
 </style>
 </head>
@@ -56,6 +64,7 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -117,8 +126,8 @@ const FEES = [
         steps: [['The payment bounces', 'The issuer charges a returned-payment fee.', 30], ['The bill is still unpaid', 'Federal rules stop the issuer adding a late fee for the same missed payment. Leave it unpaid past the next due date and a late fee can follow.', 0], ['Your bank joins in', 'Your own bank may add an insufficient-funds fee.', 30]],
         rows: [['Returned payment fee', '$30.00', 'fee'], ['Bank NSF fee', '$30.00', 'fee']], total: 60, lesson: 'Set a low-balance alert on the account autopay draws from. If you are charged both a late fee and a returned-payment fee for the same payment, ask for one back: federal rules allow only one.' },
       { icon: '🔺', name: 'Penalty APR', tag: 'The rate you get for being 60 days late', amt: '29.99%', story: 'Two missed payments in a row. A letter arrives about a “rate change”.',
-        steps: [['60 days late', 'The issuer may now apply a penalty APR, often 29.99%, to your existing balance.', 0], ['What that costs', 'On $6,000 the gap between 23% and 29.99% is about $35 a month.', 35], ['How it ends', 'Make six consecutive on-time payments and the CARD Act requires the issuer to review and restore the lower rate on that balance.', 0]],
-        rows: [['Balance', '$6,000', ''], ['Extra interest per month', '$35.00', 'fee'], ['Over six months', '$210.00', 'fee']], total: 210, lesson: 'One late payment costs a fee. Two in a row can reprice the whole debt. If you are about to miss, pay at least the minimum: it protects the rate and your credit file.' }],
+        steps: [['60 days late', 'The issuer may now apply a penalty APR, often 29.99%, to your existing balance.', 0], ['What that costs', 'On $6,000 the gap between 23% and 29.99% is about $35 a month: $210 over six months.', 210], ['How it ends', 'Make six consecutive on-time payments and the CARD Act requires the issuer to review and restore the lower rate on that balance.', 0]],
+        rows: [['Balance', '$6,000', ''], ['Extra interest, six months at $35', '$210.00', 'fee']], total: 210, lesson: 'One late payment costs a fee. Two in a row can reprice the whole debt. If you are about to miss, pay at least the minimum: it protects the rate and your credit file.' }],
     uk: [
       { icon: '🔁', name: 'Balance transfer fee', tag: 'Moving debt to a 0% card', amt: '~3%', story: 'A card offers 0% on transfers for 24 months. You move £3,000.',
         steps: [['The fee is added on day one', 'Around 3% of the amount transferred. A few cards charge none, in exchange for a shorter 0% period.', 90], ['The clock starts', '£3,090 over 24 months is £129 a month to finish in time.', 0], ['If you slip', 'Miss a payment and the 0% deal is usually withdrawn at once.', 0]],
@@ -142,17 +151,20 @@ const FEES = [
   })
 ];
 
-const seen = new Set(); let cur = -1, step = 0, cost = 0;
+const seen = new Set(), called = new Set(); let cur = -1, step = 0, cost = 0, bet = 0;
+const cash2 = v => money(v < 100 ? v : Math.round(v), v < 100);
 const draw = () => { $('#picker').innerHTML = FEES.map((f, i) => `<button class="tile ${i === cur ? 'on' : ''} ${seen.has(i) ? 'done' : ''}" data-i="${i}"><span class="tile-icon">${f.icon}</span><span class="tile-name">${f.name}</span><span class="tile-sub">${f.tag}</span></button>`).join(''); $('#seen').textContent = `${seen.size} of ${FEES.length} played`; };
 function open(i) {
   cur = i; step = 0; cost = 0; const f = FEES[i]; draw(); $('#play').hidden = false;
-  $('#stage').innerHTML = t(`<div class="row row--between"><div class="row"><span style="font-size:2.2rem">${f.icon}</span><div><h3 class="h3">${f.name}</h3><span class="mono faint">${f.tag}</span></div></div><span class="chip is-danger">${f.amt}</span></div>
+  $('#stage').innerHTML = t(`<div class="row row--between"><div class="row"><span style="font-size:2.2rem">${f.icon}</span><div><h3 class="h3">${f.name}</h3><span class="mono faint">${f.tag}</span></div></div><span class="chip is-danger" id="amt" hidden>${f.amt}</span></div>
     <p class="story" style="margin-block:18px">“${f.story}”</p>
-    <div class="meterbox"><span class="mono">COST SO FAR</span><b id="cost">${money(0, true)}</b></div>
+    <div id="bet"><h4 class="h4">Your call: what will this one cost you?</h4><div class="bets">${[f.total * .35, f.total, f.total * 2.6].sort(() => Math.random() - .5).map(v => `<button class="btn btn--outline" data-v="${v}">${cash2(v)}</button>`).join('')}</div></div>
+    <div id="run" hidden><div class="meterbox"><span class="mono">COST SO FAR</span><b id="cost">${money(0, true)}</b></div>
     <div class="steps" id="steps" aria-live="polite"></div>
-    <div class="row row--between" style="margin-top:18px"><span class="dots" id="sd">${f.steps.map(() => '<i></i>').join('')}</span><button class="btn btn--primary" id="go">What happens next →</button></div>
+    <div class="row row--between" style="margin-top:18px"><span class="dots" id="sd">${f.steps.map(() => '<i></i>').join('')}</span><button class="btn btn--primary" id="go">What happens next →</button></div></div>
     <div id="after"></div>`);
-  $('#go').onclick = advance; advance();
+  $('#go').onclick = advance;
+  $$('.bets button').forEach(b => b.onclick = () => { bet = +b.dataset.v; $('#bet').hidden = true; $('#run').hidden = false; $('#amt').hidden = false; advance(); });
   $('#play').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' });
 }
 function advance() {
@@ -163,12 +175,32 @@ function advance() {
   $$('#sd i').forEach((d, k) => d.className = k < step ? 'done' : k === step ? 'on' : '');
   step++;
   if (step === f.steps.length) {
-    $('#go').hidden = true; seen.add(cur); draw();
-    $('#after').innerHTML = `<div class="split" style="margin-top:22px"><div class="panel"><div class="eyebrow">The damage</div><div class="kv">${f.rows.map(r => `<div class="${r[2] ? 'is-fee' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}<div class="is-total"><span>What it cost you</span><span>${money(f.total, true)}</span></div></div></div>
-      <div class="callout is-success"><b>The move</b>${f.lesson}</div></div>
-      <div class="row" style="margin-top:18px;justify-content:flex-end">${seen.size < FEES.length ? '<button class="btn btn--outline" id="more">Pick another fee ↑</button>' : '<span class="chip is-success">All eight played ✓</span>'}</div>`;
-    const mb = $('#more'); if (mb) mb.onclick = () => $('#picker').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (seen.size === FEES.length) { DCC.playSuccess(); DCC.burstConfetti(); DCC.markDone(); }
+    $('#go').hidden = true; statement(f);
+  }
+}
+function statement(f) {
+  const due = f.rows.filter(r => r[2]), left = new Set(due.map(r => r[0]));
+  const lines = [...due.map(r => [r[0], r[1], 1]), [R.merchant + ' order', money(A.meal, true)], ['Restaurant', money(meal, true)], ['Groceries', money(A.meal * 1.4, true)]].sort(() => Math.random() - .5);
+  $('#after').innerHTML = t(`<div style="margin-top:22px"><h4 class="h4">Now find it on your statement. Tap ${due.length === 1 ? 'the line' : `all ${due.length} lines`} this cost you.</h4>
+    <div class="stmt">${lines.map(l => `<button aria-pressed="false" ${l[2] ? 'data-fee' : ''}><span>${l[0]}</span><span>${l[1]}</span></button>`).join('')}</div><p id="say" role="status"></p></div><div id="end"></div>`);
+  $$('.stmt button').forEach(b => b.onclick = () => {
+    if (b.classList.contains('hit') || b.classList.contains('miss')) return;
+    const name = b.firstElementChild.textContent;
+    if (!b.hasAttribute('data-fee')) { b.classList.add('miss'); $('#say').textContent = `“${name}” is something you bought, not a charge from this fee. Look for the lines you did not choose to spend.`; DCC.playError(); return; }
+    b.classList.add('hit'); b.setAttribute('aria-pressed', 'true'); left.delete(name); DCC.playClick();
+    $('#say').textContent = left.size ? `Yes. ${left.size} more to find.` : 'All found.';
+    if (!left.size) finish(f);
+  });
+}
+function finish(f) {
+  const i = cur, right = Math.abs(bet - f.total) < .01; seen.add(i); right ? called.add(i) : called.delete(i); draw();
+  $('#end').innerHTML = `<div class="split" style="margin-top:14px"><div class="panel"><div class="eyebrow">${right ? 'You called it' : `You said ${cash2(bet)}`}</div><div class="kv">${f.rows.map(r => `<div class="${r[2] ? 'is-fee' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}<div class="is-total"><span>What it cost you</span><span>${money(f.total, true)}</span></div></div></div>
+    <div class="callout is-success"><b>The move</b>${f.lesson}</div></div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">${seen.size < FEES.length ? '<button class="btn btn--outline" id="more">Pick another fee ↑</button>' : '<span class="chip is-success">All eight played ✓</span>'}</div>`;
+  const mb = $('#more'); if (mb) mb.onclick = () => $('#picker').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'center' });
+  if (seen.size === FEES.length) {
+    DCC.playSuccess(); DCC.markDone();
+    DCC.result && DCC.result(`You called ${called.size} of ${FEES.length} fee costs right before they landed.`);
   }
 }
 $('#picker').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) open(+b.dataset.i); });

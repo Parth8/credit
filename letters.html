@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3ED">
+<title>Letter builder | Decoding Credit Cards</title>
+<meta name="description" content="Build a dispute letter for India, the US, the UK or Australia: who to send it to, deadlines and evidence. Nothing is stored or sent.">
+<meta property="og:title" content="Letter builder | Decoding Credit Cards">
+<meta property="og:description" content="Build a dispute letter for India, the US, the UK or Australia: who to send it to, deadlines and evidence. Nothing is stored or sent.">
+<meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className = 'js'</script>
+<link rel="canonical" href="https://parth8.github.io/credit/letters.html">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/global.css">
+<style>
+.desk { display: grid; gap: 28px; margin-top: 28px; align-items: start; }
+.desk > * { min-width: 0; }
+@media (min-width: 900px) { .desk { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; } .lform { position: sticky; top: calc(var(--nav-h) + 12px); max-height: calc(100vh - var(--nav-h) - 24px); overflow: auto; padding: 3px; } }
+.sits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.sits button { min-height: 44px; padding: 8px 14px; border-radius: var(--r-pill); border: 1.5px solid var(--border-strong); background: var(--white); font-weight: 600; font-size: .9rem; cursor: pointer; }
+.sits button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.lf { display: block; margin-bottom: 12px; font-weight: 600; font-size: .88rem; }
+.lf input:not([type="checkbox"]), .lf select, .lf textarea { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 9px 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: var(--white); font: 400 1rem var(--font-body); color: var(--ink); }
+.lf textarea { min-height: 92px; resize: vertical; }
+.lf small { display: block; font-weight: 400; font-size: .78rem; color: var(--ink-faint); }
+.lf.tick { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 400; }
+.tick input { width: 22px; height: 22px; flex: none; accent-color: var(--electric); }
+.facts { border-top: 3px solid var(--ink); margin-bottom: 24px; }
+.facts dl > div { display: grid; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--border-strong); }
+@media (min-width: 700px) { .facts dl > div { grid-template-columns: 150px 1fr; } }
+.facts dt { font: 700 .95rem var(--font-display); }
+.facts dd { font-size: .93rem; }
+.facts h2 { font: 700 var(--step-1) var(--font-display); margin: 16px 0 4px; }
+.facts .lf { margin: 0; }
+.paper { background: var(--white); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lift); padding: clamp(20px, 5vw, 56px); font: 400 .98rem/1.6 var(--font-body); overflow-wrap: anywhere; }
+.paper p, .paper ul, .paper ol { margin-bottom: 13px; white-space: pre-line; }
+.paper ul, .paper ol { padding-left: 22px; white-space: normal; }
+.paper .subj { font-weight: 700; }
+.paper mark { background: var(--electric-soft); color: var(--electric); border-bottom: 1.5px dashed var(--electric); padding: 0 2px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--cream); }
+.acts .btn--primary { flex: 1 1 auto; justify-content: center; }
+.fine { font-size: .82rem; color: var(--ink-faint); margin-top: 12px; }
+@media print {
+  @page { margin: 14mm; }
+  body::before, body > :not(main), .lhead, .lform, .facts, .acts, .fine { display: none !important; }
+  html, body, main.page { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  html.js body main { opacity: 1 !important; }
+  .wrap, .desk { display: block !important; width: auto !important; margin: 0 !important; }
+  .paper { border: 0; box-shadow: none; padding: 0; font-size: 10.5pt; line-height: 1.4; }
+  .paper p, .paper ul, .paper ol { margin-bottom: 8px; }
+  .paper mark { color: #000; background: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="wrap">
+  <div class="lhead"><h1>Write the <em>letter</em>.</h1>
+  <p class="standfirst">Pick what happened and fill in what you know. The letter writes itself. Nothing is stored or sent.</p></div>
+  <div class="desk">
+    <form class="lform" id="form" autocomplete="off">
+      <div class="sits" id="sits" role="group" aria-label="What happened"></div>
+      <div id="fields"></div>
+      <p class="fine" id="warn" role="status"></p>
+    </form>
+    <div>
+      <div class="facts" id="facts"></div>
+      <article class="paper" id="paper" aria-label="Your letter"></article>
+      <div class="acts"><button type="button" class="btn btn--primary" id="copy">Copy letter</button><button type="button" class="btn btn--outline" id="print">Print</button></div>
+      <p class="fine" id="note"></p>
+    </div>
+  </div>
+</div>
+</main>
+<script src="js/regions.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/global.js"></script>
+<script>
+{
+const { $, $$, R, rid, pick } = DCC;
+const SITS = { unauthorised: 'A payment I did not make', goods: 'Problem with a purchase', scam: 'I was tricked into paying', rejected: 'The bank said no', report: 'My credit report is wrong' };
+const qs = new URLSearchParams(location.search);
+let sit = Object.hasOwn(SITS, qs.get('s')) ? qs.get('s') : 'unauthorised';
+const v = { problem: { nd: 'missing', bu: 'missing', fa: 'different', su: 'cancelled' }[qs.get('p')], acct: qs.get('a') === 'debit' ? 'debit' : 'credit' }, ticked = new Set();
+
+// ---------- values ----------
+const clean = s => String(s || '').replace(/\d(?:[ -]?\d){12,18}/g, m => 'ending ' + m.replace(/\D/g, '').slice(-4)).trim();
+const ph = label => ({ ph: label });
+const val = (k, label) => clean(v[k]) || ph(label);
+const date = k => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v[k] || ''); return m && +m[1] > 1990 ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const fmt = d => d.toLocaleDateString(R.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const dv = (k, label) => { const d = date(k); return d ? fmt(d) : ph(label); };
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const plus = (days, from = today) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+const months = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); return x.getDate() === d.getDate() ? x : new Date(x.getFullYear(), x.getMonth(), 0); };
+const num = () => +String(v.amount || '').replace(/[^\d.]/g, '') || 0;
+const amount = () => { const s = clean(v.amount); return !s ? ph('amount') : /^[\d,. ]+$/.test(s) ? R.cur + s : s; };
+const P = (s, ...x) => s.flatMap((t, i) => i < x.length ? [t, ...[x[i]].flat()] : [t]);
+const until = (d, what) => d ? `${what} ${fmt(d)}.${d < today ? ' That date has passed: send it anyway and explain why.' : ''}` : '';
+
+// ---------- form ----------
+const F = {
+  name: ['Your name'],
+  bank: ['Bank or card company'],
+  date: ['Date of the payment', 'date'],
+  amount: [`Amount (${R.cur})`, 'text', 'decimal'],
+  payee: ['Who was paid (name on the statement)'],
+  last4: ['Last four digits of the card or account', 'last4', 'numeric', 'Only the last four. Never type the full number.'],
+  ref: ['Transaction or complaint reference'],
+  what: ['What happened, in your words', 'area'],
+  tried: ['What you already asked the seller, and when', 'area'],
+  stmt: ['Date of the first statement showing it', 'date'],
+  complaint: ['Date you first complained to them', 'date'],
+  final: ['Date of their final reply (if you have one)', 'date'],
+  lossKnown: ['Date you learnt of the loss', 'date'],
+  lender: ['Lender that reported the entry'],
+  wrong: ['The entry that is wrong', 'area'],
+  right: ['What it should say', 'area'],
+  acct: ['Paid with', { credit: 'Credit card', debit: rid === 'us' ? 'Debit card' : 'Debit card or bank account' }],
+  firm: ['Your card or account is with', { bank: 'A commercial bank', other: 'A card company (NBFC) or another kind of bank' }],
+  problem: ['What is wrong', { missing: 'It never arrived', different: 'Not as described or agreed', quality: 'Faulty or poor quality', cancelled: 'Charged after I cancelled' }],
+  to: ['Write to', { issuer: 'Card company or bank', seller: 'The seller' }],
+  side: ['Write to', { send: 'Your bank (sent the money)', receive: 'The bank that received it' }],
+  method: ['How you sent it', pick({ in: { upi: 'UPI', bank: 'Bank transfer' }, us: { zelle: 'Zelle', bank: 'Bank transfer or wire' }, uk: { fps: 'Faster Payments', chaps: 'CHAPS', other: 'Overseas, card or crypto' }, au: { bank: 'Bank transfer', payid: 'PayID' } })],
+  about: ['The complaint was about', Object.assign({ unauth: 'A payment I did not make', goods: 'A problem with a purchase', scam: 'A scam payment', other: 'Something else' }, rid === 'us' ? { unauth: 'Credit card payment I did not make', unauthd: 'Debit card payment I did not make', goods: 'Credit card purchase not delivered or not as agreed' } : {})],
+  bureau: ['Credit bureau', Object.fromEntries(pick({ in: ['CIBIL', 'Experian', 'Equifax', 'CRIF High Mark'], us: ['Equifax', 'Experian', 'TransUnion'], uk: ['Experian', 'Equifax', 'TransUnion'], au: ['Equifax', 'Experian'] }).map(b => [b, b]))],
+  send: ['Write to', { bureau: 'The credit bureau', lender: 'The lender' }],
+  near: ['The seller is in my state or within 100 miles', 'tick'],
+  unpaid: ['I have not yet paid off this purchase', 'tick'],
+  asked: ['I have already tried to resolve it with the seller', 'tick'],
+};
+function fields() {
+  const money = ['date', 'amount', 'payee'], base = ['name', 'bank'], inFirm = rid === 'in' ? ['firm'] : [];
+  if (sit === 'unauthorised') return ['acct', ...inFirm, ...base, ...money, ...(rid === 'us' ? ['stmt'] : []), 'last4', 'ref', 'what'];
+  if (sit === 'goods') {
+    const seller = v.to === 'seller';
+    return [...(rid === 'in' || rid === 'au' ? ['to'] : []), 'problem', ...(seller ? ['name'] : ['acct', ...base]), ...money, ...(rid === 'us' && v.acct === 'credit' && !seller ? (v.problem === 'quality' ? ['near', 'unpaid', 'asked'] : ['stmt']) : []), 'last4', 'ref', 'what', 'tried'];
+  }
+  if (sit === 'scam') return ['method', ...(rid === 'au' ? ['side'] : []), ...inFirm, ...base, ...money, 'last4', 'ref', 'what'];
+  if (sit === 'rejected') return ['about', ...base, 'amount', 'complaint', 'final', ...(rid === 'au' ? ['lossKnown'] : []), 'last4', 'ref', 'what'];
+  return [...(rid === 'us' ? [] : ['send']), 'bureau', 'name', 'lender', 'last4', 'ref', 'wrong', 'right'];
+}
+function form() {
+  const box = $('#fields'), list = fields();
+  box.replaceChildren(...list.map(k => {
+    const [label, type = 'text', mode, hint] = F[k], wrap = document.createElement('label'), options = typeof type === 'object';
+    const el = document.createElement(options ? 'select' : type === 'area' ? 'textarea' : 'input');
+    el.id = 'f-' + k; el.name = k; wrap.className = 'lf';
+    if (options) { for (const [o, t] of Object.entries(type)) el.add(new Option(t, o)); v[k] = Object.hasOwn(type, v[k]) ? v[k] : Object.keys(type)[0]; el.value = v[k]; }
+    else if (type === 'tick') { el.type = 'checkbox'; el.checked = !!v[k]; wrap.classList.add('tick'); wrap.append(el, label); return wrap; }
+    else {
+      if (type !== 'area') el.type = type === 'date' ? 'date' : 'text';
+      if (mode) el.inputMode = mode;
+      if (type !== 'last4' && type !== 'date') el.maxLength = type === 'area' ? 900 : 90;
+      el.value = v[k] || '';
+    }
+    wrap.append(label, el);
+    if (hint) { const s = document.createElement('small'); s.textContent = hint; wrap.append(s); }
+    return wrap;
+  }));
+}
+
+// ---------- the facts and the letters ----------
+const RBI = 'Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025';
+const OMB = { in: 'RBI Ombudsman, at cms.rbi.org.in (14448)', uk: 'Financial Ombudsman Service', au: 'AFCA (Australian Financial Complaints Authority)' };
+const statement = 'Statement or passbook page showing the payment';
+const alerts = 'Alerts, texts and emails about it, with times';
+const calls = 'A note of every call: date, time, name, reference';
+
+function paid() { return P`${amount()} to ${val('payee', 'who was paid')} on ${dv('date', 'date of payment')}, ${sit === 'scam' ? 'from my account' : 'on my ' + (v.acct === 'credit' ? 'credit card' : v.acct === 'debit' ? (rid === 'us' ? 'debit card' : 'debit card or account') : 'card')} ending ${val('last4', 'last four digits')}`; }
+
+const BUILD = {
+  unauthorised() {
+    const d = date('date'), c = { to: P`${val('bank', 'bank or card company')}`, days: 14, subject: 'Unauthorised payment', notes: 'Use this only for a payment you did not make. If you were tricked into sending it yourself, use “I was tricked into paying” instead.', paras: [P`I did not make or authorise this payment: ${paid()}.`], asks: ['Block the card or payment method and issue a replacement.', P`Refund ${amount()} with any interest and charges arising from it.`, 'Send me your findings in writing, with the evidence you relied on.'], evidence: [statement, alerts, 'Where you and your card were at the time', 'Police or cyber crime report number', calls] };
+    if (rid === 'in') {
+      const late = d && d >= new Date(2027, 0, 1), cite = v.firm === 'bank';
+      c.who = 'Your bank or card company, and report it to 1930 or cybercrime.gov.in';
+      if (d && cite) c.paras.push([late ? `I rely on the ${RBI}, paragraphs 76L to 76R, as amended by the Third Amendment Directions, 2026.` : `I rely on the provisions on “Limiting Liability of Customers in Unauthorised Electronic Banking Transactions” in the ${RBI}.`]);
+      if (!d) { c.by = 'Enter the payment date to see the rule. Report it today.'; c.answer = 'Depends on the payment date.'; }
+      else if (late) {
+        c.by = 'Within 5 calendar days. Report it today.'; c.answer = 'Decision in 45 days (60 if cross-border). Credit card: shadow credit in 5 days.'; c.days = 45;
+        if (cite) c.asks.splice(1, 0, v.acct === 'credit' ? 'Give a shadow credit to my card within 5 days.' : 'Deal with this within the timelines in those Directions.');
+      } else {
+        let by = d, n = 3; while (n) { by = plus(1, by); if (by.getDay() % 6) n--; }
+        c.by = 'Within 3 working days. ' + until(by, 'Counted from the payment date, without holidays:'); c.answer = 'Provisional credit in 10 working days, decision in 90 days.'; c.days = 90;
+        if (cite) c.asks.splice(1, 0, 'Credit the amount provisionally within 10 working days.');
+      }
+      if (!cite) { c.answer = 'Ask for a decision in writing. Timelines can differ for your kind of firm.'; c.days = 30; }
+      c.next = OMB.in;
+    } else if (rid === 'us') {
+      const credit = v.acct === 'credit', s = date('stmt');
+      c.who = credit ? 'The card issuer, at its billing inquiries address (not the payment address)' : 'Your bank';
+      c.paras.push([credit ? 'This is a billing error notice under the Fair Credit Billing Act and Regulation Z, 12 CFR 1026.13. My liability for unauthorised use is limited by 12 CFR 1026.12(b).' : 'This is a notice of error under Regulation E, 12 CFR 1005.11. My liability is limited by 12 CFR 1005.6.']);
+      c.by = 'Within 60 days of the statement. ' + (s ? until(plus(60, s), 'That is') : '') + (credit ? '' : ' Lost debit card: tell them within 2 business days to keep the limit at $50.');
+      c.answer = credit ? 'Acknowledge in 30 days; resolve in 2 billing cycles, at most 90 days.' : '10 business days, or 45 or 90 days if they give provisional credit.';
+      c.days = credit ? 30 : 14; if (credit) c.notes += ' On the printed copy, write your full account number by hand: the issuer must be able to identify your account. Do not type it here.';
+      c.asks.splice(1, 0, credit ? 'Acknowledge this notice within 30 days and resolve it within two billing cycles.' : 'Investigate within 10 business days, or credit the amount provisionally while you continue.');
+      c.next = 'CFPB, at consumerfinance.gov/complaint';
+    } else if (rid === 'uk') {
+      c.who = 'Your bank or card provider';
+      c.paras.push([v.acct === 'credit' ? 'This is a credit card, so I rely on sections 83 and 84 of the Consumer Credit Act 1974. I am not liable for use by someone who was not acting for me, and any deduction is limited by section 84 (at most £35).' : 'I rely on regulation 76 of the Payment Services Regulations 2017. Any deduction is limited by regulation 77 (at most £35).']);
+      c.asks.splice(1, 0, v.acct === 'credit' ? 'Refund me without delay.' : 'Refund me by the end of the next business day.');
+      if (v.acct === 'credit') { c.by = 'At once. Once you tell them, you are not liable for later use.'; c.answer = 'No fixed refund deadline. Complaint reply within 8 weeks.'; }
+      else { c.by = 'Without undue delay, and no later than 13 months after the payment. ' + (d ? until(months(d, 13), 'Latest:') : ''); c.answer = 'Refund by the end of the next business day. A complaint reply is usually due within 15 business days.'; } c.days = 21; c.next = OMB.uk;
+    } else {
+      c.who = 'Your bank or card issuer';
+      c.paras.push(['I rely on clauses 10 and 11 of the ePayments Code (2 June 2022). If you say I contributed to the loss, please send me your evidence. Any amount you hold me to must fit clause 11, including the A$150 maximum in clause 11.7.']);
+      c.by = 'At once.'; c.answer = '21 days, or up to 45 if they tell you why (clause 18.1).'; c.days = 21; c.next = OMB.au;
+    }
+    return c;
+  },
+
+  goods() {
+    const seller = v.to === 'seller' && (rid === 'in' || rid === 'au'), credit = v.acct === 'credit';
+    const issue = { missing: 'what I paid for never arrived', different: 'what I received was not as described or agreed', quality: 'what I received is faulty or of poor quality', cancelled: 'it was charged after I had cancelled' }[v.problem];
+    const c = { to: seller ? P`${val('payee', 'seller')}` : P`${val('bank', 'bank or card company')}`, days: 30, subject: seller ? 'Problem with my purchase' : 'Disputed card purchase',
+      paras: [seller ? P`I paid you ${amount()} on ${dv('date', 'date of payment')}, but ${issue}.` : P`I am disputing this payment: ${paid()}. The reason is that ${issue}.`],
+      asks: [seller ? P`Refund ${amount()}, or put the problem right.` : P`Raise a chargeback and credit ${amount()} to my account.`, 'Reply in writing with your decision and the reasons.'],
+      evidence: ['Order confirmation, invoice and the advert as it looked', 'Messages with the seller', 'Photos, tracking or cancellation proof', statement], who: seller ? 'The seller first' : 'Your card company or bank (try the seller first)' };
+    c.answer = 'No set deadline for the seller.'; c.by = 'As soon as you can.';
+    if (seller) c.days = 14;
+    else { c.by = 'Card payments only: networks usually allow about 120 days.'; c.answer = 'Ask for a reply within 30 days.'; }
+    if (rid === 'in') {
+      if (seller) { c.paras.push(['As a consumer I am usually protected by the Consumer Protection Act, 2019.']); c.next = 'Then ask your card company for a chargeback. For the seller: a consumer commission.'; }
+      else { c.answer = 'Bank reply within 30 days.'; c.next = OMB.in; }
+    } else if (rid === 'au') {
+      if (seller) { c.paras.push(['Consumer guarantees under the Australian Consumer Law usually apply to purchases like this.']); c.next = 'Then ask your card issuer for a chargeback. For the seller: state fair trading.'; }
+      else { c.answer = 'Complaint reply within 30 calendar days.'; c.next = OMB.au; }
+    } else if (rid === 'uk') {
+      const s75 = credit && v.problem !== 'cancelled' && num() > 100 && num() <= 30000;
+      c.who = 'Your card provider or bank';
+      if (s75) {
+        c.subject = 'Claim under section 75 of the Consumer Credit Act 1974';
+        c.paras.push(['Under section 75 of the Consumer Credit Act 1974 you are jointly liable with the seller. The item cost more than £100 and no more than £30,000.']);
+        c.asks[0] = P`Refund ${amount()} under section 75. If you do not accept that claim, raise a chargeback now, before its time limit runs out.`; c.by = 'Generally 6 years for section 75 (usually 5 in Scotland).'; c.answer = 'Complaint reply within 8 weeks.'; c.days = 56;
+      } else { c.answer = 'Complaint reply within 8 weeks.'; }
+      c.notes = credit ? 'Section 75 needs a single item priced over £100 and up to £30,000. Enter its price as the amount.' : '';
+      c.next = OMB.uk;
+    } else {
+      c.who = credit ? 'The card issuer, in writing, at its billing inquiries address' : 'Your bank';
+      c.by = 'As soon as you can.';
+      if (credit && v.problem !== 'quality') {
+        const s = date('stmt'); c.notes = 'On the printed copy, write your full account number by hand: the issuer must be able to identify your account. Do not type it here.';
+        c.paras.push([v.problem === 'cancelled' ? 'This is a billing error notice under Regulation Z, 12 CFR 1026.13: a charge made after I cancelled.' : 'This is a billing error notice under Regulation Z, 12 CFR 1026.13(a)(3): goods or services not delivered as agreed.']);
+        c.by = 'They must receive it within 60 days of the first statement. ' + (s ? until(plus(60, s), 'That is') : ''); c.answer = 'Acknowledge in 30 days; resolve in 2 billing cycles, at most 90 days.';
+      } else if (credit) {
+        if (num() > 50 && v.near && v.unpaid && v.asked) c.paras.push(['I assert my claim against you under Regulation Z, 12 CFR 1026.12(c). The purchase was over $50, the seller is in my state or within 100 miles, the balance is unpaid and I have tried to resolve it with the seller.']);
+        c.notes = 'The quality rule, 12 CFR 1026.12(c), is cited only if the price is over $50 and all three boxes are true.';
+        c.by = 'While the balance is still unpaid.';
+      }
+      c.next = 'CFPB, at consumerfinance.gov/complaint';
+    }
+    return c;
+  },
+
+  scam() {
+    const c = { to: P`${val('bank', 'bank')}`, days: 30, subject: 'Payment made because of a scam', notes: 'If someone else made the transfer, not you, use “A payment I did not make” instead.', who: 'The bank that sent the money, the same day', paras: [P`I was deceived into sending this payment: ${paid()}. Please treat it as a fraud report.`], asks: ['Try to recall the money and ask the receiving bank to freeze it.'],
+      evidence: ['Every message, number, advert and website used by the scammer', 'Transfer receipt with its reference', 'Police or cyber crime report number', statement, calls] };
+    const reimburse = P`Reimburse ${amount()}.`;
+    if (rid === 'in') {
+      const d = date('date'), rule = d && d >= new Date(2027, 0, 1) && v.firm === 'bank' && num() <= 50000 && d < new Date(2028, 0, 1);
+      c.who = 'Your bank, and call 1930 the same day';
+      if (rule) {
+        c.paras.push([`I ask for the compensation in paragraph 76T of the ${RBI}: 85% of my net loss, up to ₹25,000, available once, where the gross loss is up to ₹50,000. I do not give up any other claim.`]);
+        c.asks.push('Assess my claim under paragraph 76T and tell me what form you need.');
+        c.by = 'Report to the bank and 1930 within 5 calendar days.'; c.answer = 'Decision in 45 days (60 if cross-border); payment within 5 days of the form.'; c.days = 45;
+      } else { c.asks.push(reimburse); c.by = 'Same day.'; c.answer = 'Ask for a written decision.'; }
+      c.next = OMB.in;
+    } else if (rid === 'us') {
+      if (v.method === 'zelle') c.asks.push('Assess it under the Zelle imposter scam reimbursement, and tell me if it applies.');
+      c.asks.push(reimburse);
+      c.by = 'Same day.'; c.answer = 'No set legal response time.'; c.days = 14; c.next = 'CFPB, the FTC and ic3.gov';
+      c.notes = 'If someone else made the transfer, not you, use “A payment I did not make” instead.';
+    } else if (rid === 'uk') {
+      const d = date('date'), psr = v.method !== 'other' && d && d >= new Date(2024, 9, 7);
+      if (psr) {
+        c.paras.push([v.method === 'chaps' ? 'I claim reimbursement under the CHAPS rule that matches the Payment Systems Regulator’s APP scam reimbursement requirement for Faster Payments.' : 'I claim reimbursement under the Payment Systems Regulator’s Faster Payments APP scam reimbursement requirement.']);
+        c.by = 'Within 13 months of the last payment. ' + until(months(d, 13), 'Latest:'); c.answer = '5 business days, at most 35 if they stop the clock. Cap £85,000; they may take an excess of up to £100.'; c.days = 7;
+      } else { c.by = 'As soon as you can.'; c.answer = 'Ask for a written decision.'; c.days = 14; }
+      c.notes = 'The reimbursement requirement is for UK transfers by Faster Payments or CHAPS since 7 October 2024. If someone else made the transfer, use “A payment I did not make” instead.';
+      c.asks.push(reimburse); c.next = OMB.uk;
+    } else {
+      const rec = v.side === 'receive';
+      c.who = 'Your bank and the receiving bank, the same day';
+      if (rec) { c.paras = [P`I was deceived into sending ${amount()} to an account you hold, in the name of ${val('payee', 'who was paid')}, on ${dv('date', 'date of payment')}. It was sent from my account ending ${val('last4', 'last four digits')}.`]; c.asks = ['Freeze the money and return what remains.', 'Tell me what checks you made on the receiving account.']; }
+      else c.asks.push(reimburse);
+      c.by = 'Same day.'; c.answer = 'Complaint reply within 30 calendar days.'; c.next = OMB.au;
+    }
+    c.asks.push('Reply in writing with your decision and the reasons.');
+    return c;
+  },
+
+  rejected() {
+    const said = P`I complained to ${val('bank', 'bank or card company')} on ${dv('complaint', 'date of first complaint')} about ${F.about[1][v.about].replace(/^./, x => x.toLowerCase())}${clean(v.amount) ? [' involving ', amount()] : ''}.`;
+    const f = date('final');
+    const answered = f ? `Their final reply, dated ${fmt(f)}, does not resolve it.` : 'I have not received a reply that resolves it.';
+    const c = { days: 14, subject: 'Complaint about an unresolved dispute', paras: [said, [answered]], evidence: ['Your first complaint and proof you sent it', 'Their replies, or proof there were none', statement, calls, 'Your timeline of what happened'], asks: [P`Direct or recommend that ${val('bank', 'the firm')} refunds what I lost and puts right any charges or record.`, 'Confirm that you have received this complaint.'] };
+    if (rid === 'in') {
+      c.to = ['The RBI Ombudsman']; c.who = OMB.in;
+      c.paras.push(['I am complaining under the Reserve Bank - Integrated Ombudsman Scheme, 2026.']);
+      c.by = 'After 30 days with no reply or an unsatisfactory one, then within 90 days.'; c.answer = 'Ask for an acknowledgement.'; c.next = 'Appellate Authority, within 30 days of the decision';
+    } else if (rid === 'us') {
+      const cite = { unauth: 'the Fair Credit Billing Act and Regulation Z, 12 CFR 1026.12(b) and 1026.13', unauthd: 'Regulation E, 12 CFR 1005.6 and 1005.11', goods: 'Regulation Z, 12 CFR 1026.13(a)(3)' }[v.about];
+      c.to = ['Consumer Financial Protection Bureau']; c.who = 'CFPB, at consumerfinance.gov/complaint';
+      if (cite) c.paras.push([`My dispute relies on ${cite}.`]);
+      c.asks[0] = P`Forward this to ${val('bank', 'the company')} and get its written answer.`;
+      c.by = 'No need to wait first, for a bank.'; c.answer = 'The company normally answers within 15 days.'; c.days = 15; c.next = 'State attorney general, the firm’s regulator, small claims or arbitration';
+    } else if (rid === 'uk') {
+      c.to = ['Financial Ombudsman Service']; c.who = OMB.uk;
+      c.by = 'After their final reply, or after 8 weeks (usually 15 business days for payment services), and within 6 months of the final reply. ' + (f ? until(months(f, 6), 'Latest:') : '');
+      c.answer = 'Ask for an acknowledgement.'; c.next = 'Court, if you do not accept the decision';
+    } else {
+      const k = date('lossKnown'), ends = [f && months(f, 24), k && months(k, 72)].filter(Boolean).sort((a, b) => a - b)[0];
+      c.to = ['Australian Financial Complaints Authority']; c.who = OMB.au;
+      c.paras.push(['Under ASIC Regulatory Guide 271 the firm had 30 calendar days to respond to my complaint.']);
+      c.by = 'Within 2 years of the final reply, or 6 years of learning of the loss, whichever is first. ' + (ends ? until(ends, 'Earliest date from what you entered:') : '');
+      c.answer = 'Ask for an acknowledgement.'; c.next = 'Court, if AFCA does not decide for you';
+    }
+    return c;
+  },
+
+  report() {
+    const lender = rid !== 'us' && v.send === 'lender';
+    const c = { to: lender ? P`${val('lender', 'lender')}` : [v.bureau], days: 30, subject: 'Correction of my credit report', who: lender ? 'The lender (send a copy to the bureau)' : 'The credit bureau (send a copy to the lender)',
+      paras: [P`My ${v.bureau} credit report has an error in the entry from ${val('lender', 'lender')}, account ending ${val('last4', 'last four digits')}.`, P`What it says: ${val('wrong', 'the wrong entry')}`, P`What it should say: ${val('right', 'the correct entry')}`],
+      asks: ['Investigate and correct or remove the entry.', 'Send me the result in writing and an updated copy of my report.'], by: 'No set deadline to raise it.',
+      evidence: ['The credit report with the entry marked', 'Statements or a closure letter showing the truth', 'Proof of identity and address, sent the way they ask', 'Earlier messages with the lender'] };
+    if (rid === 'in') {
+      c.paras.push(['Please note the Reserve Bank of India’s “Framework for compensation to customers for delayed updation/ rectification of credit information” of 26 October 2023.']);
+      c.asks.push('If it is not resolved within 30 calendar days, pay compensation of ₹100 a day.'); c.answer = '30 calendar days, then ₹100 a day.'; c.next = OMB.in;
+    } else if (rid === 'us') {
+      c.paras.push(['I dispute this under section 611 of the Fair Credit Reporting Act, 15 U.S.C. 1681i.']); c.answer = '30 days (up to 45).'; c.next = 'CFPB. Its portal asks you to dispute with the bureau first and wait 45 days.';
+      c.who = 'Each bureau showing the error, with a copy to the lender';
+    } else if (rid === 'uk') {
+      c.paras.push([lender ? 'I ask for this under my right to rectification, Article 16 of the UK GDPR.' : 'I make this request with reference to section 159 of the Consumer Credit Act 1974.']);
+      if (!lender) c.asks.push('If you will not remove it, tell me how to add a notice of correction of up to 200 words.'); c.answer = lender ? 'One month under data protection law.' : 'The agency replies within 28 days.'; c.days = lender ? 31 : 28; c.next = OMB.uk + '; the ICO for data rights';
+    } else {
+      c.paras.push(['I ask for this correction under Part IIIA of the Privacy Act 1988 and the Privacy (Credit Reporting) Code.']); c.answer = '30 days.'; c.next = 'AFCA, or the OAIC (within 12 months)';
+    }
+    return c;
+  },
+};
+
+// ---------- render ----------
+const el = (tag, parts, cls) => {
+  const e = document.createElement(tag); if (cls) e.className = cls;
+  for (const x of [parts].flat()) if (x && x.ph) { const m = document.createElement('mark'); m.textContent = `[${x.ph}]`; e.append(m); } else e.append(x ?? '');
+  return e;
+};
+const list = (tag, items) => { const l = document.createElement(tag); l.append(...items.map(i => el('li', i))); return l; };
+function draw() {
+  const c = BUILD[sit](), ref = clean(v.ref), what = clean(v.what), tried = sit === 'goods' && clean(v.tried);
+  $('#paper').replaceChildren(
+    el('p', P`${val('name', 'your name')}
+${ph('your address, email and phone')}`),
+    el('p', fmt(today)),
+    el('p', P`To: ${c.to}`),
+    el('p', `Subject: ${c.subject}${ref ? ` (reference ${ref})` : ''}`, 'subj'),
+    el('p', 'Dear Sir or Madam,'),
+    ...c.paras.map(p => el('p', p)),
+    ...(what ? [el('p', `What happened: ${what}`)] : []),
+    ...(tried ? [el('p', `What I have already tried: ${tried}`)] : []),
+    el('p', 'Please:'), list('ol', c.asks),
+    el('p', `Please reply in writing by ${fmt(plus(c.days))}. I enclose copies of my evidence and will keep the originals.`),
+    el('p', 'Yours faithfully,'),
+    el('p', P`${val('name', 'your name')}`),
+  );
+  const facts = $('#facts'), dl = document.createElement('dl');
+  dl.append(...[['Send to', c.who], ['Report by', c.by], ['They answer by', c.answer], ['Next step', c.next]].map(([k, t]) => { const d = document.createElement('div'); d.append(el('dt', k), el('dd', t.trim())); return d; }));
+  const ticks = c.evidence.map(t => {
+    const w = el('label', '', 'lf tick'), b = document.createElement('input');
+    b.type = 'checkbox'; b.checked = ticked.has(t); b.addEventListener('change', () => ticked[b.checked ? 'add' : 'delete'](t));
+    w.append(b, t); return w;
+  });
+  const key = c.evidence.join() + dl.textContent;
+  if (facts.dataset.key !== key) { facts.dataset.key = key; facts.replaceChildren(dl, el('h2', 'Evidence to attach'), ...ticks); }
+  $('#note').textContent = `${c.notes ? c.notes + ' ' : ''}General information, not legal advice. Letter rules checked 22 December 2026; other site figures as of ${R.asOf}.`;
+  $('#warn').textContent = Object.values(v).some(x => typeof x === 'string' && /\d(?:[ -]?\d){12,18}/.test(x)) ? 'That looks like a full card number. The letter keeps only the last four digits.' : '';
+  $('#copy').textContent = 'Copy letter';
+}
+
+$('#sits').append(...Object.entries(SITS).map(([k, t]) => { const b = el('button', t); b.type = 'button'; b.dataset.s = k; b.setAttribute('aria-pressed', k === sit); return b; }));
+$('#sits').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  sit = b.dataset.s; $$('#sits button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const u = new URL(location.href); u.searchParams.set('s', sit); history.replaceState(null, '', u);
+  form(); draw();
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+$('#form').addEventListener('input', e => {
+  const t = e.target;
+  if (t.name === 'last4') t.value = t.value.replace(/\D/g, '').slice(-4);
+  v[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+  if (['to', 'problem', 'acct'].includes(t.name)) { form(); $('#f-' + t.name).focus(); }
+  draw();
+});
+const letterText = () => [...$('#paper').children].map(e => /^[OU]L$/.test(e.tagName) ? [...e.children].map((li, i) => `${i + 1}. ${li.textContent}`).join('\n') : e.textContent).join('\n\n');
+$('#copy').addEventListener('click', async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(letterText()); }
+  catch {
+    const a = document.createElement('textarea'); a.value = letterText(); document.body.append(a); a.select();
+    ok = document.execCommand('copy'); a.remove();
+  }
+  $('#copy').textContent = ok ? 'Copied' : 'Select the letter and copy it';
+});
+$('#print').addEventListener('click', () => print());
+form(); draw();
+}
+</script>
+</body>
+</html>

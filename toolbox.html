@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3ED">
+<title>Toolbox | Decoding Credit Cards</title>
+<meta name="description" content="Practical card and payment tools, grouped by the moment you need them: before you pay, when the bill comes, when it goes wrong, going abroad.">
+<meta property="og:title" content="Toolbox | Decoding Credit Cards">
+<meta property="og:description" content="Practical card and payment tools, grouped by the moment you need them: before you pay, when the bill comes, when it goes wrong, going abroad.">
+<meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className = 'js'</script>
+<link rel="canonical" href="https://parth8.github.io/credit/toolbox.html">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/global.css">
+<style>
+.moment { display: grid; gap: 20px 48px; padding: clamp(28px, 5vw, 56px) 0; border-top: 1.5px solid var(--ink); }
+.moment h2 { font: 800 var(--step-3)/1.05 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+.moment > * { min-width: 0; }
+@media (min-width: 900px) { .moment { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .moment > h2 { grid-row: span 2; } }
+#moments { margin-top: 36px; }
+.tools { list-style: none; }
+.tools a { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--border-strong); color: inherit; text-decoration: none; }
+.tools .ico { width: 28px; height: 28px; }
+.tools b { display: block; font: 700 1.05rem/1.3 var(--font-display); }
+.tools small { display: block; font-size: .85rem; color: var(--ink-muted); }
+.tools .min { font: 400 .75rem var(--font-mono); color: var(--ink-faint); white-space: nowrap; }
+.tools a:hover b { color: var(--electric); }
+.calc { background: var(--white); border-block: 3px solid var(--electric); padding: 18px clamp(14px, 3vw, 28px); }
+.calc h3 { font: 700 var(--step-1)/1.25 var(--font-display); margin-bottom: 12px; }
+.inputs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; }
+.inputs label { display: block; font-size: .85rem; font-weight: 600; }
+.inputs input { width: 100%; min-height: 48px; margin-top: 4px; padding: 8px 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: var(--cream); font: 400 1.05rem var(--font-mono); }
+.answer { margin-top: 16px; font-size: 1.02rem; }
+.answer strong { font: 800 var(--step-2)/1.1 var(--font-display); display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main class="page">
+<div class="wrap">
+  <h1>The <em>toolbox</em>.</h1>
+  <p class="standfirst">Tools for the moment you are in. Nothing you type leaves your device.</p>
+  <div id="moments"></div>
+</div>
+</main>
+<script src="js/regions.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/global.js"></script>
+<script>
+{
+const { $, R, money, pick, icon } = DCC;
+const tool = ([ic, title, out, href, mins]) => {
+  const lab = href.match(/^chapters\/(\d+)/), m = mins || (lab && DCC.item('ch' + +lab[1]).mins);
+  return `<li><a href="${href}">${icon(ic)}<span><b>${title}</b><small>${out}</small></span><span class="min">${m} min</span></a></li>`;
+};
+const field = (id, label, value) => `<label for="${id}">${label}<input id="${id}" type="text" inputmode="decimal" value="${value}" autocomplete="off"></label>`;
+const fxCalc = `<div class="calc"><h3>Is the foreign spend fee worth avoiding?</h3><div class="inputs">${field('fx-spend', `Spend abroad a year (${R.cur})`, R.a.trip)}${field('fx-fee', `Yearly fee of a no foreign fee card (${R.cur})`, 0)}</div><p class="answer" id="fx-out" aria-live="polite"></p></div>`;
+const minCalc = `<div class="calc"><h3>What does paying the minimum cost?</h3><div class="inputs">${field('m-bal', `Balance (${R.cur})`, R.a.debt)}${field('m-apr', 'APR (% a year)', R.apr)}${field('m-fix', `Or pay this each month (${R.cur})`, Math.round(R.a.debt / 10))}</div><p class="answer" id="m-out" aria-live="polite"></p></div>`;
+const moments = [
+  ['Before you pay', fxCalc, [
+    ['coins', 'What are rewards worth to you?', 'A net yearly value after the fee.', 'chapters/09-rewards.html#net'],
+    ['shield', 'Would the card cover it?', 'Know the cover, and the catch.', 'chapters/15-protections.html#game'],
+    ['check', 'Audit your own card', 'A list of what you already pay for.', 'chapters/15-protections.html#audit'],
+    ['lock', 'Six safety switches', 'Turn off what you never use.', 'chapters/11-fraud-defense.html#switches'],
+    ['rails', 'Pick a way to send money', 'Speed, cost and protection side by side.', 'chapters/32-send-money.html#scen'],
+  ]],
+  ['When the bill comes', minCalc, [
+    ['calendar', 'Count your interest-free days', 'Tap a day, see how long it is free.', 'chapters/05-the-billing-cycle.html#days'],
+    ['clock', 'Full, minimum or late', 'Three months compared.', 'chapters/05-the-billing-cycle.html#pay'],
+    ['chart', 'Payoff simulator', 'A date you are debt free.', 'chapters/06-the-trap.html#g-v'],
+    ['receipt', 'Trigger every fee', 'What each one looks like and costs.', 'chapters/07-fees.html#picker'],
+  ]],
+  ['When it goes wrong', '', [
+    ['search', 'Can I get my money back?', 'Your protection, first steps and deadline.', 'chapters/37-money-back.html#pm'],
+    ['letter', 'Write the dispute letter', 'A letter for your region, ready to copy.', 'letters.html', 3],
+    ['refresh', 'Walk through a dispute', 'Four cases, step by step.', 'chapters/12-disputes.html#cases'],
+    ['phone', 'Rehearse the phone call', 'What to say, and what not to.', 'chapters/16-customer-service.html#calls'],
+    ['scales', 'Climb the escalation ladder', 'Who to go to when the answer is no.', 'chapters/16-customer-service.html#ladder'],
+    ['warning', 'Spot the scam', 'Six current ones, before they reach you.', 'chapters/10-fraud.html#game'],
+  ]],
+  ['Going abroad', '', [
+    ['percent', 'Which currency button?', 'Avoid the rate the shop picks.', 'chapters/13-international.html#t-out'],
+    ['plane', 'Price the whole trip', 'Card and cash choices, costed.', 'chapters/13-international.html#dests'],
+    ['globe', 'Send money overseas', 'Where the fees and FX margin hide.', 'chapters/33-correspondent-chain.html'],
+  ]],
+];
+$('#moments').innerHTML = moments.map(([h, calc, list]) => `<section class="moment"><h2>${h}</h2>${calc}<ul class="tools">${list.map(tool).join('')}</ul></section>`).join('');
+const n = id => { const v = +$('#' + id).value.replace(/[^\d.]/g, ''); return Number.isFinite(v) ? Math.min(v, 1e9) : 0; };
+const span = m => m >= 720 ? 'more than 60 years' : m < 24 ? `${m} month${m === 1 ? '' : 's'}` : `${(m / 12).toFixed(1)} years`;
+const say = (id, big, rest) => { const p = $(id), s = document.createElement('strong'); s.textContent = big; p.replaceChildren(s, rest); };
+function fx() {
+  const spend = n('fx-spend'), fee = n('fx-fee'), rate = R.fx / 100 * (1 + R.feeTax), cost = spend * rate, at = `At ${R.fx}%${R.feeTax ? ' plus ' + R.tax : ''}`;
+  if (!spend) return say('#fx-out', 'Enter a spend', 'to see the fee.');
+  say('#fx-out', `${money(Math.round(cost))} a year in fees`, !fee ? `${at}. A no foreign fee card saves that if its yearly fee is lower.`
+    : cost > fee ? `${at}. Worth switching: you keep ${money(Math.round(cost - fee))} after the ${money(fee)} fee.`
+    : `${at}. Not worth it for the fee alone: you would need to spend ${money(Math.ceil(fee / rate))} abroad a year.`);
+}
+function min() {
+  const bal = n('m-bal'), apr = Math.min(n('m-apr'), 100), fixed = n('m-fix');
+  if (!bal) return say('#m-out', 'Enter a balance', 'to see the cost.');
+  const a = DCC.payoff(bal, 'min', { apr }), b = fixed ? DCC.payoff(bal, 'fixed', { apr, fixed }) : null;
+  say('#m-out', `${span(a.months)}, ${money(Math.round(a.interest))} extra`, `First minimum about ${money(Math.round(a.first))}. ${!b ? '' : b.never ? `${money(fixed)} a month never clears it: interest is larger.` : `Paying ${money(fixed)} a month: ${span(b.months)}, ${money(Math.round(b.interest))} extra.`}`);
+}
+$('#fx-spend').closest('.calc').addEventListener('input', fx);
+$('#m-bal').closest('.calc').addEventListener('input', min);
+fx(); min();
+}
+</script>
+</body>
+</html>

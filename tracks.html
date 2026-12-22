@@ -21,8 +21,8 @@
 .tgrid { --min: 290px; margin-top: 28px; }
 .tcard { display: flex; flex-direction: column; gap: 8px; padding: 22px; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: var(--r-lg); color: inherit; text-decoration: none; transition: transform .3s var(--ease-out), border-color .2s, box-shadow .3s; }
 .tcard:hover { transform: translateY(-4px); border-color: var(--electric); box-shadow: var(--shadow-lift); }
-.tcard .ic { font-size: 2rem; } .tcard b { font: 700 var(--step-1)/1.2 var(--font-display); } .tcard small { color: var(--ink-muted); font-size: .9rem; line-height: 1.45; flex: 1; }
-.tcard .mono { color: var(--ink-faint); font-size: .7rem; }
+.tcard .ic { font-size: 1.7rem; } .tcard:nth-child(3n+1) .ic { color: var(--electric); } .tcard b { font: 700 var(--step-1)/1.2 var(--font-display); } .tcard small { color: var(--ink-muted); font-size: .9rem; line-height: 1.45; flex: 1; }
+.tcard .mono { color: var(--ink-faint); font-size: .75rem; }
 .steps a { counter-increment: st; } .steps { counter-reset: st; }
 .steps .ic { font: italic 700 1.1rem var(--font-display); color: var(--ink-ghost); } .steps .ic::before { content: counter(st); } .steps a.done .ic { color: var(--success); }
 </style>
@@ -33,6 +33,7 @@
 </main>
 <script src="js/regions.js"></script>
 <script src="js/catalog.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/global.js"></script>
 <script>
 {
@@ -44,7 +45,7 @@ if (tr) {
   document.title = `${tr.title} | Decoding Credit Cards`;
   const [d, n, mins] = prog(tr), nxt = tr.items.find(i => !itemDone(i.id)) || tr.items[0];
   root.innerHTML = `<div class="crumbs"><a href="tracks.html">Tracks</a><span>›</span><span>${tr.title}</span></div>
-    <div style="font-size:2.6rem">${tr.icon}</div><h1>${tr.title}</h1><p class="standfirst">${tr.who}</p>
+    <div style="font-size:2.2rem">${DCC.icon(tr.icon)}</div><h1>${tr.title}</h1><p class="standfirst">${tr.who}</p>
     <div class="row" style="margin-top:22px"><a class="btn btn--primary btn--lg" id="go" href="${nxt.href}">${d ? (d === n ? 'Revisit from the start' : 'Continue') : 'Start this track'} →</a><span class="mono faint">${n} steps · about ${Math.round(mins / 6) / 10} hours · ${d} done</span></div>
     <div class="meter" style="margin-top:16px;max-width:520px"><i style="width:${d / n * 100}%"></i></div>
     <div class="stack steps" style="margin-top:28px;--gap:10px">${tr.items.map(x => `<a class="card-link ${itemDone(x.id) ? 'done' : ''}" href="${x.href}"><span class="ic"></span><span><b><span class="kind ${x.type}">${x.type === 'lab' ? 'Lab' : 'Guide'}</span>${x.title}</b><small>${x.desc}</small></span><span class="meta">${x.mins} min</span></a>`).join('')}</div>`;
@@ -52,7 +53,7 @@ if (tr) {
 } else {
   root.innerHTML = `<div class="eyebrow">Learning tracks</div><h1>Pick a path. <em>Skip what you know.</em></h1>
     <p class="standfirst">Each track is an ordered playlist of hands-on labs and short guides. Take one for an afternoon, or work through the whole stack. Progress is saved on this device.</p>
-    <div class="grid tgrid">${Object.keys(catalog.tracks).map(k => { const x = track(k), [d, n, mins] = prog(x); return `<a class="tcard reveal" href="tracks.html?t=${k}"><span class="ic">${x.icon}</span><b>${x.title}</b><small>${x.who}</small><div class="meter"><i style="width:${d / n * 100}%"></i></div><span class="mono">${n} steps · ${x.items.filter(i => i.type === 'lab').length} labs · ~${Math.round(mins / 6) / 10} h${d ? ' · ' + d + ' done' : ''}</span></a>`; }).join('')}</div>`;
+    <div class="grid tgrid">${Object.keys(catalog.tracks).map(k => { const x = track(k), [d, n, mins] = prog(x); return `<a class="tcard reveal" href="tracks.html?t=${k}"><span class="ic">${DCC.icon(x.icon)}</span><b>${x.title}</b><small>${x.who}</small><div class="meter"><i style="width:${d / n * 100}%"></i></div><span class="mono">${n} steps · ${x.items.filter(i => i.type === 'lab').length} labs · ~${Math.round(mins / 6) / 10} h${d ? ' · ' + d + ' done' : ''}</span></a>`; }).join('')}</div>`;
   DCC.observe();
 }
 }

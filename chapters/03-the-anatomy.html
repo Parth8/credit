@@ -22,12 +22,20 @@
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .flipwrap { perspective: 1400px; width: min(100%, 440px); margin-inline: auto; }
-.flip { position: relative; aspect-ratio: 1.586; transform-style: preserve-3d; transition: transform .9s var(--ease-out); container-type: inline-size; }
+.flip { position: relative; aspect-ratio: 1.586; transform-style: preserve-3d; transition: transform .45s var(--ease-out); container-type: inline-size; }
 .flip.flipped { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; border-radius: 4.5% / 7%; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: #fff; font-family: var(--font-mono); background: linear-gradient(135deg, #1e293b, #334155 50%, #1e293b); box-shadow: var(--shadow-lift); overflow: hidden; }
 .face.back { transform: rotateY(180deg); background: linear-gradient(135deg, #334155, #1e293b); }
 .hot { position: absolute; cursor: pointer; border-radius: 6px; outline: 2px dashed rgba(255,255,255,.35); outline-offset: 3px; transition: outline-color .2s, box-shadow .2s, transform .2s; color: inherit; background: none; font: inherit; padding: 0; }
 .hot:hover, .hot:focus-visible { outline-color: #fff; transform: scale(1.04); }
+.hot::after { content: ''; position: absolute; inset: -6px; }
+.p-mag::after, .p-fine::after { inset: 0; }
+.p-num::after, .p-name::after, .p-exp::after { inset: -12px -4px; }
+.task { background: var(--ink); color: var(--cream); border-radius: var(--r-md); padding: 12px 16px; }
+.task small { display: block; font: 400 .75rem var(--font-mono); opacity: .7; margin-bottom: 2px; }
+.task p { font: 500 1.08rem/1.35 var(--font-display); }
+#say { min-height: 4.4em; font-size: .9rem; line-height: 1.45; } #say.no { color: var(--danger); } #say.yes { color: var(--success); }
+@media (max-width: 899px) { #flipbtn { min-height: 44px; } .split > .sticky { gap: 10px; } }
 .hot.on { outline: 2px solid #7aa7ff; box-shadow: 0 0 0 6px rgba(122,167,255,.3); }
 .hot.seen:not(.on) { outline-color: rgba(74,222,128,.7); }
 .p-chip { left: 8%; top: 30%; width: 13%; aspect-ratio: 4/3; background: linear-gradient(135deg, #d4a843, #e0bc5f); }
@@ -35,13 +43,13 @@
 .p-issuer { left: 8%; top: 9%; font: 700 5cqw var(--font-body); }
 .p-holo { right: 8%; top: 28%; width: 11%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#f0f, #0ff, #ff0, #f0f); opacity: .75; }
 .p-num { left: 8%; top: 56%; font-size: 5.6cqw; letter-spacing: .1em; white-space: nowrap; }
-.p-name { left: 8%; bottom: 9%; font-size: 3.4cqw; letter-spacing: .1em; }
-.p-exp { left: 40%; bottom: 9%; font-size: 3.4cqw; }
+.p-name { left: 8%; bottom: 9%; font-size: max(12px, 3.4cqw); letter-spacing: .1em; }
+.p-exp { left: 44%; bottom: 9%; font-size: max(12px, 3.4cqw); }
 .p-net { right: 8%; bottom: 7%; font: italic 700 7cqw var(--font-body); }
 .p-mag { left: 0; right: 0; top: 11%; height: 19%; background: #0b0b0b; border-radius: 0; outline-offset: -4px; }
 .p-sig { left: 8%; top: 42%; width: 56%; height: 14%; background: repeating-linear-gradient(90deg, #f1f5f9 0 6px, #e2e8f0 6px 12px); color: #1e293b; font: 500 6cqw var(--font-hand); display: grid; place-items: center start; padding-left: 4%; }
 .p-cvv { right: 10%; top: 43%; background: #fff; color: #111; font-size: 4.6cqw; padding: 1.5% 3%; font-style: italic; }
-.p-fine { left: 8%; right: 8%; bottom: 8%; font-size: 2.3cqw; opacity: .7; line-height: 1.5; text-align: left; }
+.p-fine { left: 8%; right: 8%; bottom: 8%; font-size: max(12px, 2.3cqw); opacity: .75; line-height: 1.25; text-align: left; }
 .pips { display: flex; gap: 5px; flex-wrap: wrap; }
 .pips i { width: 16px; height: 6px; border-radius: 3px; background: var(--parchment); transition: background .3s; } .pips i.on { background: var(--success); }
 </style>
@@ -50,12 +58,13 @@
 <main class="ch"><div class="wrap">
 <header class="ch-head">
   <h1>The <em>Anatomy</em> of a Card</h1>
-  <p>Twelve things are printed on that rectangle and each has a job. Tap every part, flip the card over, and find them all.</p>
+  <p>Twelve things are printed on that rectangle and each has a job. You get twelve situations: tap the part that answers each one. Flip the card when you need to.</p>
 </header>
 
 <section class="sec">
   <div class="split">
     <div class="sticky stack" style="--gap:18px">
+      <div class="task" aria-live="polite"><small id="task-n"></small><p id="task"></p></div>
       <div class="flipwrap"><div class="flip" id="flip">
         <div class="face" id="front">
           <button class="hot p-issuer" data-p="issuer">{issuer}</button>
@@ -75,11 +84,12 @@
         </div>
       </div></div>
       <div class="row row--between">
-        <button class="btn btn--outline" id="flipbtn">⟳ flip the card</button>
+        <button class="btn btn--outline" id="flipbtn" aria-pressed="false">⟳ flip the card</button>
         <div><div class="mono faint" id="count" style="margin-bottom:6px">0 of 12 found</div><div class="pips" id="pips"></div></div>
       </div>
+      <p id="say" role="status">Wrong taps cost nothing and tell you what you touched.</p>
     </div>
-    <div class="stage" id="detail" aria-live="polite" style="margin-top:0;min-height:320px"><span class="hand">tap any part of the card →</span></div>
+    <div class="stage" id="detail" aria-live="polite" style="margin-top:0;min-height:320px"><span class="hand">each part you find is explained here</span></div>
   </div>
 </section>
 
@@ -100,6 +110,7 @@
 </div></main>
 <script src="../js/regions.js"></script>
 <script src="../js/catalog.js"></script>
+<script src="../js/icons.js"></script>
 <script src="../js/global.js"></script>
 <script>
 {
@@ -130,20 +141,61 @@ const P = {
     uk: 'Save that number in your phone. In the UK you can also dial <strong>159</strong> to reach your bank’s genuine fraud line through a trusted switchboard.',
     au: 'Save that number in your phone. Every major bank offers an instant lock in the app: use that first, then call.' })]
 };
-const keys = Object.keys(P), seen = new Set();
+const ASK = {
+  issuer: 'Something has gone wrong and you need the bank that lent the money. Tap who that is.',
+  chip: 'A thief copies the data from one payment and finds it useless. Tap what made sure of that.',
+  nfc: 'You want to pay by just holding the card near the reader. Tap the sign that says you can.',
+  holo: 'An old-school cashier tilts your card to spot a fake. Tap what they are looking at.',
+  num: 'A web form says you mistyped before any bank is asked. Tap what it just checked.',
+  name: 'A hotel desk compares your card with your ID. Tap what they compare.',
+  exp: 'A new card arrives and a subscription fails. Tap the printed date that moved on.',
+  net: 'A shop says “we don’t take that one”. Tap what decides it.',
+  mag: 'A skimmer the size of a matchbox is hidden on a fuel pump. Tap what it reads.',
+  sig: 'Decades ago a cashier wants your handwriting to match. Tap where they look.',
+  cvv: 'A site wants proof you hold the card, not just the number. Tap it.',
+  fine: 'Your wallet is gone at 2 am. Tap where the number to call is printed.'
+};
+const keys = Object.keys(P), seen = new Set(), order = [...keys];
+for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+let slips = 0, misses = 0;
+const name = k => t(P[k][0]).replace(/<[^>]+>/g, '');
+const ask = () => {
+  const k = order.find(k => !seen.has(k));
+  $('#task-n').textContent = k ? `Situation ${seen.size + 1} of ${keys.length}` : 'All found';
+  $('#task').textContent = k ? ASK[k] : 'Tap any part to read it again.';
+  return k;
+};
+const say = (cls, html) => { const el = $('#say'); el.className = cls; el.innerHTML = t(html); };
 $('#pips').innerHTML = keys.map(() => '<i></i>').join('');
-function show(k) {
-  const [title, tag, text, tip] = P[k]; seen.add(k);
-  $$('.hot').forEach(h => { h.classList.toggle('on', h.dataset.p === k); if (seen.has(h.dataset.p)) h.classList.add('seen'); });
-  $('#detail').innerHTML = t(`<div class="eyebrow c-accent">Part ${keys.indexOf(k) + 1} of ${keys.length}</div><h2 class="h3">${title}</h2><div class="chip" style="margin-block:10px 14px">${tag}</div><p>${text}</p><div class="callout" style="margin-top:18px"><b>Worth knowing</b>${tip}</div>`);
-  $('#count').textContent = `${seen.size} of ${keys.length} found`;
-  $$('#pips i').forEach((p, i) => p.classList.toggle('on', seen.has(keys[i])));
-  if (seen.size === keys.length && !show.won) { show.won = true; DCC.playSuccess(); DCC.burstConfetti(); DCC.markDone(); } else DCC.playClick();
-  if (matchMedia('(max-width: 899px)').matches) $('#detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+function detail(k) {
+  const [title, tag, text, tip] = P[k];
+  $$('.hot').forEach(h => { h.classList.toggle('on', h.dataset.p === k); h.classList.toggle('seen', seen.has(h.dataset.p)); });
+  $('#detail').innerHTML = t(`<div class="eyebrow c-accent">${tag}</div><h2 class="h3" style="margin-bottom:12px">${title}</h2><p>${text}</p><div class="callout" style="margin-top:18px"><b>Worth knowing</b>${tip}</div>`);
 }
-$('#flip').addEventListener('click', e => { const h = e.target.closest('.hot'); if (h) show(h.dataset.p); });
+function tap(k) {
+  const want = order.find(x => !seen.has(x));
+  if (!want) { detail(k); DCC.playClick(); return; }
+  if (k !== want) {
+    slips++; misses++; DCC.playError();
+    const hint = misses > 1 ? ` <strong>Hint: it is on the ${['mag', 'sig', 'cvv', 'fine'].includes(want) ? 'back' : 'front'}${misses > 2 ? ', now ringed' : ''}.</strong>` : '';
+    if (misses > 2) $(`.hot[data-p="${want}"]`).classList.add('on');
+    const job = t(P[k][2]).replace(/<[^>]+>/g, '').split(/(?<=\.) /).slice(0, 2).join(' ');
+    say('no', `✗ That is the ${name(k).replace(/^The /, '')}. ${job}${hint}`);
+    return;
+  }
+  seen.add(k); misses = 0; detail(k);
+  $('#count').textContent = `${seen.size} of ${keys.length} found`;
+  $$('#pips i').forEach((p, i) => p.classList.toggle('on', i < seen.size));
+  say('yes', `✓ ${name(k)}. The full story is ${matchMedia('(max-width: 899px)').matches ? 'below' : 'alongside'}.`);
+  if (!ask()) {
+    DCC.playSuccess(); DCC.markDone();
+    DCC.result && DCC.result(`You found all ${keys.length} parts with ${slips || 'no'} wrong tap${slips === 1 ? '' : 's'}.`);
+  } else DCC.playClick();
+}
+ask();
+$('#flip').addEventListener('click', e => { const h = e.target.closest('.hot'); if (h) tap(h.dataset.p); });
 let flipped = false;
-$('#flipbtn').onclick = () => { flipped = !flipped; $('#flip').classList.toggle('flipped', flipped); $('#front').inert = flipped; $('#backface').inert = !flipped; DCC.playClick(); };
+$('#flipbtn').onclick = () => { flipped = !flipped; $('#flip').classList.toggle('flipped', flipped); $('#flipbtn').setAttribute('aria-pressed', flipped); $('#front').inert = flipped; $('#backface').inert = !flipped; DCC.playClick(); };
 }
 </script>
 </body>

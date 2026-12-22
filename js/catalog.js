@@ -6,16 +6,16 @@
 // ============================================================
 window.DCC_CATALOG = {
   domains: {
-    cards:     ['💳', 'Cards, credit & loans', 'Using a card well: billing, interest, fees, scores, rewards, other kinds of card, and loans.'],
-    disputes:  ['⚖️', 'Disputes, scams & your rights', 'Getting your money back: rights by payment method, scams, refunds law, and how banks and merchants fight disputes.'],
-    networks:  ['🌐', 'Networks & schemes', 'Who connects the banks, what rules they set, and how a payment is routed.'],
-    issuing:   ['🏛️', 'Issuing', 'The bank side of your card: processors, credit decisions, programmes and collections.'],
-    acquiring: ['🏪', 'Acquiring & merchants', 'The shop side: terminals, gateways, pricing, settlement files and disputes.'],
-    rails:     ['🛤️', 'Bank payment rails', 'Everything that is not a card: ACH, wires, instant payments, UPI, SEPA, SWIFT.'],
-    risk:      ['🛡️', 'Fraud, risk & compliance', 'Fraud engines, authentication, KYC, anti-money-laundering, sanctions, PCI.'],
-    banking:   ['🏦', 'Banking architecture', 'How a bank is built: ledgers, core systems, BIAN, open banking, licences.'],
-    industry:  ['🗺️', 'The industry', 'Who the players and regulators are, how we got here, and who is still left out.'],
-    future:    ['🔭', 'What comes next', 'Stablecoins, central bank digital currencies and software that pays for you.']
+    cards:     ['card', 'Cards, credit & loans', 'Using a card well: billing, interest, fees, scores, rewards, other kinds of card, and loans.'],
+    disputes:  ['scales', 'Disputes, scams & your rights', 'Getting your money back: rights by payment method, scams, refunds law, and how banks and merchants fight disputes.'],
+    networks:  ['network', 'Networks & schemes', 'Who connects the banks, what rules they set, and how a payment is routed.'],
+    issuing:   ['issuer', 'Issuing', 'The bank side of your card: processors, credit decisions, programmes and collections.'],
+    acquiring: ['shop', 'Acquiring & merchants', 'The shop side: terminals, gateways, pricing, settlement files and disputes.'],
+    rails:     ['rails', 'Bank payment rails', 'Everything that is not a card: ACH, wires, instant payments, UPI, SEPA, SWIFT.'],
+    risk:      ['shield', 'Fraud, risk & compliance', 'Fraud engines, authentication, KYC, anti-money-laundering, sanctions, PCI.'],
+    banking:   ['bank', 'Banking architecture', 'How a bank is built: ledgers, core systems, BIAN, open banking, licences.'],
+    industry:  ['map', 'The industry', 'Who the players and regulators are, how we got here, and who is still left out.'],
+    future:    ['flask', 'What comes next', 'Stablecoins, central bank digital currencies and software that pays for you.']
   },
   // chapter number -> domain
   labDomain: { 1: 'networks', 2: 'cards', 3: 'cards', 4: 'cards', 5: 'cards', 6: 'cards', 7: 'cards', 8: 'cards', 9: 'cards', 10: 'risk', 11: 'risk', 12: 'disputes', 13: 'cards', 14: 'cards', 15: 'cards', 16: 'disputes', 17: 'rails', 18: 'cards', 19: 'cards', 20: 'cards', 21: 'future', 22: 'cards',
@@ -120,29 +120,29 @@ window.DCC_CATALOG = {
   },
   // tracks: id -> [icon, title, who it is for, [ordered item ids]]   ('chN' = lab N)
   tracks: {
-    cardholder: ['🙂', 'Use a card well', 'Anyone with a card, or about to get one. No background needed.',
+    cardholder: ['person', 'Use a card well', 'Anyone with a card, or about to get one. No background needed.',
       ['ch1', 'ch5', 'card-interest', 'ch6', 'ch7', 'ch8', 'credit-reports', 'fix-credit-report', 'ch9', 'ch10', 'ch37', 'ch12', 'ch13', 'ch19', 'ch20', 'ch22']],
-    credit: ['📈', 'Credit and borrowing', 'How lenders judge you, and how debt behaves.',
+    credit: ['chart', 'Credit and borrowing', 'How lenders judge you, and how debt behaves.',
       ['ch2', 'ch8', 'credit-reports', 'fix-credit-report', 'credit-risk', 'underwriting', 'card-interest', 'ch6', 'personal-loans', 'mortgages', 'bnpl', 'collections', 'ch31']],
-    kinds: ['🗂️', 'Every kind of card', 'Credit, debit, prepaid, charge, commercial and how each one is built.',
+    kinds: ['layers', 'Every kind of card', 'Credit, debit, prepaid, charge, commercial and how each one is built.',
       ['ch4', 'debit-cards', 'prepaid-cards', 'charge-cards', 'commercial-cards', 'rewards-economics', 'card-programmes', 'domestic-schemes']],
-    cardstack: ['⚙️', 'Card payments, the full stack', 'Product, engineering and operations people who want the whole machine.',
+    cardstack: ['tools', 'Card payments, the full stack', 'Product, engineering and operations people who want the whole machine.',
       ['ch1', 'network-models', 'ch23', 'emv', 'ch24', 'ch25', 'ch26', 'scheme-rules', 'ch27', 'gateways', 'ch28', 'ch29', 'ch30', 'issuer-processor', 'ch31']],
-    issuing: ['🏛️', 'Issuing and issuer processing', 'Building or running a card programme.',
+    issuing: ['issuer', 'Issuing and issuer processing', 'Building or running a card programme.',
       ['network-models', 'bins', 'card-programmes', 'card-lifecycle', 'issuer-processor', 'hsm-keys', 'ch23', 'underwriting', 'credit-risk', 'card-interest', 'ch24', 'ch36', 'bank-dispute-ops', 'collections', 'ch31', 'commercial-cards', 'prepaid-cards']],
-    acquiring: ['🏪', 'Acquiring and merchant payments', 'Accepting payments, online or in a shop.',
+    acquiring: ['shop', 'Acquiring and merchant payments', 'Accepting payments, online or in a shop.',
       ['ch1', 'ch27', 'terminals', 'emv', 'gateways', 'mcc', 'ch26', 'stored-credentials', 'ch28', 'payment-methods', 'qr-payments', 'marketplaces', 'ch25', 'reconciliation', 'ch30', 'merchant-disputes', 'monitoring-programmes', 'surcharges', 'pci-dss']],
-    rails: ['🛤️', 'Bank payments: ACH to UPI', 'Everything that moves money without a card.',
+    rails: ['rails', 'Bank payments: ACH to UPI', 'Everything that moves money without a card.',
       ['ch32', 'rails-map', 'ledgers', 'central-bank-money', 'account-identifiers', 'ach', 'direct-debit', 'central-bank-access', 'wires-rtgs', 'instant-payments', 'upi', 'india-rails', 'sepa', 'uk-rails', 'qr-payments', 'atm-networks', 'swift', 'ch33', 'iso20022', 'replacing-rails', 'remittances', 'payouts', 'ch17']],
-    risk: ['🛡️', 'Fraud, risk and compliance', 'Keeping bad payments and bad actors out.',
+    risk: ['shield', 'Fraud, risk and compliance', 'Keeping bad payments and bad actors out.',
       ['fraud-types', 'ch10', 'ch11', 'ch28', 'ch29', 'ch30', 'kyc', 'aml', 'sanctions', 'pci-dss', 'data-privacy', 'op-resilience', 'conduct', 'credit-risk']],
-    disputes: ['⚖️', 'Disputes, scams and getting your money back', 'Everyone. Most people lose disputes they could have won, simply because nobody told them the rules.',
+    disputes: ['scales', 'Disputes, scams and getting your money back', 'Everyone. Most people lose disputes they could have won, simply because nobody told them the rules.',
       ['why-consumers-lose', 'ch37', 'rights-by-method', 'ch12', 'consumer-law', 'scam-recovery', 'india-fraud-2027', 'scam-reimbursement', 'misdirected-payments', 'ch16', 'escalation', 'ch36', 'bank-dispute-ops', 'ch30', 'merchant-disputes']],
-    business: ['💼', 'Business payments and banking', 'Founders, finance teams and anyone running money for a company.',
+    business: ['briefcase', 'Business payments and banking', 'Founders, finance teams and anyone running money for a company.',
       ['payment-methods', 'ch27', 'ch26', 'reconciliation', 'marketplaces', 'payouts', 'commercial-cards', 'cash-management', 'trade-finance', 'cross-border', 'surcharges', 'merchant-disputes', 'monitoring-programmes', 'ch30']],
-    industry: ['🗺️', 'The payments industry, end to end', 'New joiners, students, investors and the curious: the whole map before the details.',
+    industry: ['globe', 'The payments industry, end to end', 'New joiners, students, investors and the curious: the whole map before the details.',
       ['payments-history', 'ch1', 'network-models', 'rails-map', 'ch32', 'market-map', 'regulators-map', 'how-banks-work', 'financial-inclusion', 'upi', 'remittances', 'ch21', 'digital-euro', 'stablecoins']],
-    architect: ['🏗️', 'Banking and fintech architecture', 'How banks and fintechs are put together.',
+    architect: ['blocks', 'Banking and fintech architecture', 'How banks and fintechs are put together.',
       ['how-banks-work', 'ch34', 'ledgers', 'basel-capital', 'alm-treasury', 'core-banking', 'bian', 'ch35', 'payments-engineering', 'hsm-keys', 'licences', 'baas', 'open-banking', 'central-bank-money', 'central-bank-access', 'iso20022', 'issuer-processor', 'stablecoins', 'cbdc', 'digital-euro', 'agentic-commerce']]
   }
 };

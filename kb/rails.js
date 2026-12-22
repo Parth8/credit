@@ -62,7 +62,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   facts: [['United States', 'RTP (2017) and FedNow (2023); both allow up to $10 million'], ['United Kingdom', 'Faster Payments (2008), up to £1 million'], ['Eurozone', 'SEPA Instant; all euro-area banks must send and receive since October 2025'], ['India', 'IMPS (2010) and UPI (2016)'], ['Australia', 'New Payments Platform (2018), with PayID and PayTo'], ['Brazil', 'Pix (2020)']],
   reg: { in: 'India runs two instant systems. IMPS is the older bank transfer rail; UPI sits on similar plumbing but adds aliases, apps from non-banks and a single PIN. See the UPI guide.', us: 'The US has two competing instant systems that do not yet interoperate, and adoption is uneven: more than 1,500 institutions are on FedNow, many receive-only. Zelle is a separate bank-owned service that mostly settles over ACH.', uk: 'Faster Payments carries most UK account-to-account payments. Confirmation of payee checks the name before you send, and since October 2024 banks must reimburse most victims of authorised push payment fraud, up to £85,000.', au: 'The NPP carries PayID payments and PayTo mandates. Confirmation of payee checks the name before you send. Most duties under the Scams Prevention Framework start on 1 July 2027, so do not assume a scam payment will be refunded today.' },
-  quiz: [['What makes instant payments attractive to scammers?', ['They are immediate and cannot be recalled', 'They are anonymous', 'They have no limits'], 'Finality is the feature and the risk.'], ['What is an “overlay” service?', ['A product, such as aliases or request to pay, built on top of the basic rail', 'A backup network', 'A fee added by the operator'], '']],
+  quiz: [['What makes instant payments attractive to scammers?', ['They are immediate and cannot be recalled', 'They are anonymous', 'They have no limits'], 'Finality is the feature and the risk.'], ['What is an “overlay” service?', ['A product, such as aliases or request to pay, built on top of the basic rail', 'A backup network', 'A fee added by the operator'], 'The rail moves the money, while overlays add features that make it easier to use.']],
   see: ['upi', 'rails-map', 'fraud-types', 'iso20022']
 },
 'upi': {
@@ -84,7 +84,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   facts: [['Operator', 'NPCI, owned by banks, overseen by the RBI'], ['Launched', 'April 2016'], ['Volume', 'About 25.5 billion payments, ₹31.5 lakh crore, in October 2026'], ['Standard limit', '₹1 lakh per payment; ₹5 lakh or more in specified categories'], ['Merchant fee', 'Zero for bank-account payments since 2020; change announced in 2026'], ['Settlement', 'Deferred net, several cycles a day, at the RBI']],
   myth: [['I need to enter my PIN to receive a payment', 'Never. Apart from checking your own balance, a PIN prompt means money is about to leave your account. Any message asking for a PIN “to receive” is a scam.'], ['UPI is run by Google Pay and PhonePe', 'The apps are front ends. The rail belongs to NPCI and the money moves between banks.']],
-  quiz: [['What does a UPI app like PhonePe actually hold?', ['Nothing: it instructs banks through a sponsor bank and NPCI', 'Your money in a wallet', 'Your account number and PIN'], 'A UPI app is a third-party application provider. Funds stay in your bank account.'], ['Why can a shop accept UPI for free?', ['The merchant fee on bank-account payments has been set at zero by policy', 'NPCI is funded by advertising', 'Banks charge the payer instead'], '']],
+  quiz: [['What does a UPI app like PhonePe actually hold?', ['Nothing: it instructs banks through a sponsor bank and NPCI', 'Your money in a wallet', 'Your account number and PIN'], 'A UPI app is a third-party application provider. Funds stay in your bank account.'], ['Why can a shop accept UPI for free?', ['The merchant fee on bank-account payments has been set at zero by policy', 'NPCI is funded by advertising', 'Banks charge the payer instead'], 'Policy sets the merchant charge to zero, although running the system still has a cost.']],
   see: ['instant-payments', 'india-rails', 'ch17', 'rails-map']
 },
 'india-rails': {
@@ -97,7 +97,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['And the rest', '<p><strong>Cheques</strong> are cleared from images, and since October 2025 continuously through the day, so funds arrive in hours. <strong>BBPS</strong> is a common platform for bill payments. <strong>AePS</strong> lets a customer withdraw or transfer using a fingerprint and Aadhaar number at a local agent. Since 2025 NEFT and RTGS also show the beneficiary’s name before you send.</p>']
   ],
   facts: [['NEFT', 'Half-hourly batches, any amount, 24×7'], ['RTGS', '₹2 lakh and above, real time, gross, 24×7'], ['IMPS', 'Instant, up to ₹5 lakh, 24×7'], ['UPI', 'Instant, ₹1 lakh standard, aliases and QR'], ['NACH', 'Bulk credits and mandate-based debits'], ['Identifier', 'Account number plus 11-character IFSC']],
-  quiz: [['You need to pay ₹12 lakh for a car today. Which rail is designed for it?', ['RTGS', 'UPI', 'NACH'], 'RTGS handles high values with immediate, final settlement. NEFT would also work, in the next batch.'], ['What does a NACH debit require before it can be collected?', ['A registered mandate from the account holder', 'A UPI PIN each month', 'Nothing'], '']],
+  quiz: [['You need to pay ₹12 lakh for a car today. Which rail is designed for it?', ['RTGS', 'UPI', 'NACH'], 'RTGS handles high values with immediate, final settlement. NEFT would also work, in the next batch.'], ['What does a NACH debit require before it can be collected?', ['A registered mandate from the account holder', 'A UPI PIN each month', 'Nothing'], 'The mandate is your standing permission, so later debits can be collected without approving each one.']],
   see: ['upi', 'direct-debit', 'wires-rtgs', 'account-identifiers']
 },
 'sepa': {
@@ -110,7 +110,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Who is in', '<p>All EU members, plus the United Kingdom, Switzerland, Norway, Iceland, Liechtenstein and several microstates and, since 2025, a group of Balkan countries and Moldova. Membership covers euro payments only; a pound payment within the UK is not a SEPA payment.</p>']
   ],
   facts: [['Rule maker', 'European Payments Council'], ['Countries', '41'], ['Credit transfer', 'Next business day'], ['Instant', 'Under 10 seconds, 24×7, mandatory in the euro area'], ['Direct debit refund', '8 weeks, no questions asked'], ['Identifier', 'IBAN (the BIC is no longer required)']],
-  quiz: [['How long does a consumer have to reverse an authorised SEPA direct debit?', ['Eight weeks', 'Two days', 'Sixty days'], ''], ['A French employer refuses to pay wages into a Lithuanian IBAN. Is that allowed?', ['No, it is IBAN discrimination', 'Yes, employers can choose', 'Only if the worker is not French'], '']],
+  quiz: [['How long does a consumer have to reverse an authorised SEPA direct debit?', ['Eight weeks', 'Two days', 'Sixty days'], 'The direct debit scheme gives this window without needing a reason, because the collector initiates the payment.'], ['A French employer refuses to pay wages into a Lithuanian IBAN. Is that allowed?', ['No, it is IBAN discrimination', 'Yes, employers can choose', 'Only if the worker is not French'], 'SEPA rules require accounts from other participating countries to be accepted just like local ones.']],
   see: ['instant-payments', 'direct-debit', 'account-identifiers', 'iso20022']
 },
 'uk-rails': {
@@ -137,7 +137,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   reg: { in: 'In India the rail is NACH. Mandates are registered electronically (e-NACH) and a bounced mandate carries bank charges and, for loans, penal charges. UPI AutoPay offers the same idea for smaller amounts, with a notification before each debit and re-authentication above a threshold.', us: 'In the US this is an ACH debit. You must authorise it, you can revoke the authorisation, and under Regulation E you can stop a payment by telling your bank at least three business days before it is due. Unauthorised debits can be disputed for 60 days.', uk: 'The Direct Debit Guarantee entitles you to a full and immediate refund from your bank for any payment taken in error, with no time limit. The biller must give advance notice of changes, normally ten working days.', au: 'Direct debits run on the BECS direct entry system; you can cancel through your bank as well as the biller. PayTo, on the New Payments Platform, is the modern replacement: you see and approve each agreement in your banking app and can pause or cancel it there.' },
   facts: [['United States', 'ACH debit; 60 days to dispute if unauthorised'], ['United Kingdom', 'Bacs Direct Debit; Direct Debit Guarantee'], ['Eurozone', 'SEPA Direct Debit; 8-week refund right'], ['India', 'NACH mandates; UPI AutoPay'], ['Australia', 'BECS direct debit; PayTo']],
-  quiz: [['You cancel a gym’s direct debit at your bank but say nothing to the gym. What have you done?', ['Stopped the payments, not the contract: you may still owe the fees', 'Ended the membership', 'Broken the law'], ''], ['Why do utilities offer a discount for paying by direct debit?', ['It is the cheapest and most reliable way for them to collect', 'They earn interest on it', 'Regulators require it'], '']],
+  quiz: [['You cancel a gym’s direct debit at your bank but say nothing to the gym. What have you done?', ['Stopped the payments, not the contract: you may still owe the fees', 'Ended the membership', 'Broken the law'], 'Cancelling changes how money is collected, but your agreement with the gym continues until properly ended.'], ['Why do utilities offer a discount for paying by direct debit?', ['It is the cheapest and most reliable way for them to collect', 'They earn interest on it', 'Regulators require it'], 'Automatic collection reduces missed payments and chasing, so some of that saving is shared with you.']],
   see: ['ach', 'sepa', 'stored-credentials', 'india-rails']
 },
 'swift': {
@@ -170,7 +170,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Cards', '<p>Card authorisation still runs on ISO 8583, a compact binary format from 1987, because it is fast and universally deployed. Translating between the two worlds is an everyday job for payment processors.</p>']
   ],
   facts: [['pain', 'Customer to bank: payment initiation'], ['pacs', 'Bank to bank: clearing and settlement'], ['camt', 'Cash management, statements, investigations'], ['Syntax', 'XML, increasingly also JSON in APIs'], ['Card world', 'Still ISO 8583']],
-  quiz: [['Which message carries a customer payment between two banks?', ['pacs.008', 'camt.053', 'pain.001'], 'pain.001 is the customer’s instruction to its own bank; camt.053 is a statement.'], ['What is the main practical gain of ISO 20022?', ['Structured data that software can read without guessing', 'Faster networks', 'Lower central bank fees'], '']],
+  quiz: [['Which message carries a customer payment between two banks?', ['pacs.008', 'camt.053', 'pain.001'], 'pain.001 is the customer’s instruction to its own bank; camt.053 is a statement.'], ['What is the main practical gain of ISO 20022?', ['Structured data that software can read without guessing', 'Faster networks', 'Lower central bank fees'], 'Named fields carry richer information consistently, which helps automation, matching and screening.']],
   see: ['swift', 'wires-rtgs', 'instant-payments', 'ch23']
 },
 'account-identifiers': {
@@ -183,7 +183,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['A check digit is not a name check', '<p>A valid number proves only that the number is well formed. It does not prove the account belongs to the person you meant. That gap is what confirmation-of-payee services close, and what invoice fraud exploits where they are missing.</p>']
   ],
   facts: [['United States', 'Routing number (9 digits) + account number'], ['United Kingdom', 'Sort code (6) + account number (8)'], ['India', 'IFSC (11) + account number; UPI ID as alias'], ['Australia', 'BSB (6) + account number; PayID as alias'], ['Europe', 'IBAN, up to 34 characters'], ['International', 'BIC, 8 or 11 characters']],
-  quiz: [['What does the check digit in an IBAN protect against?', ['Typing errors', 'Fraud', 'Paying the wrong person with a valid number'], 'It validates the format, not the owner.'], ['A BIC identifies…', ['A bank', 'An account', 'A currency'], '']],
+  quiz: [['What does the check digit in an IBAN protect against?', ['Typing errors', 'Fraud', 'Paying the wrong person with a valid number'], 'It validates the format, not the owner.'], ['A BIC identifies…', ['A bank', 'An account', 'A currency'], 'The code identifies which institution to route to, while the account is identified separately.']],
   see: ['sepa', 'swift', 'instant-payments', 'rails-map']
 }
 });
@@ -202,7 +202,7 @@ Object.assign(window.DCC_KB, {
   ],
   reg: { in: 'India receives more remittances than any other country. Inbound money arrives under FEMA rules; outbound remittances by residents count against the LRS limit and can attract TCS above ₹10 lakh a year.', us: 'US remittance providers must disclose the exchange rate, fees and the amount the recipient will receive before you pay, and you can usually cancel within 30 minutes under the CFPB’s remittance rule. Since 1 January 2026 a 1% federal tax applies to transfers paid for with cash, money orders or cashier’s cheques; paying from a bank account or by card avoids it.', uk: 'Providers must disclose the total charges and exchange rate, including margin over the reference rate, under UK payment services rules.', au: 'Australia has been encouraged by its competition regulator to make providers show the total cost, including the exchange-rate margin, upfront.' },
   facts: [['Global average cost', 'About 6.5% to send $200 (Q1 2025)'], ['UN target', '3% by 2030'], ['Largest recipient', 'India'], ['Usually cheapest', 'Digital providers paying into bank accounts or wallets']],
-  quiz: [['What is usually the largest cost of sending money abroad?', ['The exchange-rate margin', 'The flat fee', 'Tax'], ''], ['Why do linked instant payment systems lower costs?', ['They remove the chain of correspondent banks', 'They are subsidised', 'They skip currency conversion'], '']],
+  quiz: [['What is usually the largest cost of sending money abroad?', ['The exchange-rate margin', 'The flat fee', 'Tax'], 'The margin is hidden inside the rate, so a low or zero fee can still be expensive.'], ['Why do linked instant payment systems lower costs?', ['They remove the chain of correspondent banks', 'They are subsidised', 'They skip currency conversion'], 'Connecting domestic systems removes intermediaries that each add fees and delay, though currency conversion still happens.']],
   see: ['ch33', 'swift', 'cross-border', 'financial-inclusion']
 },
 'payouts': {
@@ -213,7 +213,7 @@ Object.assign(window.DCC_KB, {
     ['Risks', '<p>Paying the wrong person because bank details were changed by a fraudster. Paying sanctioned parties. Running out of pre-funding at a busy moment. And returned payments when accounts are closed. Name checks and confirmation steps before first payment to a new account reduce the first.</p>'],
     ['Instant pay for workers', '<p>Earned-wage access products let workers draw wages they have already earned before payday, sometimes for a fee. Regulators in several countries are deciding whether those fees make it a form of credit.</p>']
   ],
-  quiz: [['What does push-to-card need from the recipient?', ['A debit card number', 'A bank account and routing code', 'A cheque'], ''], ['What is the main fraud risk in payouts?', ['Recipient bank details changed by a fraudster', 'Chargebacks', 'Card skimming'], '']],
+  quiz: [['What does push-to-card need from the recipient?', ['A debit card number', 'A bank account and routing code', 'A cheque'], 'The money is sent over card rails to the recipient’s debit card, so bank routing details are unnecessary.'], ['What is the main fraud risk in payouts?', ['Recipient bank details changed by a fraudster', 'Chargebacks', 'Card skimming'], 'A payout to altered details goes straight to the criminal and can be hard to recover.']],
   see: ['ch32', 'instant-payments', 'reconciliation', 'marketplaces']
 },
 'atm-networks': {
@@ -224,7 +224,7 @@ Object.assign(window.DCC_KB, {
     ['Abroad', '<p>Use a debit card at a machine attached to a bank, and decline the machine’s offer to convert to your home currency. Credit card cash withdrawals are a cash advance: a fee and interest from day one.</p>'],
     ['Cash is declining, not disappearing', '<p>Many countries now protect access to cash in law because people without bank accounts, older people and those in rural areas still depend on it, and because cash works when systems fail. Shared bank hubs and ATM utilities let banks keep coverage while closing branches.</p>']
   ],
-  quiz: [['Who usually earns an interchange fee when you use another bank’s ATM?', ['The ATM’s owner', 'Your bank', 'The network only'], ''], ['Abroad, the ATM offers to charge you in your home currency. What should you do?', ['Decline and be charged in local currency', 'Accept for certainty', 'Cancel the withdrawal'], '']],
+  quiz: [['Who usually earns an interchange fee when you use another bank’s ATM?', ['The ATM’s owner', 'Your bank', 'The network only'], 'Your bank pays the machine’s owner for serving its customer, which funds the cash and upkeep.'], ['Abroad, the ATM offers to charge you in your home currency. What should you do?', ['Decline and be charged in local currency', 'Accept for certainty', 'Cancel the withdrawal'], 'The machine’s own conversion rate usually includes a markup, so local currency is normally cheaper.']],
   see: ['ch13', 'misdirected-payments', 'debit-cards']
 }
 });
@@ -244,7 +244,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   facts: [['Australia: BECS', 'June 2030 end date dropped December 2025; no new date'], ['United Kingdom', 'Design consultation June to September 2026'], ['US Same Day ACH', '$1 million, rising to $10 million on 17 September 2027']],
   reg: { in: 'India added instant rails (IMPS, then UPI) while keeping NEFT and NACH for batch and bulk jobs. Both kinds of rail run today.', us: 'RTP and FedNow sit alongside ACH. Your salary will very likely still arrive by ACH.', uk: 'Nothing changes for your Direct Debits or wages today. Any move to new infrastructure will take years.', au: 'Your direct debits still run on BECS unless the biller has moved you to PayTo.' },
   myth: [['Instant payments have replaced batch rails', 'Most countries run both. Batch rails still carry much of the salary and bill traffic.']],
-  quiz: [['What happened to Australia’s June 2030 target for retiring BECS?', ['It was dropped, with no new date set', 'It was brought forward to 2027', 'It was met early'], 'The target was dropped in December 2025.'], ['What changes for Same Day ACH on 17 September 2027?', ['The per-payment limit rises to $10 million', 'The network is switched off', 'It becomes free for consumers'], '']],
+  quiz: [['What happened to Australia’s June 2030 target for retiring BECS?', ['It was dropped, with no new date set', 'It was brought forward to 2027', 'It was met early'], 'The target was dropped in December 2025.'], ['What changes for Same Day ACH on 17 September 2027?', ['The per-payment limit rises to $10 million', 'The network is switched off', 'It becomes free for consumers'], 'The change raises how much one same-day payment can carry, so larger transfers can use that rail.']],
   see: ['ach', 'uk-rails', 'rails-map', 'instant-payments']
 }
 });

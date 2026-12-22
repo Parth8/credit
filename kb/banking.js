@@ -12,7 +12,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Deposit insurance', `<p>${pick({ in: 'DICGC insures deposits, including interest, up to ₹5 lakh per depositor per bank. A higher limit has been proposed but not confirmed as of December 2026.', us: 'The FDIC insures deposits up to $250,000 per depositor, per bank, per ownership category.', uk: 'The FSCS protects deposits up to £120,000 per person per banking licence, a limit raised in December 2025.', au: 'The Financial Claims Scheme guarantees deposits up to A$250,000 per account holder per authorised deposit-taking institution. New Zealand’s Depositor Compensation Scheme, running since July 2025, covers up to NZ$100,000 per depositor per institution.' })} Money held with a payment app or e-money firm is usually <em>not</em> covered in the same way; it is protected by safeguarding instead.</p>`]
   ],
   facts: [['Main income', 'Net interest margin'], ['Your deposit', 'A liability of the bank'], ['New loan', 'Creates a new deposit'], ['Safety rules', 'Capital, liquidity, deposit insurance']],
-  quiz: [['When a bank makes a new loan, what happens to deposits in the system?', ['They increase', 'They decrease', 'They stay the same'], ''], ['Which side of the bank’s balance sheet is your savings account on?', ['Liabilities', 'Assets', 'Equity'], '']],
+  quiz: [['When a bank makes a new loan, what happens to deposits in the system?', ['They increase', 'They decrease', 'They stay the same'], 'The bank credits the borrower’s account as it lends, creating a new deposit alongside the new loan.'], ['Which side of the bank’s balance sheet is your savings account on?', ['Liabilities', 'Assets', 'Equity'], 'The bank owes that money back to you, which makes your savings its debt rather than its asset.']],
   see: ['ledgers', 'central-bank-money', 'credit-risk', 'licences']
 },
 'ledgers': {
@@ -30,7 +30,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['When it goes wrong', '<p>When a fintech’s own records of customer balances do not match the funds held at its partner bank, nobody can say who owns what. That is what happened when a banking-as-a-service middleware firm collapsed in 2024: more than 100,000 customers were locked out while the books were rebuilt.</p>']
   ],
   facts: [['Golden rule', 'Debits equal credits, always'], ['Corrections', 'Reversing entries, never edits'], ['Available balance', 'Ledger balance − holds (+ overdraft)'], ['Safety device', 'Idempotency keys']],
-  quiz: [['Why does a bank statement call money coming in a credit?', ['From the bank’s view your balance is a liability, which a credit increases', 'Credits are good news', 'It is a historical mistake'], ''], ['How is a wrong ledger entry fixed?', ['With a reversing entry', 'By editing it', 'By deleting it'], '']],
+  quiz: [['Why does a bank statement call money coming in a credit?', ['From the bank’s view your balance is a liability, which a credit increases', 'Credits are good news', 'It is a historical mistake'], 'The statement is written from the bank’s side of the books, where money it owes you grows with a credit.'], ['How is a wrong ledger entry fixed?', ['With a reversing entry', 'By editing it', 'By deleting it'], 'Posting an opposite entry corrects the balance while keeping the original visible, so the audit trail stays complete.']],
   see: ['reconciliation', 'core-banking', 'baas', 'ch24']
 },
 'core-banking': {
@@ -43,7 +43,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Where BIAN fits', '<p>Breaking a core into components needs a shared map of what the components are. That is what BIAN provides.</p>']
   ],
   facts: [['Holds', 'Accounts, products, interest, postings'], ['Classic pattern', 'Daytime online, overnight batch'], ['Modern pattern', 'Real-time, API-first, cloud'], ['Typical strategy', 'Progressive, product-by-product migration']],
-  quiz: [['Why do many banks avoid a “big bang” core replacement?', ['Moving all accounts at once risks outages and errors on a huge scale', 'It is illegal', 'Vendors do not allow it'], ''], ['What does a traditional core do in the overnight batch?', ['Posts transactions, accrues interest and produces reports', 'Approves card payments', 'Nothing'], '']],
+  quiz: [['Why do many banks avoid a “big bang” core replacement?', ['Moving all accounts at once risks outages and errors on a huge scale', 'It is illegal', 'Vendors do not allow it'], 'Migrating in stages limits how many customers are affected if something goes wrong.'], ['What does a traditional core do in the overnight batch?', ['Posts transactions, accrues interest and produces reports', 'Approves card payments', 'Nothing'], 'The batch brings balances and records up to date after the day, while card approvals need an immediate answer.']],
   see: ['bian', 'ledgers', 'issuer-processor', 'baas']
 },
 'bian': {
@@ -63,7 +63,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Where you meet it', '<p>In core banking replacement programmes, vendor selection, enterprise architecture teams, and API design at banks moving towards composable, “coreless” architectures.</p>']
   ],
   facts: [['Founded', '2008'], ['Latest landscape', 'Version 14 (early 2026)'], ['Unit', 'Service domain, with a control record and service operations'], ['Aligned with', 'ISO 20022 data model'], ['Cost', 'Free and open']],
-  quiz: [['What is a BIAN service domain?', ['A self-contained business capability with its own data and standard operations', 'A software product', 'A banking licence'], ''], ['Does adopting BIAN mean buying specific software?', ['No, it describes what a bank does, not how to build it', 'Yes, from BIAN members', 'Only for cards'], '']],
+  quiz: [['What is a BIAN service domain?', ['A self-contained business capability with its own data and standard operations', 'A software product', 'A banking licence'], 'It defines one thing a bank does, independent of whichever product or supplier delivers it.'], ['Does adopting BIAN mean buying specific software?', ['No, it describes what a bank does, not how to build it', 'Yes, from BIAN members', 'Only for cards'], 'BIAN is a shared reference model, so banks can apply it with whatever systems they choose.']],
   see: ['core-banking', 'iso20022', 'issuer-processor', 'open-banking']
 },
 'open-banking': {
@@ -75,7 +75,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Open finance', '<p>The next step extends the same idea to savings, pensions, insurance and investments, and sometimes to energy and telecoms. Progress varies widely by country.</p>']
   ],
   reg: { in: 'India built a different model: the Account Aggregator framework. Licensed account aggregators, a type of NBFC, carry encrypted data between financial institutions on the basis of a digital consent, without being able to read it. Lenders use it to underwrite loans in minutes from bank statements.', us: 'The CFPB’s 2024 open-banking rule under Section 1033 was challenged in court, is not being enforced, and is being rewritten; a new proposal went for review in August 2026. Meanwhile access runs through private agreements, and large banks have started charging aggregators for data.', uk: 'Mandated in 2018 for the nine largest banks, the UK has one of the most developed systems, with millions of users. Sweeping variable recurring payments are live; commercial ones are being rolled out. In the EU, the PSD3 package and the Payment Services Regulation, approved by the European Parliament in December 2026, will strengthen access rules once they apply, expected around 2028.', au: 'Australia’s Consumer Data Right started with banking in 2020 and extended to energy and non-bank lending. Take-up has been slower than hoped, and the government has scaled back some expansion plans. PayTo provides account-to-account mandates on the NPP.' },
-  quiz: [['What is the main difference between open banking and screen scraping?', ['APIs with scoped consent instead of sharing your password', 'Open banking is free', 'Scraping is faster'], ''], ['How does India’s Account Aggregator move data?', ['Encrypted, on the basis of your digital consent, without the aggregator reading it', 'By email', 'Through the credit bureaus'], '']],
+  quiz: [['What is the main difference between open banking and screen scraping?', ['APIs with scoped consent instead of sharing your password', 'Open banking is free', 'Scraping is faster'], 'Consented access can be limited and withdrawn, whereas a shared password gives a third party your whole login.'], ['How does India’s Account Aggregator move data?', ['Encrypted, on the basis of your digital consent, without the aggregator reading it', 'By email', 'Through the credit bureaus'], 'The aggregator only passes data between institutions that you have approved, and cannot read what it carries.']],
   see: ['payment-methods', 'instant-payments', 'direct-debit', 'baas']
 },
 'baas': {
@@ -87,7 +87,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Doing it properly', '<p>Daily reconciliation between the fintech’s ledger and the bank’s. The bank seeing account-level records, not only totals. Clear ownership of KYC, fraud, complaints and disputes. Contingency plans for either party failing.</p>']
   ],
   reg: { in: 'Indian regulation keeps fintechs at arm’s length from deposits: they partner with banks or obtain their own licences (payment aggregator, prepaid issuer, NBFC). The RBI has restricted several bank-fintech partnerships over KYC and data concerns.', us: 'Sponsor-bank BaaS is common. Deposits are insured only if the bank’s records identify each owner correctly, so record-keeping is the heart of the issue.', uk: 'Many fintechs hold an e-money licence themselves and safeguard funds at banks. The FCA tightened safeguarding rules in 2026, requiring more frequent reconciliation and resolution packs.', au: 'Fintechs typically partner with an authorised deposit-taking institution or hold a restricted licence while building up capital.' },
-  quiz: [['In BaaS, who is responsible to the regulator for customer deposits?', ['The sponsor bank', 'The fintech app', 'The card network'], ''], ['What made the 2024 middleware collapse so damaging?', ['Its records of who owned what did not match the funds at the banks', 'The banks failed', 'Deposit insurance was cancelled'], '']],
+  quiz: [['In BaaS, who is responsible to the regulator for customer deposits?', ['The sponsor bank', 'The fintech app', 'The card network'], 'The licensed bank holds the deposits, so it cannot pass that duty to the app its customers see.'], ['What made the 2024 middleware collapse so damaging?', ['Its records of who owned what did not match the funds at the banks', 'The banks failed', 'Deposit insurance was cancelled'], 'Without trustworthy records, customers’ money could not be allocated to them, even where the banks themselves had not failed.']],
   see: ['card-programmes', 'ledgers', 'licences', 'reconciliation']
 },
 'licences': {
@@ -99,7 +99,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Why it matters to you', '<p>Your protection differs. Money in a bank is usually covered by deposit insurance. Money in an e-money account is safeguarded, which protects it from the firm’s creditors but is not insurance. A loan from an unlicensed lender may leave you without complaint rights.</p>']
   ],
   reg: { in: 'The RBI licenses commercial banks, small finance banks, payments banks (deposits up to ₹2 lakh, no lending), NBFCs (lending), payment aggregators and cross-border aggregators, prepaid payment instrument issuers, account aggregators and credit information companies. NPCI operates retail rails under RBI oversight.', us: 'Banks are chartered nationally (OCC) or by states, and supervised by the Fed, FDIC or OCC. Money transmitters need a licence in almost every state, though many states now use a common model law. Consumer lending is licensed state by state.', uk: 'The PRA and FCA authorise banks; the FCA authorises payment institutions and e-money institutions and regulates consumer credit. The EU has an equivalent passported regime, being updated by PSD3.', au: 'APRA licenses authorised deposit-taking institutions. ASIC issues financial services and credit licences. Payments licensing is being reformed to bring more non-bank providers under one framework.' },
-  quiz: [['May an e-money institution lend out its customers’ balances?', ['No, it must safeguard them', 'Yes, like a bank', 'Only half of them'], ''], ['Which kind of firm can take deposits and lend them?', ['A bank', 'A payment institution', 'A money transmitter'], '']],
+  quiz: [['May an e-money institution lend out its customers’ balances?', ['No, it must safeguard them', 'Yes, like a bank', 'Only half of them'], 'Safeguarding keeps customer money apart so it can be returned, unlike deposits that a bank may lend.'], ['Which kind of firm can take deposits and lend them?', ['A bank', 'A payment institution', 'A money transmitter'], 'Deposit taking with lending needs a banking licence, while payment firms must keep customer money safe instead.']],
   see: ['baas', 'how-banks-work', 'prepaid-cards', 'kyc']
 },
 'central-bank-money': {
@@ -112,7 +112,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
     ['Digital versions', '<p>Wholesale tokenised central bank money and retail digital currencies are covered in the CBDC guide.</p>']
   ],
   facts: [['Central bank money', 'Cash and bank reserves'], ['Commercial bank money', 'Your deposits'], ['Interbank settlement', 'In central bank money'], ['Finality', 'Defined by law']],
-  quiz: [['Why do banks settle in central bank money?', ['It carries no credit risk, so settlement is final', 'It earns more interest', 'It is faster to print'], ''], ['Which form of central bank money can you hold?', ['Cash', 'Reserves', 'Neither'], '']],
+  quiz: [['Why do banks settle in central bank money?', ['It carries no credit risk, so settlement is final', 'It earns more interest', 'It is faster to print'], 'A central bank cannot run short of its own currency, so the receiving bank is not exposed to failure.'], ['Which form of central bank money can you hold?', ['Cash', 'Reserves', 'Neither'], 'Notes and coins are the public form, while reserves are accounts reserved for banks and similar institutions.']],
   see: ['wires-rtgs', 'ch25', 'cbdc', 'how-banks-work']
 }
 });
@@ -132,7 +132,7 @@ Object.assign(window.DCC_KB, {
     ['Where it stands', '<p>The final Basel III reforms, often called Basel 3.1 or the “endgame”, are being implemented at different speeds: the EU began in 2025, the UK set 2027, and US agencies finalised their version in December 2026, effective 1 January 2028. Smaller banks and non-banks face simpler regimes.</p>']
   ],
   facts: [['CET1 minimum', '4.5% of RWA, plus buffers'], ['Credit cards', 'Higher risk weight than mortgages'], ['Liquidity', 'LCR (30 days) and NSFR (one year)'], ['Standard setter', 'Basel Committee on Banking Supervision']],
-  quiz: [['Why do credit card balances need more capital than the same value of mortgages?', ['They carry a higher risk weight because they are unsecured', 'They earn less interest', 'They are newer'], ''], ['What is the leverage ratio for?', ['A backstop limit that ignores risk weights', 'Setting interest rates', 'Measuring liquidity'], '']],
+  quiz: [['Why do credit card balances need more capital than the same value of mortgages?', ['They carry a higher risk weight because they are unsecured', 'They earn less interest', 'They are newer'], 'With no property to recover, losses on card debt are likely to be heavier, so more capital is required.'], ['What is the leverage ratio for?', ['A backstop limit that ignores risk weights', 'Setting interest rates', 'Measuring liquidity'], 'It stops a bank growing too large on assets that risk weights might treat as safer than they are.']],
   see: ['how-banks-work', 'alm-treasury', 'credit-risk']
 },
 'alm-treasury': {
@@ -144,7 +144,7 @@ Object.assign(window.DCC_KB, {
     ['What happened at SVB', '<p>Silicon Valley Bank took in a flood of deposits from tech start-ups in 2020–21 and invested much of it in long-dated government bonds. When rates rose in 2022, those bonds lost value. Its depositors were concentrated, largely uninsured and connected to each other. When the bank announced a loss on selling bonds in March 2023, about $42 billion was withdrawn in a day, and it failed the next morning.</p>'],
     ['Deposit betas', '<p>When rates rise, banks pass only part of the increase to depositors; the share is the deposit beta. Mobile banking and money-market alternatives make deposits more rate-sensitive and faster to move than older models assumed.</p>']
   ],
-  quiz: [['Why did rising rates hurt Silicon Valley Bank?', ['Its long-dated bonds lost value while depositors could leave instantly', 'Its loans defaulted', 'It was fined'], ''], ['What is a deposit beta?', ['The share of a rate rise passed on to depositors', 'A new account type', 'A capital ratio'], '']],
+  quiz: [['Why did rising rates hurt Silicon Valley Bank?', ['Its long-dated bonds lost value while depositors could leave instantly', 'Its loans defaulted', 'It was fined'], 'Higher rates cut the bonds’ market value, and fleeing depositors forced that hidden loss to matter.'], ['What is a deposit beta?', ['The share of a rate rise passed on to depositors', 'A new account type', 'A capital ratio'], 'It shows how quickly a bank’s funding costs rise when market rates move, which shapes its margin.']],
   see: ['how-banks-work', 'basel-capital', 'central-bank-money']
 },
 'trade-finance': {
@@ -156,7 +156,7 @@ Object.assign(window.DCC_KB, {
     ['Guarantees', '<p>Banks also issue guarantees and standby letters of credit that pay out if a party fails to perform, common in construction and commodity contracts.</p>'],
     ['Going digital', '<p>Bills of lading are documents of title, so for decades they had to be paper. Laws such as the UK Electronic Trade Documents Act 2023, following a UN model law, now let electronic versions carry the same legal weight.</p>']
   ],
-  quiz: [['What does a bank check before paying under a letter of credit?', ['The documents', 'The goods', 'The buyer’s credit score'], ''], ['Why is supply chain finance cheaper for small suppliers?', ['It is priced on the large buyer’s credit', 'It is subsidised', 'It has no interest'], '']],
+  quiz: [['What does a bank check before paying under a letter of credit?', ['The documents', 'The goods', 'The buyer’s credit score'], 'The bank deals in paperwork, so it pays when the documents meet the terms without inspecting the goods.'], ['Why is supply chain finance cheaper for small suppliers?', ['It is priced on the large buyer’s credit', 'It is subsidised', 'It has no interest'], 'The funder relies on the large buyer to pay, so the supplier benefits from that stronger credit standing.']],
   see: ['cash-management', 'swift', 'sanctions']
 },
 'cash-management': {
@@ -168,7 +168,7 @@ Object.assign(window.DCC_KB, {
     ['Visibility', '<p>Banks send end-of-day and intraday statements, increasingly in ISO 20022 formats and through APIs, into treasury management systems that show the group’s position in one place and forecast cash needs.</p>'],
     ['Why it matters', '<p>A company can be profitable and still fail for lack of cash on a particular day. Cash management is the plumbing that prevents that.</p>']
   ],
-  quiz: [['What does a virtual account do?', ['Gives each payer a unique account number that routes into one real account', 'Holds a separate balance', 'Replaces a bank licence'], ''], ['What is a cash sweep?', ['An automatic transfer of balances between accounts', 'A cleaning fee', 'A type of loan'], '']],
+  quiz: [['What does a virtual account do?', ['Gives each payer a unique account number that routes into one real account', 'Holds a separate balance', 'Replaces a bank licence'], 'The unique number identifies who paid, making matching easy without opening a separate balance for each payer.'], ['What is a cash sweep?', ['An automatic transfer of balances between accounts', 'A cleaning fee', 'A type of loan'], 'Moving balances automatically puts cash where it is needed or useful, without anyone transferring it by hand.']],
   see: ['reconciliation', 'iso20022', 'payouts', 'commercial-cards']
 },
 'hsm-keys': {
@@ -180,7 +180,7 @@ Object.assign(window.DCC_KB, {
     ['Key ceremonies', '<p>Top-level keys are created and loaded in formal ceremonies, split into components held by different people, none of whom can reconstruct the key alone. Dual control and split knowledge are basic rules of the trade.</p>'],
     ['Standards', '<p>HSMs are certified to security standards, and the card industry’s PIN security requirements and PCI HSM standard govern how they are used. Cloud providers now offer HSMs as a service.</p>']
   ],
-  quiz: [['Why is a top-level key split into components held by different people?', ['So no single person can reconstruct it', 'To make it longer', 'To share it with customers'], ''], ['Where is your PIN in clear text during a payment?', ['Nowhere outside secure hardware', 'On the merchant’s server', 'At the card network'], '']],
+  quiz: [['Why is a top-level key split into components held by different people?', ['So no single person can reconstruct it', 'To make it longer', 'To share it with customers'], 'Each custodian sees only a part, so misusing the key would require several people to collude.'], ['Where is your PIN in clear text during a payment?', ['Nowhere outside secure hardware', 'On the merchant’s server', 'At the card network'], 'The PIN stays encrypted outside tamper-resistant hardware, so merchants and networks never handle it in readable form.']],
   see: ['emv', 'pci-dss', 'issuer-processor', 'ch28']
 },
 'payments-engineering': {
@@ -194,7 +194,7 @@ Object.assign(window.DCC_KB, {
     ['Availability and change', '<p>Payment systems target very high availability, so changes roll out gradually, behind feature flags, with the ability to roll back. Peak days such as festivals and sales are rehearsed with load tests. And every incident is reviewed for its cause rather than its culprit.</p>']
   ],
   facts: [['Never', 'Lose money, or move it twice'], ['On timeout', 'Query or reverse, never blindly retry'], ['Source of truth', 'Immutable double-entry ledger'], ['Daily', 'Reconcile every external record']],
-  quiz: [['A request to move money times out. What is the safe next step?', ['Query its status or send a reversal', 'Send it again with a new reference', 'Assume it failed'], ''], ['Why model a payment as a state machine?', ['To allow only valid transitions, such as no refund before capture', 'To make it faster', 'To save storage'], '']],
+  quiz: [['A request to move money times out. What is the safe next step?', ['Query its status or send a reversal', 'Send it again with a new reference', 'Assume it failed'], 'The first request may have succeeded, so a fresh reference could move the money twice.'], ['Why model a payment as a state machine?', ['To allow only valid transitions, such as no refund before capture', 'To make it faster', 'To save storage'], 'Explicit states and permitted moves stop late or repeated messages pushing a payment somewhere impossible.']],
   see: ['ch34', 'ledgers', 'reconciliation', 'op-resilience']
 }
 });
@@ -213,7 +213,7 @@ Object.assign(window.DCC_KB = window.DCC_KB || {}, {
   ],
   facts: [['US proposal', 'Payment account, proposed May 2026; comments closed 27 July'], ['US pilot', 'Kraken, 12 months, limited, from March 2026'], ['UK', 'Non-bank settlement accounts since 2017'], ['India', 'Non-bank RTGS and NEFT membership since 2021']],
   reg: { in: 'Non-bank payment system operators have been able to join RTGS and NEFT directly since 2021.', us: 'A payment account is a proposal as far as we have verified. Most fintechs still settle through a sponsor bank.', uk: 'Non-bank payment providers have been able to hold Bank of England settlement accounts since 2017.', au: 'Access for non-bank payment providers has been under Reserve Bank review.' },
-  quiz: [['What is the main thing a payment firm gains from its own central bank account?', ['It can settle without relying on another bank', 'It can lend deposits without a licence', 'It becomes covered by deposit insurance'], ''], ['As of December 2026, how should you describe the Fed’s payment account?', ['A proposal, not a verified final rule', 'Open to every fintech already', 'Abolished'], '']],
+  quiz: [['What is the main thing a payment firm gains from its own central bank account?', ['It can settle without relying on another bank', 'It can lend deposits without a licence', 'It becomes covered by deposit insurance'], 'Direct access removes reliance on a sponsor bank for settlement, but it does not grant banking powers or insurance.'], ['As of December 2026, how should you describe the Fed’s payment account?', ['A proposal, not a verified final rule', 'Open to every fintech already', 'Abolished'], 'A proposal can still change or be dropped, so it should not be described as settled or open access.']],
   see: ['central-bank-money', 'baas', 'licences', 'wires-rtgs']
 }
 });
