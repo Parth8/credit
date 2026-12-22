@@ -36,21 +36,23 @@
     .hero { padding: calc(var(--nav-h) + 20px) 0 64px; }
     @media (min-width: 900px) { .hero { min-height: 100svh; display: flex; align-items: center; } }
     .hero-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
-    .hero h1 { font: 900 clamp(2.5rem, 1.1rem + 6.4vw, 5.8rem)/.96 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+    .hero h1 { font: 900 clamp(2.7rem, 1.1rem + 6.6vw, 6.6rem)/.94 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
     .hero h1 em { display: block; font-style: italic; font-weight: 300; color: var(--electric); }
     .pay { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .pay button { --cc-w: min(300px, 74vw); border-radius: 18px; transition: transform .25s var(--ease-spring); }
     .pay button:active { transform: scale(.96); }
     .pay .cc { width: var(--cc-w); }
-    .hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+    .hero-copy .lede { margin: 0 0 22px; font-size: var(--step-1); max-width: 44ch; }
+    .promise { margin-top: 12px; font: 400 .8rem/1.5 var(--font-mono); color: var(--ink-faint); }
+    .hero-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
     .hero-foot .seg { flex: 1 1 280px; max-width: 420px; }
     .hero-foot .seg button { padding-inline: 8px; }
     .skipstory { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .9rem; }
     @media (min-width: 900px) {
       .hero-grid { grid-template-columns: 1.25fr 1fr; column-gap: 40px; align-items: center; }
-      .pay { grid-column: 2; grid-row: 1 / span 2; }
+      .hero-grid { row-gap: 26px; } .pay { grid-column: 2; grid-row: 1 / span 3; }
       .pay button { --cc-w: min(380px, 32vw); }
-      .hero-foot { grid-column: 1; }
+      .hero-copy, .hero-foot { grid-column: 1; }
     }
 
     .story { position: relative; }
@@ -196,7 +198,7 @@
     @media (min-width: 900px) {
       .doors { grid-template-columns: 1.7fr 1fr; }
       .door-c { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; }
-      .door-c ul { margin: 0; columns: 2; column-gap: 28px; }
+      .door-c ul { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-content: start; }
     }
     .find { display: flex; gap: 10px; margin-top: 56px; max-width: 620px; }
     .find .search { flex: 1; min-width: 0; }
@@ -223,9 +225,14 @@
           </button>
           <span class="hand" aria-hidden="true">tap it: {$meal} at {merchant}</span>
         </div>
+        <div class="hero-copy">
+          <p class="lede">Follow one card payment, second by second, through everyone who touches it. Then learn the rest of the machine by playing with it: fees, debt, scores, fraud, disputes, and the banks behind them.</p>
+          <div class="row"><button class="btn btn--primary btn--lg" id="herostart">Tap to pay {$meal}</button><a class="skipstory" href="#paths">Skip the story ↓</a></div>
+          <p class="promise" id="promise"></p>
+        </div>
         <div class="hero-foot">
-          <div class="seg" id="edition" role="group" aria-label="Choose your region"></div>
-          <a class="skipstory" href="#paths">Skip the story ↓</a>
+          <span class="small" id="edl">Show me the rules in</span>
+          <div class="seg" id="edition" role="group" aria-labelledby="edl"></div>
         </div>
       </div>
     </div>
@@ -254,7 +261,7 @@
     <section class="sc s2" id="s2" aria-labelledby="h2s">
       <div class="sw in-story">
         <span class="big" aria-hidden="true">Tonight</span>
-        <p class="when">Tonight</p>
+        <p class="when">While you sleep</p>
         <h2 class="h2" id="h2s">Thousands of payments. <em>A few transfers.</em></h2>
         <p class="say">Banks do not send money payment by payment. They add up who owes whom. Each dot here is one payment.</p>
         <div class="pool" id="pool"><canvas id="dots" aria-hidden="true"></canvas></div>
@@ -266,7 +273,7 @@
     <section class="sc s3" id="s3" aria-labelledby="h3s">
       <div class="sw in-story">
         <span class="big long" aria-hidden="true">Next <br>day</span>
-        <p class="when">The next day</p>
+        <p class="when">Settlement</p>
         <h2 class="h2" id="h3s">The shop gets paid. <em>Not all of it.</em></h2>
         <p class="say" id="say3"></p>
         <div class="sale">
@@ -288,7 +295,7 @@
     <section class="sc s4" id="s4" aria-labelledby="h4s">
       <div class="sw in-story">
         <span class="big long" aria-hidden="true">Day 30</span>
-        <p class="when">Day 30</p>
+        <p class="when">Your statement arrives</p>
         <h2 class="h2" id="h4s">The bill. <em>Two buttons.</em></h2>
         <p class="say">A month of spending, your coffee included. How you pay decides what it really costs.</p>
         <div class="stmt" id="stmt"></div>
@@ -378,7 +385,7 @@ $('#edition').innerHTML = Object.values(regions).map(r => `<button class="${r.id
 // ---------- fee split: the figures of lab 01; premium uses the upper end of its notes; UK, EU and AU consumer credit is capped, so it does not move ----------
 const SP = pick({ in: { ic: [1.1, 1.6], net: .1, acq: .3 }, us: { ic: [1.8, 2.5], net: .14, acq: .4 }, uk: { ic: [.3, .3], net: .12, acq: .4 }, au: { ic: [.3, .3], net: .1, acq: .4 } });
 const capped = SP.ic[0] === SP.ic[1];
-const parts = tier => [[`${R.issuer} (your bank)`, SP.ic[tier], '#2563EB'], [`${R.network} (network)`, SP.net, '#B45309'], [`${R.gateway} (acquirer)`, SP.acq, '#B93F08']];
+const parts = tier => [[`${R.issuer} (your bank)`, SP.ic[tier], '#2563EB'], [`${R.network} (network)`, SP.net, '#1A1A18'], [`${R.gateway} (acquirer)`, SP.acq, '#B93F08']];
 const feeOf = tier => meal * (SP.ic[tier] + SP.net + SP.acq) / 100;
 const settle = pick({ in: 'on the next working day', us: 'in 1 to 3 days', uk: 'in 1 to 3 days', au: 'on the next working day' });
 const pay = DCC.payoff(debt, 'min');
@@ -464,10 +471,11 @@ function tap() {
   requestAnimationFrame(step);
 }
 $('#tap').onclick = tap;
-$('#herocard').onclick = () => { $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('#tap').focus({ preventScroll: true }); setTimeout(tap, calm ? 0 : 700); };
+{ const n = DCC.allItems(), labs = n.filter(x => x.type === 'lab').length; $('#promise').textContent = `${labs} labs · ${n.length - labs} guides · 4 editions · free, no sign-up, nothing to sell`; }
+$('#herostart').onclick = $('#herocard').onclick = () => { $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('#tap').focus({ preventScroll: true }); setTimeout(tap, calm ? 0 : 700); };
 
 // ---------- scene 2: netting ----------
-const banks = R.issuers.split(', ').slice(0, 4), pool = $('#pool'), cv = $('#dots'), cx = cv.getContext('2d');
+const banks = [...new Set([...R.issuers.split(', ').filter(b => !/^Am(erican )?Ex/.test(b)), R.acqBank])].slice(0, 4), pool = $('#pool'), cv = $('#dots'), cx = cv.getContext('2d');
 let seed = 11; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
 const N = 200, netPos = [0, 0, 0, 0]; let gross = 0;
 const P = Array.from({ length: N }, () => {

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), SITE = 'https://parth8.github.io/credit/';
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
 const labs = fs.readdirSync(path.join(root, 'chapters')).filter(f => f.endsWith('.html')).sort().map(f => 'chapters/' + f);
-const pages = ['index.html', 'tracks.html', 'library.html', 'glossary.html', 'read.html', '404.html', ...labs];
+const pages = ['index.html', 'tracks.html', 'library.html', 'glossary.html', 'map.html', 'toolbox.html', 'letters.html', 'read.html', '404.html', ...labs];
 const OLD = /^[ \t]*<(?:meta http-equiv="Content-Security-Policy"|meta name="referrer"|link rel="canonical"|link rel="preconnect"|link rel="preload"|link [^>]*fonts\.googleapis|link [^>]*css\/fonts\.css)[^>]*>\n/gm;
 for (const p of pages) {
   const file = path.join(root, p), src = fs.readFileSync(file, 'utf8'), end = src.indexOf('</head>');
@@ -21,6 +21,6 @@ for (const p of pages) {
 }
 const win = {}; new Function('window', fs.readFileSync(path.join(root, 'js/catalog.js'), 'utf8'))(win);
 const { guides, tracks } = win.DCC_CATALOG;
-const urls = ['', 'tracks.html', 'library.html', 'glossary.html', ...labs, ...Object.keys(tracks).map(t => 'tracks.html?t=' + t), ...Object.keys(guides).map(g => 'read.html?e=' + g)];
+const urls = ['', 'tracks.html', 'library.html', 'glossary.html', 'map.html', 'toolbox.html', 'letters.html', ...labs, ...Object.keys(tracks).map(t => 'tracks.html?t=' + t), ...Object.keys(guides).map(g => 'read.html?e=' + g)];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`sitemap.xml: ${urls.length} urls`);
