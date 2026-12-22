@@ -232,7 +232,7 @@ Facts that differ by region and must never be shared copy:
 | Unauthorised-use rule | RBI: from 1 Jan 2027 zero liability if reported in 5 calendar days (3 working days before) | FCBA $50 cap, networks zero | PSRs £35 cap; Section 75 for £100–£30k purchases | ePayments Code; AFCA |
 | Online 2FA | mandatory (AFA); new risk-based directions from Apr 2026 | not mandated | SCA mandatory | 3DS risk-based |
 | Contactless no-PIN | ₹5,000 | no legal cap | £100 by default (banks may set own since 19 Mar 2026); EU €50 | A$100–200 |
-| Interchange | ~1–2% credit; UPI zero MDR | ~1.5–2.5%, uncapped credit | capped 0.3% credit | cap cut to 0.3% + surcharging banned from 1 Oct 2026 |
+| Interchange | ~1–2% credit; UPI zero MDR (0.4% above ₹2,000 announced, deferred) | ~1.5–2.5%, uncapped credit | capped 0.3% credit | cap cut to 0.3% + surcharging banned from 1 Oct 2026 |
 | Instant rail | UPI | Zelle, FedNow, RTP | Faster Payments / open banking; EU SEPA Instant, Wero | NPP / PayID |
 | BNPL | shrinking; credit lines on UPI | lightly regulated | FCA-regulated since 15 Jul 2026 | regulated credit since 10 Jun 2025 |
 | Ombudsman | RBI Integrated Ombudsman (CMS) after 30 days | CFPB complaint portal | Financial Ombudsman Service after 8 weeks | AFCA after 30 days |
@@ -252,6 +252,8 @@ and the site should say "as of" where a figure is time-sensitive.
 - Site copy uses British spelling in shared text (authorisation, utilisation); keep it consistent.
 - **No em dashes** in site copy (Parth's rule, Nov 2026). Use commas, colons or full stops; en dashes only for ranges.
 - Parth has authorised pushing and fast-forwarding `main` directly for this work (Nov 2026).
-- Dec 2026 audit: about 240 sourced corrections. Unverified and worth rechecking: US late-fee safe harbour for 2026, UPI merchant fee start date,
-  whether RBI's 2027 fraud directions cover non-bank card issuers, network 120-day window, Mastercard monitoring thresholds.
+- Dec 2026 audit: about 240 sourced corrections. Rechecked 22 Dec 2026: US late-fee safe harbour stays $30/$41 (89 FR 19128; the annual notices
+  for 2026 and 2027 do not touch it; the CFPB reg page still prints an old $27/$38); Mastercard 1.5% and 100 a month (JPMorgan and PayPal guides); RBI's 2027 fraud
+  directions went to seven kinds of bank (rbi.org.in Ids 13543-13549), none found for non-bank card issuers. Still open: UPI 0.4% merchant fee start date (deferred, no date notified),
+  exact network 120-day rules.
 - Time-sensitive facts carry `asOf` in `regions.js` and the footer shows it. Re-verify figures before bumping the date.

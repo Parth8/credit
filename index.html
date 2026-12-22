@@ -92,7 +92,6 @@
     #packet::after { content: ''; position: absolute; left: 12px; top: 18px; width: 8px; height: 6px; border-radius: 1px; background: #e0bc5f; pointer-events: none; }
     .rail li#packet.drag { cursor: grabbing; } .rail li#packet.drag::before { transform: scale(1.25) rotate(-6deg); }
     .msg { margin-top: 16px; max-width: 520px; min-height: 17rem; padding: 14px 16px; border-radius: var(--r-md); background: var(--ink); color: #d6f5dd; font: 400 .78rem/1.45 var(--font-mono); }
-    @media (max-height: 700px) { .msg { min-height: 11rem; padding-block: 10px; } }
     .msg h3 { font: 700 .78rem var(--font-mono); color: #93b4ff; padding-bottom: 6px; border-bottom: 1px dashed #66665D; }
     .msg dl > div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding-top: 6px; }
     .msg dt { color: #F7B87A; } .msg dd { overflow-wrap: anywhere; } .msg dd small { display: block; font-size: .75rem; color: #B5B5A6; }
@@ -101,6 +100,7 @@
     .msg .choice { margin-top: 12px; } .msg .btn { background: var(--cream); color: var(--ink); box-shadow: none; }
     @media (max-width: 699px) { .rail { margin-left: 10px; gap: 8px; } .rail li { padding-block: 7px; } }
     @media (max-width: 699px) and (max-height: 700px) { .rail li small { display: none; } }
+    @media (max-height: 700px) { .msg { min-height: 11rem; padding-block: 10px; } .msg dd small { display: inline; margin-left: 6px; } .msg dl > div { padding-top: 4px; } }
     @media (min-width: 700px) { .msg { min-height: 14rem; } }
     @media (min-width: 700px) {
       .rail li::before { left: calc(50% - 8px); top: -40px; }
@@ -538,6 +538,12 @@ $('#tap').onclick = tap;
 
 // ---------- drive the message by hand ----------
 let k = 0, goal = 0, glide = 0, held = false;
+// keep the panel clear of the receipt strip, without pushing the packet under the nav; never while a finger is on it
+function reveal() {
+  const strip = $('.rc-strip').offsetHeight, nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
+  const by = Math.min(msg.getBoundingClientRect().bottom - (innerHeight - strip - 8), packet.getBoundingClientRect().top - nav - 8);
+  if (by > 1) scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+}
 function pull() {
   k += (goal - k) * (calm ? 1 : .2);
   if (Math.abs(goal - k) < .005) k = goal;
@@ -545,6 +551,7 @@ function pull() {
   const s = Math.round(k);
   if (Math.abs(k - s) < .1 && s === Math.round(goal)) arrive(s);
   glide = k !== goal || held ? requestAnimationFrame(pull) : 0;
+  if (!glide) reveal();
 }
 function drive(to) {
   goal = Math.max(0, Math.min(4, to));

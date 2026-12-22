@@ -1,5 +1,5 @@
 // Network first so content is never stale; the cache is only the offline fallback. Bump V to drop old copies.
-const V = 'dcc-v2';
+const V = 'dcc-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('dcc-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
