@@ -229,7 +229,7 @@ Facts that differ by region and must never be shared copy:
 | Bureaus / score | CIBIL 300–900 (+Experian, Equifax, CRIF) | FICO / VantageScore 300–850 | Experian 0–1250 (was 0–999), Equifax 0–1000, TransUnion 0–710; no single score | Equifax 0–1200, Experian 0–1000 |
 | Typical purchase APR | 36–45% (+18% GST on interest and fees) | ~21–24% | ~25–35% representative | ~20–21% |
 | Minimum payment | ~5% of balance | ~1% + interest and fees | ~1% + interest and fees | ~2–3% |
-| Late fee | tiered ₹500–1,300, only after 3 days | up to ~$30 first / $41 repeat ($8 cap vacated Apr 2025) | £12 | ~A$20–30 |
+| Late fee | tiered ₹500–1,300 (₹1,100 on ₹50,000), only after 3 days | up to ~$30 first / $41 repeat ($8 cap vacated Apr 2025) | £12 | ~A$20–30 |
 | Unauthorised-use rule | RBI: from 1 Jan 2027 zero liability if reported in 5 calendar days (3 working days before) | FCBA $50 cap, networks zero | PSRs £35 cap; Section 75 for £100–£30k purchases | ePayments Code; AFCA |
 | Online 2FA | mandatory (AFA); new risk-based directions from Apr 2026 | not mandated | SCA mandatory | 3DS risk-based |
 | Contactless no-PIN | ₹5,000 | no legal cap | £100 by default (banks may set own since 19 Mar 2026); EU €50 | A$100–200 |
@@ -257,4 +257,8 @@ and the site should say "as of" where a figure is time-sensitive.
   for 2026 and 2027 do not touch it; the CFPB reg page still prints an old $27/$38); Mastercard 1.5% and 100 a month (JPMorgan and PayPal guides); RBI's 2027 fraud
   directions went to seven kinds of bank (rbi.org.in Ids 13543-13549), none found for non-bank card issuers. Still open: UPI 0.4% merchant fee start date (deferred, no date notified),
   exact network 120-day rules.
+- 22 Dec 2026 play audit: all 37 labs were played and recomputed in 4 regions, about 100 bugs fixed. When touching a lab, recheck what automated QA cannot see:
+  double taps and timers that outlive a restart, slider ends, parts that must sum to the total, the right answer not always being first or in the middle, copy that quotes a number
+  the simulator does not produce, and `pick()` falling back to US text for UK and AU. First minimum on new purchases has no interest (`payoff(..., { fresh: true })`).
+  Use `in {inName}`, never `in {name}`. `{tokens}` are not replaced inside `<head>`.
 - Time-sensitive facts carry `asOf` in `regions.js` and the footer shows it. Re-verify figures before bumping the date.

@@ -123,7 +123,7 @@ function net() {
   const mths = Math.round((int / c) / (s * r / 100) * 10) / 10;
   $('#spend-v').textContent = money(s); $('#rate-v').textContent = r + '%'; $('#fee-v').textContent = money(f); $('#carry-v').textContent = c;
   $('#net').textContent = (n >= 0 ? '+' : '') + money(n); $('#net').style.color = n >= 0 ? 'var(--success)' : 'var(--danger)';
-  $('#net-rows').innerHTML = `<div><span>Rewards earned</span><span>+${money(rew)}</span></div><div class="is-fee"><span>Annual fee${R.feeTax ? ' + GST' : ''}</span><span>−${money(feeCost)}</span></div><div class="is-fee"><span>Interest in the months you carried</span><span>−${money(int)}</span></div>`;
+  $('#net-rows').innerHTML = `<div><span>Rewards earned</span><span>+${money(rew)}</span></div><div class="is-fee"><span>Annual fee${R.feeTax ? ' + GST' : ''}</span><span>${money(-feeCost)}</span></div><div class="is-fee"><span>Interest in the months you carried</span><span>${money(-int)}</span></div>`;
   const note = $('#net-note');
   if (c === 0 && n >= 0) { note.className = 'callout is-success'; note.innerHTML = '<b>You are on the right side</b>Paying in full every month, rewards are a small, genuine discount funded by shops and by people who revolve.'; }
   else if (n >= 0) { note.className = 'callout is-warm'; note.innerHTML = `<b>Leaking</b>Each month you carry a balance costs about ${money(int / c)}, roughly ${mths} ${mths === 1 ? 'month' : 'months'} of rewards.`; }
