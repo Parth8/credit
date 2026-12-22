@@ -28,3 +28,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
   New guide G: fixing a credit report error (US 30 up to 45 days 15 USC 1681i; UK 28 days, 200-word notice CCA s159; IN 30 days then Rs100/day RBI Id=12554; AU 30 days OAIC)
 - W7a/W7b (content) launched. 7 unapplied patches were duplicates of other panels: resolved.
 - p-fraud-2 APPLIED. Never re-run any p-*.jsonl.
+- [done] W7b kb/recall-labs.js judged OK (37).
