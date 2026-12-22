@@ -73,7 +73,7 @@
 .till ol { list-style: none; padding: 0; } .till li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border-strong); overflow-wrap: anywhere; animation: print .36s steps(2) backwards; } .till li > span { min-width: 0; } .till li small { display: block; font-size: .75rem; color: var(--ink-faint); } .till li b { white-space: nowrap; }
 @keyframes print { from { opacity: 0; transform: translateY(-7px); } 50% { opacity: 1; transform: translateX(2px); } }
 @media print {
-  body::before, body > :not(main), main > :not(.till-sec), .till-sec > h2, #prt { display: none !important; }
+  body::before, body > :not(main), body.just-till main > :not(.till-sec), body.just-till .till-sec > h2, #prt { display: none !important; }
   html, body, main.page { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
   html.js body main { opacity: 1 !important; }
   .till-sec { margin: 0; padding: 0; } .till { filter: none; margin: 0 auto; } .till > div { -webkit-mask: none; mask: none; } .till li { animation: none; break-inside: avoid; }
@@ -194,7 +194,8 @@ function till() {
     ? `<div class="till"><div><h3>Your receipt</h3><ol>${a.map((e, i) => `<li style="animation-delay:${Math.min(i, 12) * 60}ms"><span><small>${e.k.startsWith('ch') ? esc(item(e.k)?.title || 'Lab') : 'The story'}</small>${esc(e.t)}</span><b>${esc(e.a)}</b></li>`).join('')}</ol></div></div><button class="btn btn--outline btn--sm" id="prt">Print receipt</button>`
     : '<p class="lede">Nothing printed yet: <a href="index.html">follow one payment</a> or finish a lab.</p>';
 }
-$('#roll').addEventListener('click', e => { if (e.target.closest('#prt')) print(); });
+$('#roll').addEventListener('click', e => { if (!e.target.closest('#prt')) return; document.body.classList.add('just-till'); print(); });
+addEventListener('afterprint', () => document.body.classList.remove('just-till'));
 
 // ---------- the train: rides to the stretch you have just earned ----------
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

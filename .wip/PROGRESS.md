@@ -46,3 +46,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - final design judge round 2: design 7.5 UX 6.5 teaching 7.5 story 7 a11y 6. Fixes in ROUND2.md, writers A and B running.
 - round 2 A done; B running
 - [RELEASE 3 pushed]. All tasks done; only live check and final report left.
+- round 3: small-phone reveal(), map print, RBI scope wording, facts rechecked (see CLAUDE.md). Then QA shards, release 4.
