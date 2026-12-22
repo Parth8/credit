@@ -1,7 +1,7 @@
 // ============================================================
 // CATALOG: the information architecture of the whole site.
 // Domains (library shelves), every guide's index card, and learning tracks.
-// Labs (interactive chapters) come from the CH registry in global.js as ch1..ch31.
+// Labs (interactive chapters) come from the CH registry in global.js as ch1..ch37.
 // Guide bodies live in kb/<domain>.js and are loaded only by read.html.
 // ============================================================
 window.DCC_CATALOG = {
@@ -19,7 +19,7 @@ window.DCC_CATALOG = {
   },
   // chapter number -> domain
   labDomain: { 1: 'networks', 2: 'cards', 3: 'cards', 4: 'cards', 5: 'cards', 6: 'cards', 7: 'cards', 8: 'cards', 9: 'cards', 10: 'risk', 11: 'risk', 12: 'disputes', 13: 'cards', 14: 'cards', 15: 'cards', 16: 'disputes', 17: 'rails', 18: 'cards', 19: 'cards', 20: 'cards', 21: 'future', 22: 'cards',
-    31: 'issuing', 32: 'rails', 33: 'rails', 34: 'banking', 35: 'banking', 36: 'disputes', 37: 'disputes',
+    32: 'rails', 33: 'rails', 34: 'banking', 35: 'banking', 36: 'disputes', 37: 'disputes',
     23: 'networks', 24: 'networks', 25: 'networks', 26: 'acquiring', 27: 'acquiring', 28: 'risk', 29: 'risk', 30: 'disputes', 31: 'issuing' },
   // guides: id -> [title, domain, minutes, one-line summary]
   guides: {

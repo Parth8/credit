@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
 <title>XXXIII. The Correspondent Chain | Decoding Credit Cards</title>
@@ -13,9 +15,10 @@
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="canonical" href="https://parth8.github.io/credit/chapters/33-correspondent-chain.html">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/global.css">
 <style>
 .chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
@@ -79,7 +82,7 @@
 <script>
 {
 const { $, $$, R, rid, money, t, pick } = DCC;
-const D = pick({ in: ['USD', '$', 1 / 88, 'a US university', 'New York', '🇺🇸'], us: ['INR', '₹', 88, 'family in India', 'Mumbai', '🇮🇳'], uk: ['INR', '₹', 116, 'family in India', 'Mumbai', '🇮🇳'], au: ['PHP', '₱', 38, 'family in the Philippines', 'Manila', '🇵🇭'] });
+const D = pick({ in: ['USD', '$', 1 / 93, 'a US university', 'New York', '🇺🇸'], us: ['INR', '₹', 93, 'family in India', 'Mumbai', '🇮🇳'], uk: ['INR', '₹', 125, 'family in India', 'Mumbai', '🇮🇳'], au: ['PHP', '₱', 41, 'family in the Philippines', 'Manila', '🇵🇭'] });
 const [ccy, sym, rate, who, city, flag] = D;
 $('#title').innerHTML = `${R.flag} ${R.homeCur} → ${flag} ${ccy}, to <em>${who}</em>.`;
 const amt = $('#amt'); amt.min = R.a.big / 4; amt.max = R.a.big * 5; amt.step = R.a.big / 20; amt.value = R.a.big;
@@ -91,7 +94,7 @@ function calc(route, A, mg) {
   const m = route === 'mto' ? .5 : mg, fxLoss = A * m / 100;
   const sent = A - (route === 'mto' ? mtoFee : sendFee) - (route === 'our' ? ourFee : 0);
   let dest = toDest(sent - fxLoss); const cuts = [];
-  const usd = x => ccy === 'USD' ? x : x * (ccy === 'INR' ? 88 : 58); // intermediary fees are charged in dollars, shown in destination currency
+  const usd = x => ccy === 'USD' ? x : x * (ccy === 'INR' ? 93 : 62); // intermediary fees are charged in dollars, shown in destination currency
   if (route === 'sha') { cuts.push(['Correspondent 1', usd(inter)], ['Correspondent 2', usd(inter * .6)], ['Receiving bank', usd(recvFee)]); }
   if (route === 'our') cuts.push(['Receiving bank', usd(recvFee)]);
   cuts.forEach(c => dest -= c[1]);
@@ -104,7 +107,7 @@ function draw(anim) {
   const A = +amt.value, mg = +$('#mg').value, r = calc(route, A, mg);
   $('#amt-v').textContent = money(A); $('#mg-v').textContent = (route === 'mto' ? '0.5% (provider)' : mg + '%');
   $('#got').textContent = fx(r.dest); $('#eff').textContent = `${r.pct.toFixed(1)}% lost against the mid-market rate · arrives in ${r.eta}`;
-  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the real rate it would be</span><span>${fx(r.ideal)}</span></div>`;
+  $('#rcpt').innerHTML = `<div><span>You send</span><span>${money(A)}</span></div><div class="bad"><span>${route === 'mto' ? 'Provider fee' : 'Your bank’s fee'}</span><span>−${money(r.sendFee)}</span></div>${r.ourFee ? `<div class="bad"><span>OUR surcharge (pre-pays intermediaries)</span><span>−${money(r.ourFee)}</span></div>` : ''}<div class="bad"><span>Exchange-rate margin (${r.m}%)</span><span>−${money(r.fxLoss)}</span></div>${r.cuts.map(c => `<div class="bad"><span>${c[0]} deducts</span><span>−${fx(c[1])}</span></div>`).join('')}<div class="tot"><span>Arrives</span><span>${fx(r.dest)}</span></div><div><span>At the mid-market rate (approximate, late 2026)</span><span>${fx(r.ideal)}</span></div>`;
   $('#note').className = 'callout ' + (r.pct < 2 ? 'is-success' : r.pct < 5 ? 'is-warm' : 'is-danger');
   $('#note').innerHTML = route === 'mto' ? '<b>No chain at all</b>The provider holds accounts in both countries. You pay it locally, it pays out locally from its own balance, and only its books cross the border. Fewer hands, fewer cuts.'
     : route === 'our' ? '<b>You paid up front</b>OUR asks your bank to cover every intermediary fee so the full amount arrives. Useful for invoices that must be paid exactly. The receiving bank may still charge its own customer.'
@@ -121,7 +124,7 @@ $('#why').innerHTML = [
   ['Nobody owns a pipe between two countries', 'Your bank can only pay a foreign bank it holds an account with. If it has none, it pays one that does, and so on. Each bank in the chain screens the payment for sanctions, may apply its own cut-off times, and may charge.'],
   ['The margin you do not see', 'Banks quote a rate, not a fee, for the currency conversion. Compare it with the mid-market rate on any market data site: the gap, often 2–4% at a bank, is usually the largest cost of the transfer.'],
   ['Why specialists are cheaper', 'They pre-fund accounts in each country and match money flowing in opposite directions, so most transfers never cross a border at all. Newer routes go further: linked instant payment systems between countries, and dollar stablecoins for some business payments.'],
-  ['What is improving', 'Swift’s tracking now shows each hop and fee, the new ISO 20022 messages carry richer data, and the G20 has targets for faster and cheaper cross-border payments. The global average cost of sending money home is still above 6%, against a 3% goal.']
+  ['What is improving', 'Swift says 75% of payments on its network reach the destination bank within ten minutes; most of the remaining delay is the last step into the recipient’s account. Its tracking shows each hop, the new ISO 20022 messages carry richer data, and the G20 has targets for faster and cheaper cross-border payments. The global average cost of sending money home is still above 6%, against a 3% goal.']
 ].map(([h, p]) => `<details class="fold"><summary><span class="h4">${h}</span></summary><div class="fold-body"><p>${p}</p></div></details>`).join('');
 }
 </script>

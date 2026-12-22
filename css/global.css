@@ -1,5 +1,5 @@
 /* ============================================================
-   DECODING CREDIT CARDS — Design System v3
+   DECODING CREDIT CARDS: Design System v3
    Warm editorial zine. Mobile-first: phone → tablet (700) → laptop (1040).
    ============================================================ */
 
@@ -211,7 +211,7 @@ details.fold[open] summary::after { transform: rotate(45deg); background: var(--
 details.fold .fold-body { padding: 0 20px 20px; animation: rise .4s var(--ease-out); }
 details.fold .fold-body > * + * { margin-top: 12px; }
 
-/* credit card visual — scales with its container */
+/* credit card visual: scales with its container */
 .cc {
   width: min(100%, var(--cc-w, 320px)); aspect-ratio: 1.586; border-radius: 5% / 8%; container-type: inline-size;
   background: linear-gradient(135deg, #1e293b, #334155 50%, #1e293b); color: #fff; font-family: var(--font-mono);
