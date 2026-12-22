@@ -10,7 +10,7 @@ const REGIONS = quick ? ['in'] : ['in', 'us', 'uk', 'au'], WIDTHS = quick ? [360
 const fails = new Map(), fail = (where, msg) => { const k = `${where}: ${msg}`; fails.set(k, (fails.get(k) || 0) + 1); };
 const BAD = /\{\$?[a-zA-Z_]+\}|\bundefined\b|\bNaN\b|\[object Object\]/;
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', xml: 'text/xml', txt: 'text/plain' };
-const read = f => fs.readFileSync(path.join(root, f), 'utf8'), ls = (d, e) => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith(e)).map(f => path.posix.join(d, f));
+const read = f => fs.readFileSync(path.join(root, f), 'utf8'), ls = (d, e) => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith(e) && !f.startsWith('google')).map(f => path.posix.join(d, f));
 
 const server = http.createServer((q, s) => {
   const p = decodeURIComponent(q.url.split(/[?#]/)[0]), rel = p.startsWith('/credit/') ? p.slice(8) || 'index.html' : null;
