@@ -179,7 +179,8 @@ function tap(k) {
     slips++; misses++; DCC.playError();
     const hint = misses > 1 ? ` <strong>Hint: it is on the ${['mag', 'sig', 'cvv', 'fine'].includes(want) ? 'back' : 'front'}${misses > 2 ? ', now ringed' : ''}.</strong>` : '';
     if (misses > 2) $(`.hot[data-p="${want}"]`).classList.add('on');
-    say('no', `✗ That is the ${name(k).replace(/^The /, '')}: ${P[k][1]}.${hint}`);
+    const job = t(P[k][2]).replace(/<[^>]+>/g, '').split(/(?<=\.) /).slice(0, 2).join(' ');
+    say('no', `✗ That is the ${name(k).replace(/^The /, '')}. ${job}${hint}`);
     return;
   }
   seen.add(k); misses = 0; detail(k);

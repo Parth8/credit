@@ -7,12 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
   <meta name="theme-color" content="#F7F3ED">
-  <title>Decoding Credit Cards | An interactive guide</title>
-  <meta name="description" content="A free, open encyclopedia of cards and payments you learn by doing: interactive labs, plain-language guides and learning tracks, from using a card well to how issuers, networks, acquirers and bank rails work, tailored to India, the USA, UK &amp; Europe, and Australia &amp; NZ. Free forever. No card recommendations.">
+  <title>Decoding Credit Cards | Where does the money go?</title>
+  <meta name="description" content="Follow one card payment from tap to bill to dispute, then learn cards and payments by doing: free interactive labs and guides for India, the USA, UK &amp; Europe, and Australia &amp; NZ. No card recommendations.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://parth8.github.io/credit/">
-  <meta property="og:title" content="Decoding Credit Cards | An interactive guide">
-  <meta property="og:description" content="A free, open encyclopedia of cards and payments you learn by doing. Labs, guides and learning tracks. No affiliate links.">
+  <meta property="og:title" content="Decoding Credit Cards | Where does the money go?">
+  <meta property="og:description" content="One tap. Where does the money go? A free, interactive story and guide to cards and payments. No affiliate links.">
   <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.className = 'js'</script>
@@ -22,174 +22,327 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/global.css">
   <style>
-    .hero { min-height: 100svh; padding-top: calc(var(--nav-h) + clamp(20px, 5vw, 60px)); padding-bottom: 32px; display: flex; flex-direction: column; justify-content: center; }
-    .hero-grid { display: grid; gap: clamp(28px, 5vw, 72px); align-items: center; }
-    @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr 1fr; } }
-    .hero h1 { font: 900 clamp(2.6rem, 1.5rem + 5.6vw, 5.4rem)/.95 var(--font-display); letter-spacing: -.045em; margin-block: 18px 6px; }
-    .hero h1 em { font-style: italic; font-weight: 300; color: var(--electric); }
-    .hero .lede { font-size: var(--step-1); margin-block: 14px 26px; }
-    .hero > .wrap > * , .hero-copy > * { animation: rise .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
-    .live { display: inline-flex; align-items: center; gap: 8px; }
-    .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--electric); animation: blink 1.5s ease infinite; }
-    @keyframes blink { 50% { opacity: .25; transform: scale(1.5); } }
+    html { scroll-padding-bottom: 80px; }
+    #journey { position: relative; isolation: isolate; }
+    .sw { width: min(100% - 34px - 18px, 1180px); margin-left: max(34px, (100% - 1180px) / 2); position: relative; z-index: 2; }
+    @media (min-width: 700px) { .sw { width: min(100% - 128px, 1180px); margin-inline: auto; } }
+    @media (min-width: 1040px) { .story .sw.in-story { padding-right: 344px; } }
+    #thread { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    #thread-clip, #thread svg { position: absolute; inset: 0; overflow: hidden; }
+    #thread svg { width: 100%; height: 100%; max-width: none; }
+    #thread path { fill: none; stroke: var(--electric); stroke-width: 3; stroke-linecap: round; }
 
-    .edition { margin-top: 28px; }
-    .edition .seg { max-width: 520px; }
-    .edition .seg button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; }
-    .edition .seg span { font-size: 1.35rem; line-height: 1; }
+    .continue { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 14px; padding: 8px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 600; font-size: .92rem; line-height: 1.3; }
+    .hero { padding: calc(var(--nav-h) + 12px) 0 56px; min-height: 100svh; display: flex; align-items: center; }
+    .hero-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font: 900 clamp(2.5rem, 1.1rem + 6.4vw, 5.8rem)/.96 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+    .hero h1 em { display: block; font-style: italic; font-weight: 300; color: var(--electric); }
+    .pay { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .pay button { --cc-w: min(300px, 74vw); border-radius: 18px; transition: transform .25s var(--ease-spring); }
+    .pay button:active { transform: scale(.96); }
+    .pay .cc { width: var(--cc-w); }
+    .hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+    .hero-foot .seg { flex: 1 1 280px; max-width: 420px; }
+    .hero-foot .seg button { padding-inline: 8px; }
+    .skipstory { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .9rem; }
+    @media (min-width: 900px) {
+      .hero-grid { grid-template-columns: 1.25fr 1fr; column-gap: 40px; align-items: center; }
+      .pay { grid-column: 2; grid-row: 1 / span 2; }
+      .pay button { --cc-w: min(380px, 32vw); }
+      .hero-foot { grid-column: 1; }
+    }
 
-    .deck { position: relative; height: clamp(250px, 44vw, 380px); display: grid; place-items: center; --cc-w: clamp(230px, 34vw, 340px); }
-    .deck .cc { position: absolute; }
-    .deck .c2 { translate: -12% -22%; rotate: -9deg; opacity: .92; animation: bob 7s ease-in-out infinite; }
-    .deck .c3 { translate: 13% 20%; rotate: 7deg; opacity: .8; animation: bob 8s ease-in-out -2s infinite; }
-    .deck .c1 { cursor: pointer; animation: bob 6s ease-in-out -1s infinite; z-index: 2; }
-    .deck .c1.paid { animation: paid .9s var(--ease-spring); }
-    @keyframes bob { 50% { translate: var(--bx, 0) calc(var(--by, 0%) - 10px); } }
-    .deck .c2 { --bx: -12%; --by: -22%; } .deck .c3 { --bx: 13%; --by: 20%; }
-    @keyframes paid { 40% { scale: .9; } 70% { scale: 1.06; } }
-    .deck-note { position: absolute; right: 0; top: 0; text-align: right; max-width: 170px; z-index: 3; }
-    .deck-pill { position: absolute; bottom: 4%; left: 50%; translate: -50% 0; z-index: 3; background: var(--ink); color: var(--cream); padding: 10px 18px; border-radius: var(--r-pill); font: 400 .8rem var(--font-mono); white-space: nowrap; opacity: 0; transition: opacity .3s, translate .5s var(--ease-spring); }
-    .deck-pill.show { opacity: 1; translate: -50% -14px; }
-    @media (max-width: 899px) { .deck-note { display: none; } }
+    .sc { position: relative; overflow: clip; padding-bottom: 96px; scroll-margin-top: 0; }
+    @media (min-width: 1040px) { .sc { padding-bottom: 120px; } }
+    .s1 { background: var(--cream); }
+    .s2 { background: #141413; color: var(--cream); }
+    .s3 { background: var(--paper); }
+    .s4 { background: #fff; }
+    .s5 { background: #F8E1DC; }
+    .big { display: block; margin: -.13em 0 28px -.04em; font: 900 clamp(5rem, 18vw, 15rem)/.84 var(--font-display); letter-spacing: -.055em; font-variant-numeric: tabular-nums; will-change: transform; }
+    @media (min-width: 700px) { .big.long { font-size: clamp(5rem, 11.5vw, 10.5rem); white-space: nowrap; } .big.long br { display: none; } }
+    .when { font: 700 .82rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .sc h2 { max-width: 16em; }
+    .sc h2 em { font-style: italic; font-weight: 300; }
+    .sc .say { margin-top: 12px; max-width: 46ch; }
+    .act { margin-top: 24px; }
+    .out { margin-top: 20px; max-width: 52ch; }
+    .out:empty { margin: 0; }
+    .note { margin-top: 14px; font-size: .8rem; max-width: 60ch; opacity: .82; }
+    .choice { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice .btn.on { background: var(--ink); color: var(--cream); box-shadow: none; }
+    .btn--outline.on:active { transform: scale(.96); }
 
-    .trust { margin-top: clamp(28px, 5vw, 64px); padding-top: 24px; border-top: 1px dashed var(--border-strong); --min: 130px; }
-    .trust b { display: block; font: 700 var(--step-2)/1 var(--font-display); }
-    .trust span { font: 400 var(--step--1) var(--font-mono); color: var(--ink-faint); }
-
-    .paths { padding-block: clamp(48px, 8vw, 100px) 0; }
-    .tgrid { --min: 290px; }
-    .tcard { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--white); border: 1.5px solid var(--border-strong); border-radius: var(--r-lg); color: inherit; text-decoration: none; transition: transform .3s var(--ease-out), border-color .2s, box-shadow .3s; }
-    .tcard:hover { transform: translateY(-4px); border-color: var(--electric); box-shadow: var(--shadow-lift); }
-    .tcard .ic { font-size: 1.8rem; } .tcard b { font: 700 var(--step-1)/1.2 var(--font-display); } .tcard small { color: var(--ink-muted); font-size: .9rem; line-height: 1.45; flex: 1; } .tcard .mono { color: var(--ink-faint); font-size: .7rem; }
-    .libbox { display: grid; gap: 12px; align-items: center; background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--r-lg); padding: 18px 20px; margin-bottom: 22px; }
-    .libbox b { font: 700 var(--step-1) var(--font-display); margin-right: 6px; }
-    @media (min-width: 900px) { .libbox { grid-template-columns: 1fr 1.1fr; } }
-    .why { padding-block: clamp(56px, 9vw, 120px); }
-    .why .stack { --gap: 18px; font-size: var(--step-1); line-height: 1.6; color: var(--ink-muted); }
-    .why strong { color: var(--ink); }
-    .quote { padding: 22px 26px; background: var(--paper); border-left: 4px solid var(--electric); border-radius: 0 var(--r-md) var(--r-md) 0; font: italic 500 var(--step-1)/1.45 var(--font-display); color: var(--ink); }
-
-    .how { --min: 240px; margin-top: 32px; }
-    .how .panel { background: var(--white); border: 1px solid var(--border-strong); }
-    .how .n { font: italic 300 2.4rem/1 var(--font-display); color: var(--electric); }
-
-    .chapters { background: var(--paper); padding-block: clamp(56px, 8vw, 110px); }
-    .chapters-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: clamp(24px, 4vw, 48px); }
-    .journey { min-width: min(100%, 300px); }
-    .journey .meter { margin-top: 8px; background: var(--white); }
-    .list { background: var(--white); border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
-    .part { padding: 18px 18px 12px; background: var(--ink); color: var(--cream); display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
-    .part b { font: 700 var(--step-1) var(--font-display); } .part span { font: 400 var(--step--1) var(--font-mono); opacity: .7; }
-    @media (min-width: 700px) { .part { padding: 20px 32px 14px; } }
-    .item { display: grid; grid-template-columns: 58px 1fr; gap: 6px 14px; align-items: center; padding: 18px 18px; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border); position: relative; transition: background .25s; }
-    .item:last-child { border-bottom: 0; }
-    .item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--electric); transform: scaleY(0); transition: transform .3s var(--ease-out); }
-    .item .n { font: italic 700 1.05rem var(--font-display); color: var(--ink-ghost); transition: color .25s; }
-    .item .name { font: 700 var(--step-1)/1.2 var(--font-display); letter-spacing: -.01em; }
-    .item .desc { font-size: .9rem; color: var(--ink-muted); line-height: 1.45; margin-top: 2px; }
-    .item .meta { display: none; }
-    .item .tick { display: none; }
-    .item.done .n { color: var(--success); }
-    .item.done .name::after { content: ' ✓'; color: var(--success); font-size: .8em; }
-    .item.next { background: var(--electric-soft); } .item.next::before { transform: none; }
+    .rail { position: relative; list-style: none; margin-top: 26px; display: grid; gap: 10px; max-width: 420px; }
+    .rail li { position: relative; padding: 10px 14px; border: 1.5px solid var(--border-strong); border-radius: var(--r-md); background: #fff; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; }
+    .rail li .ico { grid-row: span 2; width: 28px; height: 28px; }
+    .rail li b { font: 700 1rem/1.2 var(--font-display); }
+    .rail li small { font-size: .78rem; color: var(--ink-muted); line-height: 1.3; }
+    .rail li::before { content: ''; position: absolute; left: -26px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--cream); border: 3px solid var(--electric); }
+    .rail li.lit { border-color: var(--electric); }
+    .rail li.lit::before { background: var(--electric); }
+    #packet { position: absolute; left: 0; top: 0; width: 26px; height: 18px; margin: -9px 0 0 -13px; border-radius: 4px; background: var(--ink); z-index: 2; will-change: transform; }
+    #packet::after { content: ''; position: absolute; left: 4px; top: 5px; width: 7px; height: 5px; border-radius: 1px; background: #e0bc5f; }
     @media (min-width: 700px) {
-      .item { grid-template-columns: 104px 1fr auto; padding: 24px 32px; gap: 20px; }
-      .item .n { font-size: 1.6rem; }
-      .item .meta { display: flex; align-items: center; gap: 14px; font: 400 var(--step--1) var(--font-mono); color: var(--ink-faint); }
-      .item .arrow { width: 38px; height: 38px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; transition: all .3s var(--ease-spring); }
-    }
-    @media (hover: hover) {
-      .item:hover { background: var(--cream); } .item:hover::before { transform: none; } .item:hover .n { color: var(--electric); }
-      .item:hover .arrow { background: var(--electric); color: #fff; transform: translateX(5px); }
+      .rail li::before { left: calc(50% - 8px); top: -40px; }
+      .rail { grid-template-columns: repeat(5, 1fr); max-width: none; margin-top: 62px; margin-bottom: 36px; }
+      .rail li { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 14px 6px; align-content: start; gap: 4px; }
+      .rail li .ico { grid-row: auto; }
     }
 
-    .manifesto { background: var(--ink); color: var(--cream); text-align: center; padding-block: clamp(64px, 10vw, 130px); }
-    .manifesto p { font: 500 var(--step-3)/1.2 var(--font-display); letter-spacing: -.02em; max-width: 22em; margin-inline: auto; text-wrap: balance; }
-    .manifesto em { font-style: italic; font-weight: 300; color: #F7B87A; }
-    .manifesto strong { color: #fff; font-weight: 700; }
+    .pool { position: relative; margin-top: 22px; aspect-ratio: 1 / 1; max-width: 620px; }
+    .pool canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    @media (min-width: 700px) { .pool { aspect-ratio: 16 / 11; } }
+    .bank { position: absolute; max-width: 46%; font: 700 .8rem/1.35 var(--font-mono); }
+    .bank span { display: block; font-weight: 400; }
+    .bank:nth-of-type(1) { left: 0; top: 0; } .bank:nth-of-type(2) { right: 0; top: 0; text-align: right; }
+    .bank:nth-of-type(3) { left: 0; bottom: 0; } .bank:nth-of-type(4) { right: 0; bottom: 0; text-align: right; }
+    .s2 .note { opacity: .85; }
+
+    .sale { margin-top: 26px; max-width: 700px; }
+    .bar { display: flex; height: 54px; background: var(--white); border: 1.5px solid var(--ink); overflow: hidden; }
+    .shopbar { flex: 1; display: flex; align-items: center; padding-left: 12px; font-weight: 700; font-size: .9rem; }
+    .feebar { background: var(--electric); transform-origin: right; }
+    .zoom { position: relative; height: 34px; }
+    .zoom svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mag { display: flex; height: 54px; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(26,26,24,.07) 6px 7px); }
+    .mag i { display: block; height: 100%; }
+    .seg-w { position: relative; height: 100%; overflow: hidden; }
+    .legend { list-style: none; margin-top: 12px; display: grid; gap: 4px; }
+    .legend li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; font-size: .92rem; }
+    .legend i { width: 14px; height: 14px; border-radius: 3px; background: var(--c); }
+    .legend b { font-family: var(--font-mono); }
+    .cardpick { margin-top: 24px; max-width: 360px; }
+    .cardpick input { width: 100%; min-height: 44px; }
+    .cardpick .choice { justify-content: space-between; }
+
+    .stmt { margin-top: 24px; max-width: 420px; padding: 20px; background: var(--cream); border-top: 8px solid var(--ink); box-shadow: var(--shadow); }
+    .stmt dl { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 6px; border-bottom: 1px dashed var(--border-strong); }
+    .stmt dd { font: 700 1.05rem var(--font-mono); }
+    .stmt .total dd { font: 900 2rem var(--font-display); }
+    .cal { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; max-width: 640px; }
+    .pg { width: 62px; padding: 0 0 6px; text-align: center; background: var(--white); border: 1.5px solid var(--ink); border-radius: 6px; animation: tear .7s var(--ease-out) backwards; }
+    .pg b { display: block; background: var(--ink); color: var(--cream); font: 400 .75rem/1.9 var(--font-mono); }
+    .pg span { display: block; font: 700 .75rem/1.5 var(--font-mono); padding-top: 4px; }
+    .pg.end b { background: var(--success); }
+    @keyframes tear { from { opacity: 0; transform: translate(-30px, -34px) rotate(-22deg); } }
+    .verdict { font: 700 var(--step-2)/1.2 var(--font-display); margin-top: 18px; max-width: 22em; }
+
+    .dupe { margin-top: 24px; max-width: 420px; list-style: none; font: 400 .9rem var(--font-mono); background: #fff; box-shadow: var(--shadow); padding: 6px 16px; }
+    .dupe li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px dashed var(--border-strong); }
+    .dupe li:last-child { border: 0; color: #A61B1B; font-weight: 700; }
+    .days { height: 12px; margin-top: 14px; max-width: 420px; background: #fff; overflow: hidden; }
+    .days i { display: block; height: 100%; background: #A61B1B; transform-origin: left; animation: fill 2.4s linear backwards; }
+    @keyframes fill { from { transform: scaleX(0); } }
+    .s5 a { color: #173FA8; }
+    .s5 .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 12px; }
+    .s5 .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+    .torn { --z: 9px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--z) * 2) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--z) * 2) 100%; }
+    .paper { background: #FFFDF7; color: var(--ink); font: 400 .78rem/1.45 var(--font-mono); padding: 16px 16px 24px; }
+    .paper h3 { font: 700 .8rem var(--font-mono); text-align: center; letter-spacing: .12em; text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px dashed var(--ink-faint); }
+    .paper ol { list-style: none; }
+    .paper li { display: flex; justify-content: space-between; gap: 10px; padding-top: 5px; }
+    .paper li span:last-child { text-align: right; white-space: nowrap; }
+    .paper li.head { margin-top: 8px; border-top: 1px dashed var(--ink-faint); font-weight: 700; }
+    .paper li.todo { color: var(--ink-faint); }
+    .paper li.fresh { animation: print .36s steps(2) backwards; }
+    @keyframes print { from { opacity: 0; transform: translateY(-7px); } 50% { opacity: 1; transform: translateX(2px); } }
+
+    .rc-col { position: static; }
+    .rc { position: fixed; inset: auto 0 0 0; z-index: 90; transform: translateY(105%); transition: transform .3s var(--ease-out), visibility .3s; visibility: hidden; }
+    .rc.on { transform: none; visibility: visible; }
+    .rc-strip { width: 100%; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 16px env(safe-area-inset-bottom); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FFFDF7; border-top: 2px dashed var(--ink); box-shadow: 0 -6px 20px rgba(0,0,0,.18); font: 400 .8rem/1.3 var(--font-mono); color: var(--ink); }
+    .rc-strip b { white-space: nowrap; color: var(--electric); }
+    .rc-body { display: none; max-height: 58dvh; overflow-y: auto; background: #FFFDF7; box-shadow: 0 -12px 30px rgba(0,0,0,.2); border-top: 2px dashed var(--ink); }
+    .rc.open .rc-body { display: block; }
+    @media (min-width: 700px) and (max-width: 1039px) { .rc { left: auto; right: 16px; width: 380px; } }
+    @media (min-width: 1040px) {
+      html { scroll-padding-bottom: 0; }
+      .rc-col { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      .rc-col .sw { height: 100%; display: flex; justify-content: flex-end; align-items: flex-start; }
+      .rc { position: sticky; inset: auto; top: calc(var(--nav-h) + 16px); margin-top: 180px; width: 300px; transform: none; visibility: visible; pointer-events: auto; filter: drop-shadow(0 10px 22px rgba(0,0,0,.22)); }
+      .rc-strip { display: none; }
+      .rc-body { display: block; border: 0; box-shadow: none; background: none; max-height: calc(100dvh - var(--nav-h) - 32px); }
+    }
+
+    .finale { padding-block: 72px 24px; }
+    .finale h2 { max-width: 14em; }
+    .finale-grid { display: grid; gap: 24px; margin-top: 26px; align-items: end; }
+    .finale .paper { font-size: .86rem; padding-inline: 20px; }
+    .finale .sum { display: block; font: 900 clamp(3rem, 12vw, 6rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    @media (min-width: 900px) { .finale-grid { grid-template-columns: 420px 1fr; gap: 56px; } }
+    .slip { filter: drop-shadow(0 8px 20px rgba(0,0,0,.14)); max-width: 440px; }
+
+    #paths { padding-top: 72px; }
+    .doors { display: grid; gap: 14px; margin-top: 28px; }
+    .door { position: relative; z-index: 2; padding: 26px 22px; border-radius: var(--r-lg); text-decoration: none; }
+    .door h3 { font: 900 var(--step-3)/1.05 var(--font-display); letter-spacing: -.03em; }
+    .door p { margin-top: 8px; }
+    .door-a { background: var(--electric); color: #fff; min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .door-a h3 { font-size: var(--step-4); }
+    .door-a .ico { width: 56px; height: 56px; margin-bottom: auto; }
+    .door-a .ico .ac { color: #fff; }
+    .door-b { background: #F8E1DC; color: var(--ink); }
+    .door-c { background: var(--ink); color: var(--cream); }
+    .door ul { list-style: none; margin-top: 10px; }
+    .door li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid rgba(26,26,24,.2); color: inherit; font-weight: 600; text-decoration: none; }
+    .door-c li a { border-color: rgba(247,243,237,.22); }
+    @media (min-width: 900px) {
+      .doors { grid-template-columns: 1.7fr 1fr; }
+      .door-c { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; }
+      .door-c ul { margin: 0; columns: 2; column-gap: 28px; }
+    }
+    .find { display: flex; gap: 10px; margin-top: 56px; max-width: 620px; }
+    .find .search { flex: 1; min-width: 0; }
+    #why { padding-block: 72px 80px; }
+    #why blockquote { font: italic 300 var(--step-3)/1.2 var(--font-display); max-width: 18em; letter-spacing: -.02em; }
+    #why p { margin-top: 18px; max-width: 54ch; color: var(--ink-muted); }
+
+    @media (prefers-reduced-motion: reduce) { #packet, .pg, .days i, .paper li.fresh { animation: none; } .big { transform: none !important; } }
   </style>
 </head>
 <body>
 <main>
+<div id="journey">
+  <div id="thread" aria-hidden="true"><div id="thread-clip"><svg><path id="line"/></svg></div></div>
+
   <section class="hero">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <div class="chip is-accent live" style="--i:0" id="hero-chip">A free, open encyclopedia of cards and payments</div>
-          <h1 style="--i:1">Cards and payments,<br><em>finally</em> explained.</h1>
-          <div class="hand" style="--i:2">by playing with one →</div>
-          <p class="lede" style="--i:3">How to use a card without paying for everyone else’s rewards, and how to get your money back when something goes wrong. Then how the whole machine works: issuers, networks, acquirers, fraud engines, UPI, ACH, SWIFT, the bank itself. Knowledge the industry kept to itself, <strong>learned by tapping, dragging and deciding</strong>, then explained in plain language.</p>
-          <div class="row" style="--i:4">
-            <a id="cta" href="chapters/01-the-handshake.html" class="btn btn--primary btn--lg">Start Chapter I →</a>
-            <a href="#paths" class="btn btn--outline btn--lg">Choose a learning path</a>
-          </div>
-          <div class="edition" style="--i:5">
-            <div class="eyebrow">Teach me how it works in</div>
-            <div class="seg" id="edition" role="group" aria-label="Choose your region"></div>
-          </div>
-        </div>
-        <div class="deck" style="--i:3">
-          <div class="cc cc--rose c2"><div class="cc-chip"></div><div class="cc-num">5412 ·· ·· 9924</div><div class="cc-foot"><span class="cc-name">Friend</span><span class="cc-net">mc</span></div></div>
-          <div class="cc cc--green c3"><div class="cc-chip"></div><div class="cc-num">3782 ·· ·· 1005</div><div class="cc-foot"><span class="cc-name">Family</span><span class="cc-net">AmEx</span></div></div>
-          <button class="cc c1" id="demo" data-tilt aria-label="Tap the card to pay"><div class="cc-chip"></div><div class="cc-num">4539 ·· ·· 7821</div><div class="cc-foot"><span class="cc-name">You</span><span class="cc-net">VISA</span></div></button>
-          <div class="deck-note"><span class="hand">tap the card,<br>something happens</span></div>
-          <div class="deck-pill" id="pill" role="status"></div>
-        </div>
-      </div>
-      <div class="trust grid" style="--i:6" id="trust"></div>
-    </div>
-  </section>
-
-  <section class="paths" id="paths">
-    <div class="wrap">
-      <div class="chapters-head">
-        <div><div class="eyebrow">Learning tracks</div><h2 class="h2">Pick a path. <em>Skip what you know.</em></h2></div>
-        <p class="lede" style="max-width:40ch;margin:0">Each track is an ordered mix of hands-on labs and short guides. Do one in an afternoon, or work through the whole stack.</p>
-      </div>
+    <div class="sw">
       <div id="resume"></div>
-      <div class="grid tgrid" id="tracks"></div>
-      <div class="row" style="margin-top:22px"><a class="btn btn--ghost" href="tracks.html">All tracks, with full step lists →</a></div>
-    </div>
-  </section>
-
-  <section class="why" id="why">
-    <div class="wrap">
-      <div class="split">
-        <div class="reveal">
-          <div class="eyebrow">Why this exists</div>
-          <h2 class="h2">I spent <em>months</em> looking for one good source. I never found it.</h2>
+      <div class="hero-grid">
+        <h1>One tap. <em>Where does the money go?</em></h1>
+        <div class="pay">
+          <button id="herocard" aria-label="Tap the card to start the story">
+            <span class="cc" data-tilt aria-hidden="true"><span class="cc-chip"></span><span class="cc-num">4539 ·· ·· 7821</span><span class="cc-foot"><span class="cc-name">You</span><span class="cc-net">{network}</span></span></span>
+          </button>
+          <span class="hand" aria-hidden="true">tap it: {$meal} at {merchant}</span>
         </div>
-        <div class="stack reveal" style="--i:1">
-          <p>Search “credit cards explained” and you find creators recommending which card to sign up for, blogs full of affiliate links, and bank pages written like legal documents.</p>
-          <p>What I wanted was simple: <strong>just tell me how the thing actually works</strong>. Who gets paid. What each fee is. What “utilisation” really means. Why minimum payments are a trap.</p>
-          <p>So I figured it out, wrote it down, and turned it into this.</p>
-          <div class="quote">“If you understand the mechanics, you stop being the one who pays for everyone else’s rewards.”</div>
+        <div class="hero-foot">
+          <div class="seg" id="edition" role="group" aria-label="Choose your region"></div>
+          <a class="skipstory" href="#paths">Skip the story ↓</a>
         </div>
       </div>
-      <div class="how grid">
-        <div class="panel reveal"><div class="n">i.</div><h3 class="h4">Labs, then guides</h3><p class="small muted">Labs are things you do: tap, drag, decide, and see the result. Guides are short, plain-language reading with a quick check at the end. Every track mixes both.</p></div>
-        <div class="panel reveal" style="--i:1"><div class="n">ii.</div><h3 class="h4">Your country’s rules</h3><p class="small muted">A late fee in Mumbai, Miami, Manchester and Melbourne are four different things. Pick an edition and every number, law and example changes.</p></div>
-        <div class="panel reveal" style="--i:2"><div class="n">iii.</div><h3 class="h4">It remembers you</h3><p class="small muted">Progress is saved on this device only: nothing is sent anywhere. Come back and pick up where you stopped.</p></div>
+    </div>
+  </section>
+
+  <div class="story" id="story">
+    <div class="rc-col"><div class="sw">
+      <aside class="rc" id="rc" aria-label="Your receipt">
+        <div class="rc-body" id="rc-body"><div class="paper torn"><h3>Your receipt</h3><ol id="rc-lines"></ol></div></div>
+        <button class="rc-strip" id="rc-strip" aria-expanded="false" aria-controls="rc-body"><span id="rc-last" aria-live="polite"></span><b>Receipt <span id="rc-arrow">▲</span></b></button>
+      </aside>
+    </div></div>
+
+    <section class="sc s1" id="s1" aria-labelledby="h1s">
+      <div class="sw in-story">
+        <span class="big" aria-hidden="true" id="clock">0.0s</span>
+        <p class="when">0.0 to 1.4 seconds</p>
+        <h2 class="h2" id="h1s">A message goes out, <em>and comes back</em>.</h2>
+        <p class="say">Five parties, one yes or no. All before you have put your card away.</p>
+        <ol class="rail" id="rail"></ol>
+        <div class="act"><button class="btn btn--primary btn--lg" id="tap">Tap the card · {$meal}</button></div>
+        <p class="out" id="out1" role="status"></p>
+      </div>
+    </section>
+
+    <section class="sc s2" id="s2" aria-labelledby="h2s">
+      <div class="sw in-story">
+        <span class="big" aria-hidden="true">Tonight</span>
+        <p class="when">Tonight</p>
+        <h2 class="h2" id="h2s">Thousands of payments. <em>A few transfers.</em></h2>
+        <p class="say">Banks do not send money payment by payment. They add up who owes whom. Each dot here is one payment.</p>
+        <div class="pool" id="pool"><canvas id="dots" aria-hidden="true"></canvas></div>
+        <div class="act"><button class="btn btn--primary btn--lg" id="net">Net them</button></div>
+        <p class="out" id="out2" role="status"></p>
+      </div>
+    </section>
+
+    <section class="sc s3" id="s3" aria-labelledby="h3s">
+      <div class="sw in-story">
+        <span class="big long" aria-hidden="true">Next<br>day</span>
+        <p class="when">The next day</p>
+        <h2 class="h2" id="h3s">The shop gets paid. <em>Not all of it.</em></h2>
+        <p class="say" id="say3"></p>
+        <div class="sale">
+          <div class="bar" id="bar"><span class="shopbar" id="shopbar"></span><span class="feebar" id="feebar"></span></div>
+          <div class="zoom" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path id="zoomlines" fill="none" stroke="#1A1A18" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/></svg></div>
+          <div class="mag" id="mag" aria-hidden="true"></div>
+          <p class="note" id="magnote"></p>
+          <ul class="legend" id="legend"></ul>
+        </div>
+        <div class="cardpick">
+          <label class="when" for="tier">Drag: your card</label>
+          <input type="range" id="tier" min="0" max="1" step="1" value="0">
+          <div class="choice" role="group" aria-label="Card type"><button class="btn btn--sm btn--outline" data-tier="0" aria-pressed="false">Basic card</button><button class="btn btn--sm btn--outline" data-tier="1" aria-pressed="false">Premium card</button></div>
+        </div>
+        <p class="out" id="out3" role="status"></p>
+      </div>
+    </section>
+
+    <section class="sc s4" id="s4" aria-labelledby="h4s">
+      <div class="sw in-story">
+        <span class="big long" aria-hidden="true">Day 30</span>
+        <p class="when">Day 30</p>
+        <h2 class="h2" id="h4s">The bill. <em>Two buttons.</em></h2>
+        <p class="say">A month of spending, your coffee included. How you pay decides what it really costs.</p>
+        <div class="stmt" id="stmt"></div>
+        <div class="act choice" role="group" aria-label="Pay the bill"><button class="btn btn--lg btn--outline" data-bill="full" aria-pressed="false">Pay in full</button><button class="btn btn--lg btn--outline" data-bill="min" aria-pressed="false">Pay the minimum</button></div>
+        <div id="out4" role="status"></div>
+        <div class="cal" id="cal" aria-hidden="true"></div>
+        <p class="note" id="assume"></p>
+      </div>
+    </section>
+
+    <section class="sc s5" id="s5" aria-labelledby="h5s">
+      <div class="sw in-story">
+        <span class="big long" aria-hidden="true">Any<br>day</span>
+        <p class="when">When it goes wrong</p>
+        <h2 class="h2" id="h5s">The shop charged you <em>twice</em>.</h2>
+        <ul class="dupe" id="dupe"></ul>
+        <div class="act choice" role="group" aria-label="What do you do?"><button class="btn btn--lg btn--outline" data-wrong="wait" aria-pressed="false">Do nothing</button><button class="btn btn--lg btn--outline" data-wrong="dispute" aria-pressed="false">Dispute it today</button></div>
+        <div id="days"></div>
+        <p class="out" id="out5" role="status"></p>
+        <div class="links"><a href="chapters/37-money-back.html">Get your money back →</a><a href="letters.html">Write the letter →</a></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="finale" aria-labelledby="hf">
+    <div class="sw">
+      <h2 class="h2" id="hf">That was one coffee. <em>Here is your receipt.</em></h2>
+      <div class="finale-grid">
+        <div class="slip"><div class="paper torn"><h3>{merchant}</h3><ol id="rc-final"></ol></div></div>
+        <div>
+          <p class="when">Extra you paid, or still stand to lose</p>
+          <b class="sum" id="sum"></b>
+          <p class="say" id="sumnote"></p>
+          <button class="btn btn--outline act" id="again">Play it again, choose differently</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="chapters" id="chapters">
-    <div class="wrap">
-      <div class="chapters-head">
-        <div><div class="eyebrow">The labs</div><h2 class="h2">Thirty-seven labs. <em>Three parts.</em></h2></div>
-        <div class="journey"><div class="mono faint" id="journey-text"></div><div class="meter"><i id="journey-bar"></i></div></div>
+  <section id="paths" aria-labelledby="hp">
+    <div class="sw">
+      <h2 class="h2" id="hp">Where to <em>next?</em></h2>
+      <div class="doors" id="doors">
+        <a class="door door-a" href="tracks.html?t=cardholder"><span id="ic-a"></span><h3>I have a card</h3><p>Use it without paying for other people’s rewards.</p></a>
+        <div class="door door-b"><h3>Something went wrong</h3><ul id="door-b"></ul></div>
+        <div class="door door-c"><div><h3>I work in payments</h3><p>How the machine is built, from the terminal to the ledger.</p></div><ul id="door-c"></ul></div>
       </div>
-      <form class="libbox" action="library.html" role="search"><div><b>📚 The library</b><span class="small muted" id="lib-count"></span></div><input class="search" name="q" type="search" placeholder="Search everything: interchange, UPI, BIAN…" aria-label="Search the library"></form>
-      <div class="list reveal" id="list"></div>
     </div>
   </section>
+</div>
 
-  <section class="manifesto">
-    <div class="wrap reveal">
-      <p>Credit is just a tool. The people who “teach” you about it usually want you to <em>buy something</em>. <strong>This site sells nothing</strong>, and never will. <em>No affiliate links, no card pitches.</em> <strong>The mechanics are yours to learn</strong>: what you do with them is yours to decide.</p>
-    </div>
+<div class="sw">
+  <form class="find" action="library.html" role="search"><input class="search" name="q" type="search" placeholder="Search the library" aria-label="Search the library"><button class="btn btn--primary">Search</button></form>
+  <section id="why">
+    <blockquote>“I spent months looking for one good source. I never found it.”</blockquote>
+    <p>Creators recommending which card to sign up for, blogs full of affiliate links, bank pages written like legal documents. I wanted someone to just say how the thing works. So I figured it out, wrote it down and turned it into this.</p>
+    <p>No affiliate links, no card recommendations. This site sells nothing.</p>
   </section>
+</div>
 </main>
 
 <script src="js/regions.js"></script>
@@ -197,53 +350,316 @@
 <script src="js/icons.js"></script>
 <script src="js/global.js"></script>
 <script>
-  const { $, chapters, isDone, regions, rid, R, money } = DCC;
+{
+const { $, $$, R, rid, money, pick, regions } = DCC;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const meal = R.a.meal, debt = R.a.debt;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const state = { tapped: false, net: null, tier: null, bill: null, wrong: null };
+const count = (el, to, fmt) => calm ? (el.textContent = fmt(to)) : DCC.animateNumber(el, to, { fmt });
+const span = m => { if (m < 12) return `${m} month${m === 1 ? '' : 's'}`; const y = (m / 12).toFixed(1).replace('.0', ''); return `${y} year${y === '1' ? '' : 's'}`; };
 
-  // edition picker
-  $('#edition').innerHTML = Object.values(regions).map(r =>
-    `<button class="${r.id === rid ? 'on' : ''}" data-region="${r.id}" aria-pressed="${r.id === rid}"><span>${r.flag}</span>${r.label}</button>`).join('');
+$('#edition').innerHTML = Object.values(regions).map(r => `<button class="${r.id === rid ? 'on' : ''}" data-region="${r.id}" aria-pressed="${r.id === rid}">${r.label}</button>`).join('');
 
-  // chapter list + journey
-  const done = chapters.filter(c => isDone(c.n)).length;
-  const next = chapters.find(c => !isDone(c.n));
-  $('#list').innerHTML = chapters.map(c => `${c.n === 1 || chapters[c.n - 2].part !== c.part ? `<div class="part"><b>${DCC.parts[c.part]}</b><span>${['', 'Everything a cardholder should know', 'How the card payments industry actually works', 'Bank rails, the bank itself, and getting your money back'][c.part]}</span></div>` : ''}
-    <a class="item ${isDone(c.n) ? 'done' : ''} ${done && next && c.n === next.n ? 'next' : ''}" href="${DCC.href(c)}">
-      <div class="n">${c.roman}</div>
-      <div><div class="name">${c.title}</div><div class="desc">${c.desc}</div></div>
-      <div class="meta"><span>${done && next && c.n === next.n ? 'continue · ' : ''}~${c.mins} min</span><span class="arrow">→</span></div>
-    </a>`).join('');
-  $('#journey-text').textContent = `${done} of ${chapters.length} complete`;
-  setTimeout(() => $('#journey-bar').style.width = (done / chapters.length * 100) + '%', 400);
-  if (done && next) { const a = $('#cta'); a.href = DCC.href(next); a.textContent = `Continue · Chapter ${next.roman} →`; }
-  else if (done && !next) { const a = $('#cta'); a.href = '#chapters'; a.textContent = `All ${chapters.length} labs complete ✓`; }
+// returning visitors
+{
+  const items = DCC.allItems(), active = DCC.track(DCC.store.get('track', null));
+  if (active || items.some(i => DCC.state(i.id) !== 'new')) {
+    const nx = active?.items.find(i => !DCC.itemDone(i.id)) || items.find(i => i.type === 'lab' && !DCC.itemDone(i.id));
+    $('#resume').innerHTML = `<a class="continue" href="${nx ? nx.href : 'map.html'}"><span>${nx ? 'Continue: ' + nx.title : 'See your map'}</span><span aria-hidden="true">→</span></a>`;
+  }
+}
 
-  // counts, tracks, resume
-  const items = DCC.allItems(), labs = items.filter(i => i.type === 'lab').length, guides = items.length - labs;
-  $('#hero-chip').textContent = `A free, open encyclopedia of cards and payments · ${labs} labs · ${guides} guides`;
-  $('#trust').innerHTML = [[labs, 'hands-on labs'], [guides, 'plain-language guides'], [Object.keys(DCC.catalog.tracks).length, 'learning tracks'], [Object.keys(regions).length, 'regional editions'], [0, 'affiliate links, ever']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
-  $('#lib-count').textContent = ` ${labs} labs and ${guides} guides across ${Object.keys(DCC.catalog.domains).length} subjects, plus a glossary.`;
-  const tr = Object.keys(DCC.catalog.tracks).map(DCC.track);
-  $('#tracks').innerHTML = tr.map((x, i) => { const d = x.items.filter(it => DCC.itemDone(it.id)).length, mins = x.items.reduce((a, it) => a + it.mins, 0);
-    return `<a class="tcard reveal" style="--i:${i % 3}" href="tracks.html?t=${x.id}"><span class="ic">${x.icon}</span><b>${x.title}</b><small>${x.who}</small><div class="meter"><i style="width:${d / x.items.length * 100}%"></i></div><span class="mono">${x.items.length} steps · ~${Math.round(mins / 6) / 10} h${d ? ' · ' + d + ' done' : ''}</span></a>`; }).join('');
-  const active = DCC.track(DCC.store.get('track', null));
-  if (active) { const nx = active.items.find(it => !DCC.itemDone(it.id));
-    $('#resume').innerHTML = `<div class="track-next" style="margin:0 0 22px"><div><span class="mono">${active.icon} YOUR TRACK · ${active.title.toUpperCase()}</span><div class="meter"><i style="width:${active.items.filter(it => DCC.itemDone(it.id)).length / active.items.length * 100}%"></i></div></div><div class="row">${nx ? `<a class="btn btn--primary" href="${nx.href}">Continue: ${nx.title} →</a>` : `<a class="btn btn--primary" href="tracks.html?t=${active.id}">Track complete ✓</a>`}</div></div>`;
-    if (nx) { const a = $('#cta'); a.href = nx.href; a.textContent = `Continue your track →`; } }
-  DCC.observe();
+// ---------- fee split: the figures of lab 01; premium uses the upper end of its notes; UK, EU and AU consumer credit is capped, so it does not move ----------
+const SP = pick({ in: { ic: [1.1, 1.6], net: .1, acq: .3 }, us: { ic: [1.8, 2.5], net: .14, acq: .4 }, uk: { ic: [.3, .3], net: .12, acq: .4 }, au: { ic: [.3, .3], net: .1, acq: .4 } });
+const capped = SP.ic[0] === SP.ic[1];
+const parts = tier => [[`${R.issuer} (your bank)`, SP.ic[tier], '#2563EB'], [`${R.network} (network)`, SP.net, '#B45309'], [`${R.gateway} (acquirer)`, SP.acq, '#B93F08']];
+const feeOf = tier => meal * (SP.ic[tier] + SP.net + SP.acq) / 100;
+const settle = pick({ in: 'on the next working day', us: 'in 1 to 3 days', uk: 'in 1 to 3 days', au: 'on the next working day' });
+const pay = DCC.payoff(debt, 'min');
 
-  // hero demo: tap the card, get an approval
-  const demo = $('#demo'), pill = $('#pill');
-  let busy = false;
-  demo.addEventListener('click', () => {
-    if (busy) return; busy = true;
-    DCC.playClick(); demo.classList.add('paid');
-    pill.textContent = `${R.merchant} · ${money(R.a.meal)} · authorising…`; pill.classList.add('show');
-    setTimeout(() => {
-      pill.textContent = `✓ Approved in 1.4s: 5 companies just got involved`;
-      DCC.playSuccess(); const b = demo.getBoundingClientRect(); DCC.burstConfetti(b.left + b.width / 2, b.top + b.height / 2, 18);
-    }, 1400);
-    setTimeout(() => { pill.classList.remove('show'); demo.classList.remove('paid'); busy = false; }, 5200);
+// ---------- receipt ----------
+const shown = new Map();
+function lines() {
+  const L = [], add = (k, a, b = '', c = '') => L.push([k, a, b, c]);
+  if (state.tapped) { add('buy', 'You bought coffee', money(meal, 1)); add('ok', `${R.issuer} said`, 'APPROVED'); }
+  else add('buy', 'Tap the card to print', '', 'todo');
+  if (state.net) { add('net', 'Overnight, netted', `${state.net} transfers`, 'head'); add('unpaid', 'Shop paid so far', money(0, 1)); }
+  if (state.tier !== null) {
+    add('card', `You paid with a ${state.tier ? 'premium' : 'basic'} card`, '', 'head');
+    parts(state.tier).forEach(([n, p], i) => add('f' + i, n.split(' (')[0] + ' keeps', money(meal * p / 100, 1)));
+    add('shop', 'Shop receives', money(meal - feeOf(state.tier), 1));
+  }
+  if (state.bill) {
+    add('bill', state.bill === 'full' ? 'You paid in full' : 'You paid the minimum', money(state.bill === 'full' ? debt : pay.first), 'head');
+    if (state.bill === 'min') add('time', 'Debt clears after', span(pay.months));
+    add('int', 'Interest', money(state.bill === 'full' ? 0 : pay.interest));
+  }
+  if (state.wrong) {
+    add('dup', 'Charged twice', money(meal, 1), 'head');
+    add('did', state.wrong === 'wait' ? 'You did nothing' : 'You disputed it today', state.wrong === 'wait' ? 'at risk' : 'open case');
+  }
+  return L;
+}
+const row = ([, a, b, c], fresh) => `<li class="${c}${fresh ? ' fresh' : ''}"><span>${esc(a)}</span><span>${esc(b)}</span></li>`;
+function print() {
+  const L = lines(); let n = 0;
+  $('#rc-lines').innerHTML = L.map(l => { const fresh = shown.get(l[0]) !== l[1] + l[2]; return row(l, fresh).replace('<li', `<li style="animation-delay:${fresh ? n++ * 90 : 0}ms"`); }).join('');
+  L.forEach(l => shown.set(l[0], l[1] + l[2]));
+  const last = L[L.length - 1];
+  $('#rc-last').textContent = `${last[1]}${last[2] ? ' · ' + last[2] : ''}`;
+  const b = $('#rc-body'); b.scrollTop = b.scrollHeight;
+  const skipped = [[state.tapped, 's1', 'The tap'], [state.net, 's2', 'The netting'], [state.tier !== null, 's3', 'Your card'], [state.bill, 's4', 'The bill'], [state.wrong, 's5', 'The double charge']].filter(x => !x[0]);
+  $('#rc-final').innerHTML = (state.tapped ? L.map(l => row(l)).join('') : '') + skipped.map(([, id, n]) => `<li class="todo"><span>${n}</span><span><a href="#${id}">not chosen</a></span></li>`).join('');
+  total();
+}
+let sumSeen = false, sumNow = null;
+function total() {
+  const v = (state.bill === 'min' ? pay.interest : 0) + (state.wrong === 'wait' ? meal : 0);
+  $('#sumnote').textContent = !state.bill && !state.wrong ? 'You have not paid the bill or met the double charge yet. Those two choices decide this number.'
+    : v === 0 ? (state.bill && state.wrong ? 'Paid in full and spoke up: the coffee cost what the coffee cost.' : 'Nothing extra so far. One choice is still open.')
+      : [state.bill === 'min' && `${money(pay.interest)} is interest for paying the minimum.`, state.wrong === 'wait' && `${money(meal, 1)} is the second charge you left alone.`].filter(Boolean).join(' ');
+  if (sumSeen && v !== sumNow) { sumNow = v; count($('#sum'), v, x => money(Math.round(x))); }
+  else if (!sumSeen) $('#sum').textContent = money(0);
+}
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { sumSeen = true; total(); o.disconnect(); } }, { threshold: .6 }).observe($('#sum'));
+
+// strip: only while the story is on screen
+const rc = $('#rc'), strip = $('#rc-strip');
+const openRc = v => { rc.classList.toggle('open', v); strip.setAttribute('aria-expanded', v); $('#rc-arrow').textContent = v ? '▼' : '▲'; };
+strip.onclick = () => openRc(!rc.classList.contains('open'));
+rc.addEventListener('keydown', e => { if (e.key === 'Escape') { openRc(false); strip.focus(); } });
+new IntersectionObserver(es => { rc.classList.toggle('on', es[0].isIntersecting); if (!es[0].isIntersecting) openRc(false); }, { rootMargin: '-35% 0px -35% 0px' }).observe($('#story'));
+document.addEventListener('click', e => { if (!rc.contains(e.target)) openRc(false); });
+
+// ---------- scene 1: the message ----------
+const NODES = [['card', 'Your card', 'asks to pay'], ['shop', R.merchant, 'the shop'], ['acquirer', R.gateway, 'the shop’s side'], ['network', R.network, 'the network'], ['issuer', R.issuer, 'your bank decides']];
+const rail = $('#rail');
+rail.innerHTML = NODES.map(([i, n, r]) => `<li>${DCC.icon(i)}<b>${esc(n)}</b><small>${r}</small></li>`).join('') + '<li id="packet" aria-hidden="true"></li>';
+const lis = $$('li:not(#packet)', rail), packet = $('#packet');
+let dots = [], p1 = calm ? 1 : 0, playing = false;
+function setPacket(p) {
+  p1 = p;
+  const k = (p < .5 ? p * 2 : (1 - p) * 2) * 4, i = Math.min(3, Math.floor(k)), f = k - i;
+  if (dots.length) packet.style.transform = `translate(${dots[i][0] + (dots[i + 1][0] - dots[i][0]) * f}px, ${dots[i][1] + (dots[i + 1][1] - dots[i][1]) * f}px)`;
+  lis.forEach((li, j) => li.classList.toggle('lit', p >= .5 || j <= k + .05));
+  $('#clock').textContent = (p * 1.4).toFixed(1) + 's';
+}
+function tap() {
+  if (playing) return;
+  playing = true; DCC.playClick(); $('#out1').textContent = 'Asking…';
+  const done = () => {
+    playing = false; state.tapped = true; setPacket(1); DCC.playSuccess(); print();
+    $('#out1').innerHTML = `<strong>Approved in 1.4 seconds.</strong> ${esc(R.issuer)} checked your limit and fraud signals and said yes. <strong>No money has moved.</strong> Only a promise.`;
+    $('#tap').textContent = 'Tap again';
+  };
+  if (calm) return done();
+  const t0 = performance.now();
+  const step = now => { const p = Math.min(1, (now - t0) / 1400); setPacket(p); p < 1 ? requestAnimationFrame(step) : done(); };
+  requestAnimationFrame(step);
+}
+$('#tap').onclick = tap;
+$('#herocard').onclick = () => { $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('#tap').focus({ preventScroll: true }); setTimeout(tap, calm ? 0 : 700); };
+
+// ---------- scene 2: netting ----------
+const banks = R.issuers.split(', ').slice(0, 4), pool = $('#pool'), cv = $('#dots'), cx = cv.getContext('2d');
+let seed = 11; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+const N = 200, netPos = [0, 0, 0, 0]; let gross = 0;
+const P = Array.from({ length: N }, () => {
+  const from = Math.floor(rnd() * 4), to = (from + 1 + Math.floor(rnd() * 3)) % 4, amt = Math.round(meal * (.3 + rnd() * 2.7));
+  gross += amt; netPos[from] -= amt; netPos[to] += amt;
+  return { to, sx: rnd(), sy: rnd(), a: rnd() * 6.283, d: Math.sqrt(rnd()), delay: rnd() * .4, u: rnd() };
+});
+const moved = netPos.reduce((s, v) => s + Math.max(v, 0), 0);
+pool.insertAdjacentHTML('beforeend', banks.map(b => `<div class="bank">${esc(b)}<span></span></div>`).join(''));
+let W = 0, H = 0, fly = calm ? 1 : 0, nett = 0, raf = 0, seen2 = false, last = 0;
+const corner = i => [W * (i % 2 ? .8 : .2), H * (i > 1 ? .76 : .24)];
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const mix = (a, b, t) => a + (b - a) * t;
+function draw() {
+  cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  const r = Math.min(W, H) * .13, mid = [W / 2, H / 2];
+  P.forEach(p => {
+    const [bx, by] = corner(p.to), f = ease(Math.max(0, Math.min(1, (fly - p.delay) / .6)));
+    let x = mix(p.sx * W, bx + Math.cos(p.a) * p.d * r, f), y = mix(p.sy * H, by + Math.sin(p.a) * p.d * r, f);
+    let alpha = 1;
+    if (nett) { const e = ease(nett), [ex, ey] = corner(p.to); x = mix(x, mix(mid[0], ex, p.u * .78), e); y = mix(y, mix(mid[1], ey, p.u * .78), e); alpha = 1 - e; }
+    if (alpha <= .02) return;
+    cx.fillStyle = `rgba(90,140,255,${.22 * alpha})`; cx.beginPath(); cx.arc(x, y, 6, 0, 6.3); cx.fill();
+    cx.fillStyle = `rgba(214,226,255,${.95 * alpha})`; cx.beginPath(); cx.arc(x, y, 2, 0, 6.3); cx.fill();
   });
+  cx.globalCompositeOperation = 'source-over';
+  if (nett) {
+    const max = Math.max(...netPos.map(Math.abs));
+    cx.globalAlpha = ease(nett);
+    netPos.forEach((v, i) => {
+      const [bx, by] = corner(i), a = [mix(mid[0], bx, .14), mix(mid[1], by, .14)], b = [mix(mid[0], bx, .8), mix(mid[1], by, .8)];
+      const [s, e] = v < 0 ? [b, a] : [a, b], ang = Math.atan2(e[1] - s[1], e[0] - s[0]), w = 3 + 11 * Math.abs(v) / max, h = w + 9;
+      cx.strokeStyle = cx.fillStyle = v < 0 ? '#F7F3ED' : '#6F9BFF'; cx.lineWidth = w;
+      cx.beginPath(); cx.moveTo(...s); cx.lineTo(e[0] - Math.cos(ang) * h * .8, e[1] - Math.sin(ang) * h * .8); cx.stroke();
+      cx.beginPath(); cx.moveTo(...e);
+      [-.55, .55].forEach(k => cx.lineTo(e[0] - Math.cos(ang + k) * h * 1.2, e[1] - Math.sin(ang + k) * h * 1.2));
+      cx.fill();
+    });
+    cx.fillStyle = '#F7F3ED'; cx.beginPath(); cx.arc(...mid, 9, 0, 6.3); cx.fill();
+    cx.globalAlpha = 1;
+  }
+}
+function loop(now) {
+  const dt = Math.min(40, now - last) / 1000; last = now;
+  if (fly < 1) fly = Math.min(1, fly + dt / 2); else if (state.net) nett = Math.min(1, nett + dt / 1.2);
+  draw();
+  raf = seen2 && (fly < 1 || (state.net && nett < 1)) ? requestAnimationFrame(loop) : 0;
+}
+const run = () => { if (!raf && seen2) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+new ResizeObserver(() => {
+  const d = Math.min(2, devicePixelRatio || 1); W = pool.clientWidth; H = pool.clientHeight;
+  cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); draw();
+}).observe(pool);
+new IntersectionObserver(es => { seen2 = es[0].isIntersecting; if (seen2) run(); else { cancelAnimationFrame(raf); raf = 0; } }, { threshold: .25 }).observe(pool);
+$('#net').onclick = () => {
+  state.net = netPos.filter(Boolean).length; if (calm) fly = nett = 1;
+  DCC.playSuccess(); calm ? draw() : run(); print();
+  $$('.bank span').forEach((s, i) => s.textContent = `${netPos[i] < 0 ? 'pays' : 'receives'} ${money(Math.abs(netPos[i]))}`);
+  $('#out2').innerHTML = `<strong>${N} payments worth ${money(gross)}</strong> settle as ${state.net} transfers, moving ${money(moved)}. Until now, not one ${rid === 'in' ? 'rupee' : rid === 'uk' ? 'penny' : 'cent'} has reached the shop.`;
+  $('#net').disabled = true; $('#net').textContent = 'Netted';
+};
+
+// ---------- scene 3: the split ----------
+const MAG = 30;
+$('#say3').textContent = `${R.merchant} is paid ${settle}, minus a fee. Drawn to scale, the fee is the thin blue edge.`;
+$('#mag').innerHTML = parts(0).map(([, , c]) => `<div class="seg-w"><i style="background:${c}"></i></div>`).join('');
+$('#magnote').textContent = `The slice below is the fee, ${MAG} times wider. Illustrative: real rates vary by card, sector and contract.`;
+function split(tier) {
+  const ps = parts(tier), pct = ps.reduce((a, x) => a + x[1], 0);
+  $('#shopbar').textContent = `${R.merchant}: ${money(meal - feeOf(tier), 1)}`;
+  $('#feebar').style.width = pct + '%';
+  $$('.seg-w').forEach((w, i) => { w.style.width = ps[i][1] * MAG + '%'; });
+  $('#zoomlines').setAttribute('d', `M${100 - pct} 0 L0 10 M100 0 L${pct * MAG} 10`);
+  $('#legend').innerHTML = ps.map(([n, p, c]) => `<li style="--c:${c}"><i></i><span>${esc(n)} · ${p}%</span><b>${money(meal * p / 100, 1)}</b></li>`).join('');
+}
+function choose(tier) {
+  state.tier = tier; $('#tier').value = tier; split(tier); DCC.playClick();
+  $$('[data-tier]').forEach(b => { const on = +b.dataset.tier === tier; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#tier').setAttribute('aria-valuetext', tier ? 'Premium card' : 'Basic card');
+  $('#out3').innerHTML = capped
+    ? `<strong>Nothing changes.</strong> Consumer credit interchange is capped at 0.3% here, so a premium card costs the shop the same on that line.`
+    : tier ? `<strong>The premium card costs the shop ${money(feeOf(1) - feeOf(0), 1)} more</strong> on this one coffee. It goes to your bank, which helps pay for rewards.`
+      : 'Now drag to premium and watch your bank’s slice.';
+  print();
+}
+$('#tier').addEventListener('input', e => choose(+e.target.value));
+$$('[data-tier]').forEach(b => b.onclick = () => choose(+b.dataset.tier));
+split(0);
+
+// ---------- scene 4: the bill ----------
+$('#stmt').innerHTML = `<dl class="total"><dt>Total due</dt><dd>${money(debt)}</dd></dl><dl><dt>Minimum due</dt><dd>${money(pay.first)}</dd></dl><dl><dt>Interest rate</dt><dd>${R.apr}% a year</dd></dl>`;
+$('#assume').textContent = `Minimum: ${R.minRule}.${R.feeTax ? ` ${R.feeTax * 100}% ${R.tax} is added to interest.` : ''} Simplified: monthly interest, no fees, no new spending.`;
+$$('[data-bill]').forEach(btn => btn.onclick = () => {
+  state.bill = btn.dataset.bill;
+  $$('[data-bill]').forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
+  const full = state.bill === 'full'; full ? DCC.playSuccess() : DCC.playError();
+  const years = Math.ceil(pay.months / 12), shownY = Math.min(years, 30);
+  const page = (h, v, i, cls = '') => `<div class="pg ${cls}" style="animation-delay:${i * 130}ms"><b>${h}</b><span>${v}</span></div>`;
+  $('#cal').innerHTML = full ? page('Month 1', 'Paid', 0, 'end')
+    : Array.from({ length: shownY }, (_, i) => { const left = pay.series[Math.min((i + 1) * 12, pay.months)]; return page('Year ' + (i + 1), left > .5 ? money(left) : 'Paid', i, left > .5 ? '' : 'end'); }).join('');
+  $('#out4').innerHTML = full
+    ? `<p class="verdict">Done in one month. Interest: ${money(0)}.</p><p>Pay the whole bill by the due date and your purchases carry no interest.</p>`
+    : `<p class="verdict">${span(pay.months)} to clear it. ${money(pay.interest)} in interest.</p><p>That is on top of the ${money(debt)} you spent. Each page below shows what you still owe.</p>`;
+  print(); measure();
+});
+
+// ---------- scene 5: charged twice ----------
+$('#dupe').innerHTML = `<li><span>${esc(R.merchant)}</span><span>${money(meal, 1)}</span></li>`.repeat(2);
+const WRONG = pick({
+  in: { wait: [120, 'A chargeback window is a card network rule, commonly about 120 days.'], dispute: 'Your bank should reply within 30 days. Not satisfied? Complain free to the RBI Integrated Ombudsman.' },
+  us: { wait: [60, 'You have 60 days from the first statement showing it to dispute in writing.'], dispute: 'The issuer must acknowledge within 30 days and resolve within two billing cycles. You need not pay the disputed amount meanwhile.' },
+  uk: { wait: [120, 'A chargeback is usually possible for about 120 days.'], dispute: 'If the answer is no, or 8 weeks pass, take it free to the Financial Ombudsman Service.' },
+  au: { wait: [120, 'Chargebacks have time limits, commonly 120 days.'], dispute: 'If the bank says no, or 30 days pass, complain free to AFCA.' }
+});
+$$('[data-wrong]').forEach(btn => btn.onclick = () => {
+  state.wrong = btn.dataset.wrong;
+  $$('[data-wrong]').forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
+  const wait = state.wrong === 'wait'; wait ? DCC.playError() : DCC.playSuccess();
+  $('#days').innerHTML = wait ? `<div class="days" aria-hidden="true"><i></i></div><p class="note"><strong>${WRONG.wait[0]} days</strong>, running out.</p>` : '';
+  $('#out5').innerHTML = wait
+    ? `<strong>Nobody fixes it for you.</strong> ${WRONG.wait[1]} Miss it and the second ${money(meal, 1)} is likely gone.`
+    : `<strong>The clock is now on your bank.</strong> A duplicate is a processing error: the bank can check its own clearing records and charge it back. ${WRONG.dispute}`;
+  print(); measure();
+});
+
+$('#again').onclick = () => {
+  Object.assign(state, { tapped: false, net: null, tier: null, bill: null, wrong: null });
+  shown.clear(); nett = 0; fly = calm ? 1 : 0; setPacket(calm ? 1 : 0); split(0); $('#tier').value = 0;
+  ['#out1', '#out2', '#out3', '#out4', '#out5', '#cal', '#days'].forEach(s => $(s).textContent = '');
+  $$('.bank span').forEach(s => s.textContent = '');
+  $$('[data-tier],[data-bill],[data-wrong]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+  $('#net').disabled = false; $('#net').textContent = 'Net them'; $('#tap').textContent = `Tap the card · ${money(meal)}`;
+  print(); measure(); $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); $('#tap').focus({ preventScroll: true });
+};
+
+// ---------- doors ----------
+$('#ic-a').outerHTML = DCC.icon('card');
+const li = (href, label) => `<li><a href="${href}"><span>${label}</span><span aria-hidden="true">→</span></a></li>`;
+$('#door-b').innerHTML = li('chapters/37-money-back.html', 'Get your money back') + li('letters.html', 'Write the letter') + li('tracks.html?t=disputes', DCC.track('disputes').title);
+$('#door-c').innerHTML = ['cardstack', 'issuing', 'acquiring', 'rails', 'architect'].map(DCC.track).filter(Boolean).map(t => li('tracks.html?t=' + t.id, t.title)).join('');
+
+// ---------- the thread: one line through everything, revealed by scroll ----------
+const journey = $('#journey'), line = $('#line'), clip = $('#thread-clip'), svg = $('svg', clip), bigs = $$('.big'), scenes = $$('.sc');
+let top = 0, height = 0, tops = [], railTop = 0, railH = 0;
+function rounded(pts) {
+  let d = `M${pts[0]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+    const near = q => { const len = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, k = Math.min(28, len / 2) / len; return [b[0] + (q[0] - b[0]) * k, b[1] + (q[1] - b[1]) * k]; };
+    d += ` L${near(a)} Q${b} ${near(c)}`;
+  }
+  return d + ` L${pts[pts.length - 1]}`;
+}
+function measure() {
+  const o = journey.getBoundingClientRect(), at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(); return [r.left - o.left + r.width * fx, r.top - o.top + r.height * fy]; };
+  top = o.top + scrollY; height = o.height;
+  const wide = innerWidth >= 700, rr = rail.getBoundingClientRect(); railTop = rr.top + scrollY; railH = rr.height;
+  // node dots, in journey coordinates and relative to the rail
+  const abs = lis.map(el => { const [x, y] = wide ? at(el, .5, 0) : at(el, 0, .5); return wide ? [x, y - 32] : [x - 18, y]; });
+  dots = abs.map(([x, y]) => [x - (rr.left - o.left), y - (rr.top - o.top)]);
+  setPacket(p1);
+  const g = wide ? Math.max(28, at($('#s2 .sw'), 0)[0] - 36) : 16;
+  const card = at($('#herocard'), .5, 1), hero = at($('.hero'), 0, 1)[1];
+  let pts = [[card[0], card[1]]];
+  if (wide) {
+    const tag = at($('.pay'), .5, 1)[1];
+    pts = [[card[0], tag + 4], [card[0], hero - 22], [g, hero - 22], [g, abs[0][1]], ...abs];
+    const back = at(rail, 0, 1)[1] + 18;
+    pts.push([abs[4][0] + 60, abs[4][1]], [abs[4][0] + 60, back], [g, back]);
+  } else pts = [[g, hero - 40], [g, abs[0][1] - 20], ...abs];
+  const paths = $('#paths'), doors = $$('.door'), dy = at($('#doors'), 0, 0)[1] - 14;
+  pts.push([g, dy]);
+  let d = rounded(pts);
+  // the end splits into the three doors
+  const [a, b, c] = doors.map(el => at(el, .5, 0));
+  if (innerWidth >= 900) d += ` M${g},${dy - 28} Q${g},${dy} ${g + 28},${dy} L${b[0] - 20},${dy} Q${b[0]},${dy} ${b[0]},${b[1]} M${a[0] - 20},${dy} Q${a[0]},${dy} ${a[0]},${a[1]} M${g},${dy} L${g},${c[1] + 40} L${at(doors[2], 0, 0)[0]},${c[1] + 40}`;
+  else d += ` M${g},${dy} L${g},${c[1] + 36} ${doors.map(el => { const [x, y] = at(el, 0, 0); return `M${g},${y + 36} L${x},${y + 36}`; }).join(' ')}`;
+  line.setAttribute('d', d);
+  tops = scenes.map(s => s.getBoundingClientRect().top + scrollY);
+  frame();
+}
+let queued = false;
+function frame() {
+  queued = false;
+  if (calm) return;
+  const y = scrollY, vh = innerHeight;
+  const cut = Math.max(0, height - Math.max(0, y + vh * .72 - top));
+  clip.style.transform = `translateY(${-cut}px)`; svg.style.transform = `translateY(${cut}px)`;
+  bigs.forEach((el, i) => { const p = (y + vh - tops[i]) / (vh * 1.6); if (p > 0 && p < 1.2) el.style.transform = `translateY(${((.5 - p) * 36).toFixed(1)}px)`; });
+  if (!playing && !state.tapped) setPacket(Math.max(0, Math.min(1, (y + vh * .75 - railTop) / (railH + vh * .3))));
+}
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+new ResizeObserver(measure).observe(journey);
+document.fonts?.ready.then(measure);
+print();
+}
 </script>
 </body>
 </html>

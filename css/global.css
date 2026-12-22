@@ -363,7 +363,7 @@ main:focus { outline: none; }
 .ch-meta b { font: italic 500 .95rem var(--font-display); color: var(--electric); letter-spacing: .02em; }
 .ch-head h1 { font: 800 var(--step-4)/1 var(--font-display); letter-spacing: -.035em; margin-bottom: 14px; text-wrap: balance; }
 .ch-head p { font-size: var(--step-1); line-height: 1.5; color: var(--ink-muted); max-width: 62ch; text-wrap: pretty; }
-.checkpoint { margin-block: clamp(40px, 7vw, 88px); margin-inline: auto; max-width: 660px; text-align: center; background: var(--white); border: 2px dashed var(--electric); border-radius: var(--r-lg); padding: clamp(26px, 5vw, 48px) clamp(18px, 4vw, 36px); }
+.checkpoint { overflow: hidden; margin-block: clamp(40px, 7vw, 88px); margin-inline: auto; max-width: 660px; text-align: center; background: var(--white); border: 2px dashed var(--electric); border-radius: var(--r-lg); padding: clamp(26px, 5vw, 48px) clamp(18px, 4vw, 36px); }
 .checkpoint .cp-slot { width: 112px; height: 112px; margin: 0 auto 18px; border-radius: 50%; border: 2px dashed var(--ink-ghost); display: grid; place-items: center; color: var(--ink-ghost); font-size: 2.6rem; }
 .checkpoint.earned { border: 1px solid var(--border-strong); box-shadow: var(--shadow-lift); background: linear-gradient(var(--white) 62%, var(--cream)); }
 .cp-moment { margin-bottom: 26px; padding-bottom: 22px; border-bottom: 1px dashed var(--border-strong); }

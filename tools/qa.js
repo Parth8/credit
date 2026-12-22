@@ -92,7 +92,7 @@ const server = http.createServer((q, s) => {
     const w = `${p} [${r}]`, { page, errs, close } = await open(`${site}${p}${p.includes('?') ? '&' : '?'}r=${r}`, WIDTHS[0]);
     for (const x of WIDTHS) { if (x !== WIDTHS[0]) { await page.setViewportSize({ width: x, height: 800 }); await page.waitForTimeout(60); } await overflow(page, `${w} ${x}px`); }
     await badText(page, w);
-    const got = await page.evaluate(() => ({ ids: [...document.querySelectorAll('[id]')].map(e => e.id), dup: [...document.querySelectorAll('[id]')].map(e => e.id).filter((x, i, a) => a.indexOf(x) !== i), links: [...document.querySelectorAll('a[href]')].map(a => a.href) }));
+    const got = await page.evaluate(() => ({ ids: [...document.querySelectorAll('[id]')].map(e => e.id), dup: [...document.querySelectorAll('[id]')].map(e => e.id).filter((x, i, a) => a.indexOf(x) !== i), links: [...document.querySelectorAll('a[href]')].map(a => a.href.baseVal === undefined ? a.href : new URL(a.href.baseVal, location.href).href) }));
     if (got.dup.length) fail(w, `duplicate id ${got.dup[0]}`);
     const key = u => { const x = new URL(u); return x.pathname + (x.searchParams.get('e') ? '?e=' + x.searchParams.get('e') : ''); };
     ids.set(key(page.url()), new Set([...(ids.get(key(page.url())) || []), ...got.ids]));
