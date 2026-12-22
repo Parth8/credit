@@ -18,3 +18,7 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - [done] design panel: scores design 6.5, UX 5, teaching 6.5, story 4, a11y 4.5. All fixes folded into SPEC.md. Re-judge against these.
 - SPEC.md written. Writers W1..W7 (Sonnet medium) start after code + credit + cards + fraud panels finish (they edit the same files).
 - [07:42 UTC] limit hit and reset; code, credit, cards, fraud panels resumed; patches so far saved, unapplied. Whole tree now committed as wip on branch: squash before main.
+- [done] credit panel: p-credit.jsonl APPLIED (53). Key: Experian UK now 0-1250; India from 1 Jan 2027 fraud report window 5 calendar days (rbi.org.in notificationuser Id=13543), old wording left in ch10,12,15,36,37,kb/disputes (fraud panel told); AU backdated interest banned 2019.
+  Unverified: US 2026 late fee ($30/$41 vs CFPB page $27/$38), India 10 lakh SFT under 2026 rules, RBI prepaid final rules, UK MTD threshold, RBI recovery agents.
+  New guide D: India fraud rules from 1 Jan 2027 (5 calendar days, shadow reversal of reported credit card fraud within 5 days, negligent: bear losses until report, up to 50,000 loss -> 85% of net capped 25,000 once in lifetime if also 1930/cybercrime portal in 5 days; complaints 45 days domestic, 60 cross-border)
+  CLAUDE.md facts table still says Experian 0-999 and 3 working days: update at the end.

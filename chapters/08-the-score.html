@@ -98,8 +98,8 @@ const W = pick({ us: ['35%', '30%', '15%', '10%', '10%'], in: ['biggest', 'big',
 $('#lab-lede').innerHTML = pick({
   in: 'This models a CIBIL score (300–900). CIBIL does not publish its exact weights, so the sizes here are indicative: the ranking of what matters is not in doubt.',
   us: 'This models a FICO score (300–850) using FICO’s published weights. VantageScore ranks the same factors slightly differently.',
-  uk: 'The UK has no single score: Experian (0–999), Equifax (0–1000) and TransUnion (0–710) each publish one, and every lender builds its own. This models Experian’s scale; the ranking of what matters holds everywhere.',
-  au: 'This models an Equifax score (0–1200); Experian and illion use 0–1000. Lenders also score you themselves. The ranking of what matters holds across all of them.' });
+  uk: 'The UK has no single score: Experian (0–1250 since late 2025), Equifax (0–1000) and TransUnion (0–710) each publish one, and every lender builds its own. This models Experian’s scale; the ranking of what matters holds everywhere.',
+  au: 'This models an Equifax score (0–1200); Experian uses 0–1000. Lenders also score you themselves. The ranking of what matters holds across all of them.' });
 const F = [
   { id: 'pay', name: 'Payment history', why: 'Whether you pay on time. Nothing else comes close: one missed payment outweighs years of good behaviour.', opts: [['Often late', -180], ['One miss this year', -60], ['Always on time', 0]], d: 2, max: 180 },
   { id: 'util', name: 'Utilisation', why: 'How much of your limit is in use when the statement closes. Under 30% is fine; under 10% is best. It is a snapshot, so it recovers as soon as you pay down.', slider: true, d: 15, max: 110 },
@@ -144,7 +144,7 @@ calc();
 $('#myths').innerHTML = [
   ['“Checking my own score lowers it.”', 'False', 'Looking at your own report or score is a soft enquiry. Only a lender’s check for a real application is a hard enquiry. Check as often as you like.'],
   ['“Carrying a balance builds credit.”', 'False', 'You build history by <em>using</em> the card and paying it. Paying in full is reported exactly as well as paying the minimum, and costs nothing. Interest buys you no points.'],
-  ['“My salary is part of my score.”', 'False', 'Income is not on your credit report at all. Lenders ask for it separately when deciding how much to lend. A high earner who pays late scores worse than a modest earner who never does.'],
+  ['“My salary is part of my score.”', 'False', 'Income is not scored. A report may show an income figure a lender supplied, but lenders ask for it separately when deciding how much to lend. A high earner who pays late scores worse than a modest earner who never does.'],
   ['“Closing a card I no longer use will help.”', 'Usually false', 'Closing it removes that limit from your total, which pushes utilisation up, and eventually shortens your history. If it has no fee, keep it open and put one small bill on it.'],
   ['“Paying in full means my utilisation is zero.”', 'Not necessarily', 'The balance is usually reported on the <strong>statement date</strong>, before you pay. Run the card up to 80% each month and it shows 80%, even if you clear it. Pay part before the statement closes if a big application is coming.']
 ].map(([q, v, a]) => `<details class="fold"><summary><span class="h4">${q}</span></summary><div class="fold-body"><span class="chip is-danger">${v}</span><p>${a}</p></div></details>`).join('');
@@ -152,7 +152,7 @@ $('#myths').innerHTML = [
 $('#local-eyebrow').textContent = `${R.flag} ${R.name}`;
 $('#local').innerHTML = pick({
   in: [['Four bureaus, one habit', 'TransUnion CIBIL is the one most lenders quote, but Experian, Equifax and CRIF High Mark hold files too. You are entitled to <strong>one free full report a year from each</strong>.'],
-       ['Updates every fortnight', 'Since January 2025 lenders must report to the bureaus at least every 15 days, so paying down a balance shows up within weeks, not months.'],
+       ['Updates about weekly', 'Since 1 July 2026 lenders must report to the bureaus as at the 9th, 16th, 23rd and last day of each month, so paying down a balance can show up within days or weeks, not months.'],
        ['“Settled” is not “closed”', 'Negotiating to pay less than you owe marks the account <strong>Settled</strong>, which lenders read as a default. Pay in full and ask for “Closed”. Errors can be disputed online, free, and must be resolved within 30 days.']],
   us: [['Three bureaus, two scoring brands', 'Equifax, Experian and TransUnion hold the files; FICO and VantageScore turn them into numbers. Your scores differ a little because each bureau holds slightly different data.'],
        ['Free reports and free freezes', 'You can pull each report <strong>free every week</strong> at annualcreditreport.com. A security freeze is free, takes minutes, and stops anyone opening credit in your name.'],
@@ -161,7 +161,7 @@ $('#local').innerHTML = pick({
        ['The electoral roll and your address', 'Register to vote, keep addresses consistent across accounts, and close old unused accounts linked to former addresses. Cheap, quick wins.'],
        ['Financial links', 'A joint account or joint mortgage links your file to the other person’s, and their history can count against you. Ask for a “notice of disassociation” once the link has ended. Statutory reports are free; most marks last six years.']],
   au: [['Comprehensive credit reporting', 'Since 2018–19 the big banks report the good as well as the bad: every account, its limit, and 24 months of whether you paid on time.'],
-       ['Free reports', 'Equifax, Experian and illion must each give you a free report every three months, or whenever you have been refused credit.'],
+       ['Free reports', 'Equifax and Experian must each give you a free report every three months, or when you have been refused credit. illion’s files were merged into Experian on 1 April 2026.'],
        ['Hardship and pay-later', 'An agreed hardship arrangement shows as a neutral flag for 12 months rather than a string of missed payments. Since June 2025 buy-now-pay-later is regulated credit, and those accounts can appear on your file too.']]
 }).map(([h, p], i) => `<div class="panel reveal" style="--i:${i}"><h3 class="h4" style="margin-bottom:6px">${h}</h3><p class="small">${p}</p></div>`).join('');
 DCC.observe();
