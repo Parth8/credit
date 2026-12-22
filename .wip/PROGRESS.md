@@ -15,3 +15,5 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
   B digital euro: provisional deal 10 Dec 2026, holding limits/privacy/cash; formal approval pending; ECB possible first issuance 2029 (thenextweb.com/news/eu-digital-euro-legal-framework-agreement)
   C central bank access: Fed proposed payment account May 2026, comments closed 27 Jul; Kraken 12-month limited pilot Mar 2026 (everycrsreport IN12722)
   Unverified: FedNow count, CFPB 1033, UK Basel 3.1 date, PSR abolition law, Fed payment account final rule
+- [done] design panel: scores design 6.5, UX 5, teaching 6.5, story 4, a11y 4.5. All fixes folded into SPEC.md. Re-judge against these.
+- SPEC.md written. Writers W1..W7 (Sonnet medium) start after code + credit + cards + fraud panels finish (they edit the same files).
