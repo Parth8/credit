@@ -53,6 +53,7 @@
       .hero-foot { grid-column: 1; }
     }
 
+    .story { position: relative; }
     .sc { position: relative; overflow: clip; padding-bottom: 96px; scroll-margin-top: var(--nav-h); }
     @media (min-width: 1040px) { .sc { padding-bottom: 120px; } }
     .s1 { background: var(--cream); }
@@ -84,7 +85,8 @@
     .rail li::before { content: ''; position: absolute; left: -26px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--cream); border: 3px solid var(--electric); }
     .rail li.lit { border-color: var(--electric); }
     .rail li.lit::before { background: var(--electric); }
-    #packet { position: absolute; left: 0; top: 0; width: 26px; height: 18px; margin: -9px 0 0 -13px; border-radius: 4px; background: var(--ink); z-index: 2; will-change: transform; }
+    #packet::before { display: none; }
+    #packet { padding: 0; border: 0; position: absolute; left: 0; top: 0; width: 26px; height: 18px; margin: -9px 0 0 -13px; border-radius: 4px; background: var(--ink); z-index: 2; will-change: transform; }
     #packet::after { content: ''; position: absolute; left: 4px; top: 5px; width: 7px; height: 5px; border-radius: 1px; background: #e0bc5f; }
     @media (min-width: 700px) {
       .rail li::before { left: calc(50% - 8px); top: -40px; }
@@ -263,7 +265,7 @@
 
     <section class="sc s3" id="s3" aria-labelledby="h3s">
       <div class="sw in-story">
-        <span class="big long" aria-hidden="true">Next<br>day</span>
+        <span class="big long" aria-hidden="true">Next <br>day</span>
         <p class="when">The next day</p>
         <h2 class="h2" id="h3s">The shop gets paid. <em>Not all of it.</em></h2>
         <p class="say" id="say3"></p>
@@ -299,7 +301,7 @@
 
     <section class="sc s5" id="s5" aria-labelledby="h5s">
       <div class="sw in-story">
-        <span class="big long" aria-hidden="true">Any<br>day</span>
+        <span class="big long" aria-hidden="true">Any <br>day</span>
         <p class="when">When it goes wrong</p>
         <h2 class="h2" id="h5s">The shop charged you <em>twice</em>.</h2>
         <ul class="dupe" id="dupe"></ul>
@@ -317,7 +319,7 @@
       <div class="finale-grid">
         <div class="slip"><div class="paper torn"><h3>{merchant}</h3><ol id="rc-final"></ol></div></div>
         <div>
-          <p class="when">Extra you paid, or still stand to lose</p>
+          <p class="when">Extra cost: paid, or at risk</p>
           <b class="sum" id="sum"></b>
           <p class="say" id="sumnote"></p>
           <button class="btn btn--outline act" id="again">Play it again, choose differently</button>
@@ -635,7 +637,8 @@ function measure() {
     const tag = at($('.pay'), .5, 1)[1];
     pts = [[card[0], tag + 4], [card[0], hero - 22], [g, hero - 22], [g, abs[0][1]], ...abs];
     const back = at(rail, 0, 1)[1] + 18;
-    pts.push([abs[4][0] + 60, abs[4][1]], [abs[4][0] + 60, back], [g, back]);
+    const edge = at(rail, 1, 0)[0] + 16;
+    pts.push([edge, abs[4][1]], [edge, back], [g, back]);
   } else pts = [[g, hero - 40], [g, abs[0][1] - 20], ...abs];
   const paths = $('#paths'), doors = $$('.door'), dy = at($('#doors'), 0, 0)[1] - 14;
   pts.push([g, dy]);
