@@ -53,3 +53,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - B, E DONE. G resumed. D, F running.
 - D DONE. Remaining: F, G, then click-through pick() fallback test, full QA sharded, release 5.
 - G DONE, reviewed. Only F running; then review F diff, sharded full QA, release 5, final lab-by-lab report (from play-*.md).
+- [RELEASE 5 pushed] play audit complete.
