@@ -98,7 +98,7 @@ $('#sim').addEventListener('click', e => {
   if (!b || $('#fb').innerHTML) return;
   const a = M[mi].a[+b.dataset.i]; a[3] = Math.round(a[3]); const good = a[2] >= 0 && a[3] >= 0, s0 = score, c0 = cash;
   score += pt(a[2]); cash += a[3]; log[mi] = [M[mi].sub, a[0], good, pt(a[2]), a[3]];
-  $$('#acts .tile').forEach(x => { x.style.pointerEvents = 'none'; x.classList.toggle('on', x === b); if (x !== b) x.style.opacity = .5; });
+  $$('#acts .tile').forEach(x => { x.style.pointerEvents = 'none'; x.classList.toggle('on', x === b); if (x !== b) x.style.opacity = .65; x.setAttribute('aria-disabled', 'true'); });
   DCC.animateNumber($('#h-score'), score, { from: s0, dur: 700, fmt: v => Math.round(v) });
   $('#h-cash').textContent = m(Math.abs(cash)); $('#h-cash').style.color = cash < 0 ? '#ff8f8f' : '#86efac';
   $('#fb').innerHTML = `<div class="fb ${good ? 'good' : 'bad'}"><div class="fb-title">${good ? '✓ Good call' : '✗ That cost you'} <span class="mono">${a[2] ? ' · score ' + (a[2] > 0 ? '+' : '') + pt(a[2]) : ''}${a[3] ? ' · ' + (a[3] > 0 ? '+' : '−') + m(Math.abs(a[3])) : ''}</span></div><p>${a[4]}</p><div class="row"><button class="btn btn--primary" data-next>${mi < 5 ? 'Month ' + (mi + 2) + ' →' : 'See the six months →'}</button></div></div>`;

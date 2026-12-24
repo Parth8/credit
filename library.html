@@ -25,6 +25,8 @@
 #doms button { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 699px) { #doms { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 3px var(--gutter); scrollbar-width: none; } }
 .more { margin-top: 12px; } .more summary { list-style: none; } .more summary::-webkit-details-marker { display: none; } .more[open] summary { margin-bottom: 10px; }
+.defs { display: grid; gap: 8px; margin-top: 24px; } .defs a { display: block; padding: 14px 18px; border-radius: 0 var(--r-md) var(--r-md) 0; border-left: 4px solid var(--electric); background: var(--paper); color: inherit; text-decoration: none; }
+.defs b { font: 700 1.05rem var(--font-display); } .defs span { display: block; font-size: .92rem; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -53,12 +55,35 @@ $('#q').value = q;
 $('#count').textContent = `${items.filter(i => i.type === 'lab').length} labs and ${items.filter(i => i.type === 'guide').length} guides across ${Object.keys(D).length} subjects.`;
 $('#doms').innerHTML = `<button data-d="" class="${dom ? '' : 'on'}">All subjects</button>` + Object.entries(D).map(([k, d]) => `<button data-d="${k}" class="${dom === k ? 'on' : ''}">${DCC.icon(d[0])} ${d[1]}</button>`).join('');
 const card = x => `<a class="card-link ${itemDone(x.id) ? 'done' : ''}" href="${x.href}"><span class="ic">${DCC.icon(x.type === 'lab' ? 'flask' : 'book')}</span><span><b>${x.title}</b><small>${x.desc}</small></span><span class="meta">${x.type === 'lab' ? 'Lab' : 'Guide'} · ${x.mins} min</span></a>`;
+// the glossary and the guide bodies load the first time somebody searches
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), plain = h => DCC.t(h).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+let body = null, asked = false;
+function dig() {
+  if (asked) return; asked = true;
+  Promise.all(['glossary', ...Object.keys(D)].map(k => new Promise(ok => { const s = document.createElement('script'); s.src = `kb/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); }))).then(() => {
+    body = {}; for (const [id, g] of Object.entries(window.DCC_KB || {})) body[id] = plain([...(g.brief || []), ...(g.sec || []).flat(), ...(g.facts || []).flat(), typeof g.reg === 'object' ? DCC.pick(g.reg) : g.reg || ''].join(' '));
+    if (q.trim()) draw();
+  });
+}
+// the sentence around the first word that matched, so the reader sees why a guide is listed
+function snippet(text, words) {
+  const low = text.toLowerCase(), hits = words.map(w => low.search(new RegExp('\\b' + w.replace(/[^\p{L}\p{N}]/gu, '\\$&'), 'u'))).filter(i => i >= 0); if (!hits.length) return '';
+  const i = Math.min(...hits), a = i < 50 ? 0 : text.indexOf(' ', i - 50) + 1, b = text.indexOf(' ', i + 90);
+  return (a ? '…' : '') + text.slice(a, b < 0 ? undefined : b) + (b < 0 ? '' : '…');
+}
 function draw() {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean); if (words.length) dig();
   let hit = items.filter(x => (!dom || x.domain === dom) && (!kind || x.type === kind));
   if (words.length) hit = hit.map(x => [x, DCC.rank(words, x.title, x.desc + ' ' + D[x.domain][1])]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  if (!hit.length) { $('#out').innerHTML = `<p class="lede" style="margin-top:32px">Nothing matches “${q.replace(/</g, '&lt;')}”. Try the <a href="glossary.html?q=${encodeURIComponent(q)}">glossary</a>.</p>`; return; }
-  $('#out').innerHTML = words.length ? `<p class="mono faint" style="margin-top:24px">${hit.length} result${hit.length === 1 ? '' : 's'}</p><div class="lib" style="margin-top:12px">${hit.map(card).join('')}</div>`
+  const inTitle = new Set(hit.map(x => x.id));
+  const inside = words.length && body && kind !== 'lab' ? items.filter(x => body[x.id] && !inTitle.has(x.id) && (!dom || x.domain === dom)).map(x => [x, DCC.rank(words, '', body[x.id])]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]) : [];
+  const terms = words.length && window.DCC_GLOSSARY && !kind && !dom ? DCC_GLOSSARY.map(g => [g, DCC.rank(words, g[0], '')]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]) : [];
+  const defs = terms.length ? `<div class="defs">${terms.map(g => `<a href="glossary.html?q=${encodeURIComponent(g[0])}"><b>${g[0]}</b><span>${DCC.t(g[1])}</span></a>`).join('')}</div>` : '';
+  const more = inside.length ? `<h2 class="h4" style="margin-top:28px">Mentioned inside</h2><div class="lib" style="margin-top:12px">${inside.map(x => card({ ...x, desc: esc(snippet(body[x.id], words)) })).join('')}</div>` : '';
+  if (words.length && !hit.length && (defs || more)) { $('#out').innerHTML = defs + more; return; }
+  if (words.length && !hit.length && asked && !body) { $('#out').innerHTML = `<p class="lede" style="margin-top:32px">Looking inside the guides…</p>`; return; }
+  if (!hit.length) { $('#out').innerHTML = `<p class="lede" style="margin-top:32px">Nothing matches “${esc(q)}” in the labs, the guides or the glossary. Try one shorter word.</p>`; return; }
+  $('#out').innerHTML = words.length ? defs + `<p class="mono faint" style="margin-top:24px">${hit.length} result${hit.length === 1 ? '' : 's'}</p><div class="lib" style="margin-top:12px">${hit.map(card).join('')}</div>` + more
     : Object.entries(D).map(([k, d]) => {
       const list = hit.filter(x => x.domain === k); if (!list.length) return '';
       return `<section class="shelf"><h2 class="h3">${DCC.icon(d[0])} ${d[1]} <span class="mono faint">${list.length}</span></h2><p class="lede">${d[2]}</p><div class="lib">${list.slice(0, 4).map(card).join('')}</div>${list.length > 4 ? `<details class="more" data-k="${k}"${open.has(k) ? ' open' : ''}><summary class="btn btn--outline">Show all ${list.length}</summary><div class="lib">${list.slice(4).map(card).join('')}</div></details>` : ''}</section>`;

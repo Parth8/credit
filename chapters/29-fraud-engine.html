@@ -53,7 +53,7 @@
       <svg class="plot" id="plot" viewBox="0 0 400 210" role="img" aria-label="Payments plotted by fraud score"></svg>
       <div class="field" style="margin-top:14px"><div class="field-top"><label for="thr">Decline anything scoring at or above</label><span class="val" id="thr-v"></span></div><input type="range" id="thr" min="5" max="100" value="100" class="is-danger"><div class="field-ends"><span>decline almost everything</span><span>approve everything</span></div></div>
     </div>
-    <div aria-live="polite">
+    <div aria-live="polite" data-peek="Total cost" data-of="#k-total">
       <div class="grid score4"><div class="stat"><div class="stat-k">Fraud stopped</div><div class="stat-v c-success" id="k-stop"></div></div><div class="stat"><div class="stat-k">Fraud let through</div><div class="stat-v c-danger" id="k-miss"></div></div><div class="stat"><div class="stat-k">Good customers declined</div><div class="stat-v c-gold" id="k-fp"></div></div><div class="stat"><div class="stat-k">Approval rate</div><div class="stat-v" id="k-appr"></div></div></div>
       <div class="total"><span><span class="mono" style="opacity:.7">TOTAL COST</span><br><span class="small" id="t-split"></span></span><b id="k-total"></b></div>
       <div class="meter" style="margin-top:10px"><i id="k-bar"></i></div><p class="mono faint" id="k-best" style="margin-top:6px"></p>

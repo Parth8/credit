@@ -32,7 +32,7 @@
   <p class="standfirst" id="count"></p>
   <input class="search" id="q" type="search" placeholder="Search a term: MDR, BIN, STIP, RTGS…" aria-label="Search the glossary" style="margin-top:24px">
   <nav class="az" id="az" aria-label="Jump to letter"></nav>
-  <dl class="gl" id="out" aria-live="polite"></dl>
+  <div class="gl" id="out"></div><p class="sr" id="found" role="status"></p>
 </div>
 </main>
 <script src="js/regions.js"></script>
@@ -48,8 +48,9 @@ $('#count').textContent = `${G.length} terms from cards, payments and banking, i
 function draw() {
   const w = q.toLowerCase().trim(), hit = !w ? G : G.map(g => [g, DCC.rank(w.split(/\s+/), g[0], g[1])]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   let last = '';
-  $('#out').innerHTML = hit.length ? hit.map(g => { const L = g[0][0].toUpperCase(), x = g[2] && item(g[2]); const head = L !== last && !w ? `<div class="letter" id="L-${L}">${L}</div>` : ''; last = L;
-    return `${head}<dt>${g[0]}</dt><dd>${g[1]}${x ? `<a href="${x.href}">${x.type === 'lab' ? 'lab' : 'guide'}: ${x.title} →</a>` : ''}</dd>`; }).join('') : `<p class="lede" style="margin-top:24px">No term matches. Try the <a href="library.html?q=${encodeURIComponent(q)}">library search</a>.</p>`;
+  $('#found').textContent = w ? `${hit.length} term${hit.length === 1 ? '' : 's'}` : '';
+  $('#out').innerHTML = hit.length ? (w ? '<dl>' : '') + hit.map(g => { const L = g[0][0].toUpperCase(), x = g[2] && item(g[2]); const head = L !== last && !w ? `${last ? '</dl>' : ''}<h2 class="letter" id="L-${L}">${L}</h2><dl>` : ''; last = L;
+    return `${head}<dt>${g[0]}</dt><dd>${g[1]}${x ? `<a href="${x.href}">${x.type === 'lab' ? 'lab' : 'guide'}: ${x.title} →</a>` : ''}</dd>`; }).join('') + '</dl>' : `<p class="lede" style="margin-top:24px">No term matches. Try the <a href="library.html?q=${encodeURIComponent(q)}">library search</a>.</p>`;
   $('#az').innerHTML = w ? '' : [...new Set(G.map(g => g[0][0].toUpperCase()))].map(L => `<a href="#L-${L}">${L}</a>`).join('');
 }
 $('#q').addEventListener('input', e => { q = e.target.value; draw(); }); draw();

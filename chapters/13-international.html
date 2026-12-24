@@ -65,7 +65,7 @@
       <div class="field"><label>At every terminal you choose</label><div class="seg" id="dcc" style="margin-top:6px"><button data-v="local" class="on">Local currency</button><button data-v="home">Home currency</button></div></div>
       <div class="field"><label>Spending money</label><div class="seg" id="cash" style="margin-top:6px"><button data-v="none" class="on">Card only</button><button data-v="debit">ATM, debit card</button><button data-v="credit">ATM, credit card</button></div></div>
     </div>
-    <div class="sticky" aria-live="polite">
+    <div class="sticky" aria-live="polite" data-peek="Your trip costs" data-of="#bars > div:nth-child(3) b">
       <div class="eyebrow">What the trip costs in {homeCur}</div>
       <div class="bars" id="bars"></div>
       <div class="callout" id="trip-note" style="margin-top:18px"></div>

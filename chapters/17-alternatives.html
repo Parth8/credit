@@ -49,7 +49,7 @@
     <div class="seg" id="tabs"></div>
     <div id="tab" style="margin-top:24px" aria-live="polite"></div>
   </div>
-  <div class="stage"><div class="eyebrow">At a glance</div><div class="scroll"><table class="matrix" id="matrix"></table></div></div>
+  <div class="stage"><div class="eyebrow">At a glance</div><div class="scroll" tabindex="0" role="region" aria-label="Payment tools compared"><table class="matrix" id="matrix"></table></div></div>
 </section>
 
 <aside class="checkpoint">
@@ -95,7 +95,7 @@ $('#tabs').innerHTML = keys.map(k => `<button data-k="${k}">${T[k][0]}<br>${T[k]
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab(b.dataset.k); DCC.playClick(); } });
 tab('card');
 const cell = v => v === 2 ? '<span class="c-success">●●</span>' : v === 1 ? '<span class="c-gold">●○</span>' : '<span class="c-danger">○○</span>';
-$('#matrix').innerHTML = `<thead><tr><th></th>${keys.map(k => `<th>${T[k][1]}</th>`).join('')}</tr></thead><tbody>${[['Get money back if it goes wrong', 2, rid === 'uk' ? 1 : 0, 1, 1, rid === 'in' ? 0 : 2], ['Fraud hits the bank’s money, not yours', 2, 0, 0, 2, rid === 'in' ? 0 : 2], ['Cannot overspend', 0, 2, 2, 0, rid === 'in' ? 2 : 0], ['Free to use', 1, 2, 2, 1, 2], ['Builds credit history', 2, 0, 0, 1, 0], ['Speed', 2, 2, 2, 1, 2]].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join('')}</tr>`).join('')}</tbody>`;
+$('#matrix').innerHTML = `<thead><tr><th><span class="sr">Question</span></th>${keys.map(k => `<th>${T[k][1]}</th>`).join('')}</tr></thead><tbody>${[['Get money back if it goes wrong', 2, rid === 'uk' ? 1 : 0, 1, 1, rid === 'in' ? 0 : 2], ['Fraud hits the bank’s money, not yours', 2, 0, 0, 2, rid === 'in' ? 0 : 2], ['Cannot overspend', 0, 2, 2, 0, rid === 'in' ? 2 : 0], ['Free to use', 1, 2, 2, 1, 2], ['Builds credit history', 2, 0, 0, 1, 0], ['Speed', 2, 2, 2, 1, 2]].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join('')}</tr>`).join('')}</tbody>`;
 
 const o = ok => keys.map(k => ({ t: `${T[k][0]} <strong>${T[k][1]}</strong>`, ok: [].concat(ok).includes(k) }));
 // outside India a phone wallet is the same card in a wrapper, so it is right wherever the card is

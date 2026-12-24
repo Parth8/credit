@@ -216,7 +216,7 @@ $('#cast').addEventListener('click', e => {
   d.innerHTML = t(`<div class="split split--l"><div><div class="eyebrow">${p.role}</div><h3 class="h3">${i ? 'The <em>' + p.name + '</em>' : '<em>You</em>'}</h3><p style="margin-top:12px">${p.desc}</p>
     <div class="callout is-success" style="margin-top:18px"><b>How they profit</b>${p.profit}</div></div>
     <div class="panel"><div class="eyebrow">Their job</div><ul class="ticks">${p.jobs.map(j => `<li>${j}</li>`).join('')}</ul></div></div>`);
-  DCC.playClick();
+  DCC.playClick(); DCC.reveal(d);
 });
 
 // ---------- Scene 3 ----------
@@ -273,7 +273,7 @@ $('#sur-title').innerHTML = SUR.title;
 $('#sur').innerHTML = `<div><p>${SUR.scene}</p><div class="quote-big" style="margin-top:12px">${SUR.quote}</div></div>
   <div class="kv">${SUR.rows.map(r => `<div class="${r[2] ? 'is-fee' : ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
   <div class="callout is-warm"><b>What is actually going on</b>${SUR.truth}</div>
-  <div><div class="eyebrow">Your three moves</div><div class="grid moves">${SUR.moves.map(m => `<div class="panel"><div class="tile-icon">${m[0]}</div><h4 class="h4" style="margin-block:6px 4px">${m[1]}</h4><p class="small muted">${m[2]}</p></div>`).join('')}</div></div>`;
+  <div><div class="eyebrow">Your three moves</div><div class="grid moves">${SUR.moves.map(m => `<div class="panel"><div class="tile-icon">${m[0]}</div><h3 class="h4" style="margin-block:6px 4px">${m[1]}</h3><p class="small muted">${m[2]}</p></div>`).join('')}</div></div>`;
 }
 </script>
 </body>
