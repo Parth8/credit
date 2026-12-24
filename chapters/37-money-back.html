@@ -71,7 +71,7 @@
 <section class="sec">
   <div class="eyebrow">The whole picture</div>
   <h2 class="h2">Protection at a glance.</h2>
-  <div class="stage"><div class="scroll"><table class="grid9" id="grid"></table></div>
+  <div class="stage"><div class="scroll" tabindex="0" role="region" aria-label="Protection by payment method"><table class="grid9" id="grid"></table></div>
     <div class="legend" id="legend"></div>
     <p class="small faint" style="margin-top:6px">Your rights against the seller under consumer law exist on top of all of these.</p></div>
 </section>
@@ -152,7 +152,7 @@ function out() {
   else if (['nd', 'fa', 'su'].includes(pb)) extra += '<p class="small" style="margin-top:8px">Whatever you paid with, you still have <strong>consumer-law rights against the seller</strong>. See the refunds and returns guide.</p>';
   o.className = 'verdict3 l' + lv; void o.offsetWidth; o.classList.add('go');
   const s = letter();
-  st.hidden = false; st.style.borderColor = LV[lv][1]; st.innerHTML = `<span><span class="dot" style="color:${LV[lv][1]}">${GLYPH[lv]}</span> ${LV[lv][0]} protection · ${mN}</span><span style="color:var(--electric);white-space:nowrap">see steps</span>`;
+  st.hidden = false; st.style.borderColor = LV[lv][1]; st.innerHTML = `<span><span class="dot" style="color:${LV[lv][1]}">${GLYPH[lv]}</span> ${LV[lv][0]} protection · ${mN}</span><span style="color:var(--electric-ink);white-space:nowrap">see steps</span>`;
   DCC.result && DCC.result(`Paid with ${mN}, “${pN}”: ${LV[lv][0].toLowerCase()} protection.`); DCC.markDone();
   o.innerHTML = `<span class="chip" style="background:${LV[lv][1]};color:#fff">${LV[lv][0]} protection</span><div class="shield">${[0, 1, 2].map(i => `<i style="background:${i < lv ? LV[lv][1] : ''}"></i>`).join('')}</div>
     <h3>${pN}</h3><p class="mono faint" style="margin:-4px 0 12px">Paid with: ${mN}</p>
@@ -171,7 +171,7 @@ onPick('#pm', k => pm = k); onPick('#pb', k => pb = k);
 $('#strip').onclick = () => $('#out').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' });
 new IntersectionObserver(([e]) => $('#strip').classList.toggle('off', e.intersectionRatio >= .3 || e.boundingClientRect.top > innerHeight && !(pm && pb)), { threshold: [0, .3] }).observe($('#out'));
 $('#legend').innerHTML = [3, 2, 1, 0].map(i => `<span><span class="dot" style="color:${LV[i][1]}" aria-hidden="true">${GLYPH[i]}</span> ${['Little or none', 'Weak', 'Partial', 'Strong'][i]}</span>`).join('');
-$('#grid').innerHTML = `<thead><tr><th></th>${P.map(p => `<th>${p[1]}<br>${p[2]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><td>${m[1]} ${m[2]}</td>${P.map(p => `<td><span class="dot" role="img" aria-label="${LV[L[m[0]][p[0]]][0]}" title="${LV[L[m[0]][p[0]]][0]}" style="color:${LV[L[m[0]][p[0]]][1]}">${GLYPH[L[m[0]][p[0]]]}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#grid').innerHTML = `<thead><tr><th><span class="sr">Payment method</span></th>${P.map(p => `<th>${p[1]}<br>${p[2]}</th>`).join('')}</tr></thead><tbody>${M.map(m => `<tr><td>${m[1]} ${m[2]}</td>${P.map(p => `<td><span class="dot" role="img" aria-label="${LV[L[m[0]][p[0]]][0]}" title="${LV[L[m[0]][p[0]]][0]}" style="color:${LV[L[m[0]][p[0]]][1]}">${GLYPH[L[m[0]][p[0]]]}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
 DCC.observe();
 }
 </script>

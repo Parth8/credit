@@ -141,7 +141,7 @@ const sim = () => {
 };
 const good = () => sel.filter(k => !k).length;
 $('#sim').addEventListener('click', e => {
-  if (e.target.closest('#again')) { sel.length = 0; ord = M.map(x => mix([...x[2].keys()])); sim(); return; }
+  if (e.target.closest('#again')) { sel.length = 0; ord = M.map(x => mix([...x[2].keys()])); sim(); DCC.reveal($('#sim')); return; }
   const b = e.target.closest('.opt'); if (!b) return; sel[+b.dataset.i] = +b.dataset.k; sim(); +b.dataset.k ? DCC.playError() : DCC.playSuccess();
   if (sel.length === M.length) { DCC.result && DCC.result(`Your first 90 days: ${good()} of 3 months built your record.`); DCC.markDone(); }
 });

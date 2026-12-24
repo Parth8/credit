@@ -11,7 +11,7 @@ name institutions (issuers, networks, regulators, merchants) but **do not recomm
 - Pure static HTML/CSS/JS. No build step, no framework, no dependencies, **no third-party requests** (fonts are self-hosted in `fonts/`, declared in `css/fonts.css`; a CSP meta on every page enforces it).
 - Must keep working from GitHub Pages under `/credit/`: relative paths only.
 - Checks: `node tools/qa.js` (every page x 4 regions x 3 widths, guides, links, hostile input, monkey clicks; `--quick`, `--only=substr`,
-  run several `--only` shards in parallel). After adding a page, guide or track run `node tools/heads.js` (CSP, canonicals, `sitemap.xml`).
+  run several `--only` shards in parallel). After adding a page, guide or track run `node tools/heads.js` (CSP, canonicals, `sitemap.xml`). ₹ comes from the tiny `fonts/*-rupee.woff2` subsets (pyftsubset of the latin-ext files).
 - State is `localStorage` only, keys prefixed `dcc.`: `region`, `done` (lab numbers), `read` (guide ids), `seen`, `recall`, `track`,
   `mute`, `switches`, `audit`, `pledge`, `name`. Nothing leaves the device.
 - `store.get` returns the default when the stored type differs; look ids from the URL up with own-property checks. Never put URL or stored text in `innerHTML`.
@@ -132,12 +132,13 @@ that travels between them, narration, play / back / next). `steps[i] = { from, t
 The `CH` registry carries `part` (1 or 2); the index and drawer print a part heading before chapters 1 and 23.
 `DCC.markDone()` records completion (also fires when the checkpoint scrolls into view).
 `DCC.playClick/playSuccess/playError` (sound + haptics, respect mute), `burstConfetti`, `animateNumber`,
-`observe()` after injecting `.reveal` nodes, `fillAll()` after injecting range inputs.
+`reveal(el)` after a tap whose result may be off screen (quizzes do it themselves). `data-peek="Label" data-of="#value"` on a result panel shows the live value in a phone bar
+while the panel is off screen (labs 13, 26, 29, 31): use it whenever controls and result cannot share a phone screen. `observe()` after injecting `.reveal` nodes, `fillAll()` after injecting range inputs.
 
 ## Design language (keep)
 
 "Warm editorial zine": cream paper `#F7F3ED`, ink `#1A1A18`, ONE accent electric blue `#2563EB`;
-danger red / success green / warm orange / gold as semantic colours only.
+`--electric-ink` for accent-coloured small text on paper or tints; danger red / success green / warm orange / gold as semantic colours only.
 Fonts: Fraunces (display; italic-light `<em>` in accent colour is the signature move), Instrument Sans (body),
 Caveat (hand annotations), Space Mono (data, labels). Symbol `※` is the brand mark.
 Italic blue `<em>` on h1 only; h2/h3 `<em>` is ink italic. No emoji in chrome, tracks, tools or home: use `DCC.icon()`. Text 12px or larger, AA contrast.
@@ -261,4 +262,6 @@ and the site should say "as of" where a figure is time-sensitive.
   double taps and timers that outlive a restart, slider ends, parts that must sum to the total, the right answer not always being first or in the middle, copy that quotes a number
   the simulator does not produce, and `pick()` falling back to US text for UK and AU. First minimum on new purchases has no interest (`payoff(..., { fresh: true })`).
   Use `in {inName}`, never `in {name}`. `{tokens}` are not replaced inside `<head>`.
+- 24 Dec 2026: UPI 0.4% merchant fee still deferred with no date (press reports up to 22 Dec); Form 168 confirmed on incometaxindia.gov.in. Library search covers titles, glossary
+  and guide bodies (loaded on the first search). Guide pages set their own description at runtime. axe-core: no serious or critical issues on any page type; keep it that way.
 - Time-sensitive facts carry `asOf` in `regions.js` and the footer shows it. Re-verify figures before bumping the date.

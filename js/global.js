@@ -284,7 +284,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function burstConfetti(x = innerWidth / 2, y = innerHeight / 2, count = 26) {
     if (calm) return;
-    const colors = ['#2563EB', '#EA580C', '#16A34A', '#B45309', '#DC2626'];
+    const colors = ['#2563EB', '#EA580C', '#16A34A', '#A34A07', '#C81E1E'];
     for (let i = 0; i < count; i++) {
       const p = document.createElement('div');
       p.className = 'confetti'; p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]}`;
@@ -504,10 +504,41 @@
       <a href="${prev ? prev.slug + '.html' : base + 'index.html'}"><small>← ${prev ? 'Previous' : 'Back'}</small><b>${prev ? prev.title : 'Home'}</b></a>
       ${next ? `<a href="${next.slug}.html"><small>Next →</small><b>${next.title}</b></a>` : ''}</nav>`);
     document.body.classList.add('has-bar');
-    document.body.insertAdjacentHTML('beforeend', `<div class="thumb-bar">
+    document.body.insertAdjacentHTML('beforeend', `<nav class="thumb-bar" aria-label="Previous and next lab">
       <a href="${prev ? prev.slug + '.html' : base + 'index.html'}">‹ ${prev ? 'Prev' : 'Home'}</a>
       <button data-open="chapters">${c.roman} · ${c.n}/${CH.length}</button>
-      ${next ? `<a href="${next.slug}.html">Next ›</a>` : `<a href="${base}index.html">Home ›</a>`}</div>`);
+      ${next ? `<a href="${next.slug}.html">Next ›</a>` : `<a href="${base}index.html">Home ›</a>`}</nav>`);
+  }
+
+  // after a tap: bring what it changed into view, moving the page only as far as needed
+  const reveal = el => { if (el && el.isConnected) el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+
+  // <div data-peek="Label" data-of="#value"> on a result panel: on a phone the value shows in a bar above
+  // the thumb bar for as long as its section is on screen and the value itself is not
+  function peek() {
+    const panels = $$('[data-peek]'); if (!panels.length) return;
+    const bar = document.createElement('button'); bar.className = 'peek'; bar.hidden = true; document.body.append(bar);
+    let on = null, last = '', queued = false;
+    const draw = () => {
+      queued = false; const mid = innerHeight / 2, foot = innerHeight - 66; let up = false;
+      on = panels.find(p => {
+        const v = $(p.dataset.of), s = p.closest('.sec')?.getBoundingClientRect(), q = v?.getBoundingClientRect();
+        if (!s || !q || !q.height || s.top > mid || s.bottom < mid) return false;
+        up = q.bottom < 60; return up || q.top > foot;
+      }) || null;
+      bar.hidden = !on; if (!on) { last = ''; return; }
+      const val = $(on.dataset.of).textContent.trim();
+      if (val === last) { bar.lastChild.textContent = up ? '↑' : '↓'; return; }
+      bar.innerHTML = '<span></span><b></b><span aria-hidden="true"></span>';
+      bar.children[0].textContent = on.dataset.peek; bar.children[1].textContent = val; bar.children[2].textContent = up ? '↑' : '↓';
+      if (last) { bar.classList.remove('tick'); void bar.offsetWidth; bar.classList.add('tick'); }
+      last = val;
+    };
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', later, { passive: true }); addEventListener('resize', later);
+    const mo = new MutationObserver(later); panels.forEach(p => mo.observe(p, { subtree: true, childList: true, characterData: true }));
+    bar.addEventListener('click', () => { if (on) on.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
+    later();
   }
 
   // a second flow or quiz on the same element replaces the first: its listener and timer go
@@ -572,7 +603,7 @@
     const mix = () => shuffle && items.forEach(q => { for (let k = q.opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q.opts[k], q.opts[j]] = [q.opts[j], q.opts[k]]; } });
     mix();
     const show = () => {
-      if (i >= items.length) { if (chN && el.closest('main')) markDone(); return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; mix(); show(); }); }
+      if (i >= items.length) { if (chN && el.closest('main')) markDone(); return onEnd(score, items.length, () => { i = 0; score = 0; marks.length = 0; mix(); show(); }), reveal(el); }
       const q = items[i];
       el.innerHTML = `<div class="row row--between" style="margin-bottom:18px"><span class="mono faint">${label} ${i + 1} of ${items.length}</span>
           <span class="dots">${items.map((_, k) => `<i class="${k === i ? 'on' : marks[k] === true ? 'done' : marks[k] === false ? 'bad' : ''}"></i>`).join('')}</span></div>
@@ -593,7 +624,7 @@
       $('.quiz-fb', el).innerHTML = `<div class="fb ${o.ok ? 'good' : 'bad'}"><div class="fb-title">${o.ok ? '✓ ' + (q.yes || 'Right.') : '✗ ' + (q.no || 'Not quite.')}</div>
         ${o.why ? `<p>${o.why}</p>` : ''}${q.explain ? `<div class="quiz-explain">${q.explain}</div>` : ''}
         <div class="row"><button class="btn btn--primary" data-next>${i < items.length - 1 ? nextLabel : endLabel}</button></div></div>`;
-      $('[data-next]', el).focus({ preventScroll: true });
+      $('[data-next]', el).focus({ preventScroll: true }); reveal($('.quiz-fb', el));
     }, { signal });
     show();
   }
@@ -602,12 +633,12 @@
   // ---------- boot ----------
   window.DCC = { $, $$, R, rid, regions: REG, chapters: CH, money, num, t, pick, setRegion, openRegions, openChapters, localize, observe, fillAll,
     isDone, markDone, markSeen, markRead, state, result, receipt, recall, payoff, icon, exportProgress, importProgress, resetProgress,
-    catalog: CAT, item, allItems, rank, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
+    catalog: CAT, item, allItems, rank, itemDone, track, setTrack, trackNav, base, playClick, playSuccess, playError, burstConfetti, animateNumber, reveal, quiz, flow, parts: PARTS, grade, toast, store, href, calm };
   // the item that last newly passed; the map animates it, then sets null
   Object.defineProperty(window.DCC, 'lastPass', { get: () => store.get('lastPass', null), set: v => { try { v ? store.set('lastPass', v) : localStorage.removeItem('dcc.lastPass'); } catch { /* private mode */ } } });
   localize();
   buildChrome();
   fillAll(); observe();
   // run after the page's own script so injected content is caught too
-  addEventListener('DOMContentLoaded', () => { fillAll(); observe(); document.body.classList.add('ready'); });
+  addEventListener('DOMContentLoaded', () => { fillAll(); observe(); peek(); document.body.classList.add('ready'); });
 })();

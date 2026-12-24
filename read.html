@@ -41,6 +41,9 @@ if (!it || it.type !== 'guide') { root.innerHTML = `<h1>Not found</h1><p class="
 else {
   document.title = `${it.title} | Decoding Credit Cards`;
   document.head.insertAdjacentHTML('beforeend', `<link rel="canonical" href="https://parth8.github.io/credit/read.html?e=${id}">`);
+  // each guide gets its own description, for search engines and for sharing
+  const blurb = `${it.desc} A plain-language guide, ${it.mins} min read, no adverts.`;
+  $$('meta[name=description], meta[property="og:description"]').forEach(m => m.content = blurb); $('meta[property="og:title"]').content = it.title;
   const dom = catalog.domains[it.domain];
   const sc = document.createElement('script'); sc.src = `kb/${it.domain}.js`;
   sc.onerror = () => root.innerHTML = `<h1>${it.title}</h1><p class="standfirst">This guide could not be loaded.</p>`;
