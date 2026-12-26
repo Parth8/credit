@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/23-the-message.html">
 <meta property="og:title" content="XXIII. Anatomy of an Authorisation | Decoding Credit Cards">
-<meta property="og:description" content="Learn credit cards by playing with them. Free forever. No card recommendations.">
+<meta property="og:description" content="That 1.4-second beep is a message of about thirty numbered fields crossing six computers and back. Watch it travel, open it up, then sit in the issuer’s chair and answer six of them yourself.">
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
@@ -118,7 +118,7 @@ $('#fields').addEventListener('click', e => { const b = e.target.closest('.de');
   $$('.de').forEach((x, k) => { x.classList.toggle('on', k === i); if (seen.has(k)) x.classList.add('seen'); });
   $('#field-info').innerHTML = `<div class="eyebrow c-accent">${f[0]}</div><h3 class="h3">${f[2]}</h3><div class="wire" style="margin-block:12px">${f[1]}</div><p>${f[3]}</p>`;
   $('#seen').textContent = `${seen.size} of ${F.length} fields opened`; seen.size === F.length ? DCC.playSuccess() : DCC.playClick();
-  if (matchMedia('(max-width: 899px)').matches) $('#field-info').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  if (matchMedia('(max-width: 899px)').matches) $('#field-info').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'nearest' }); });
 $('#seen').textContent = `0 of ${F.length} fields opened`;
 
 const lim = R.a.limit, C = { '00': '00 · Approve', '51': '51 · Insufficient funds', '54': '54 · Expired card', '41': '41 · Lost card', '05': '05 · Do not honour', '65': '65 · Step-up required', '91': '91 · Issuer unavailable', '14': '14 · Invalid card number' };

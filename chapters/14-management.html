@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/14-management.html">
 <meta property="og:title" content="XIV. Managing Like a Pro | Decoding Credit Cards">
-<meta property="og:description" content="Learn credit cards by playing with them. Free forever. No card recommendations.">
+<meta property="og:description" content="Six months of ordinary life with a card. Each month something happens and you choose what to do. Your score and your money keep a running total.">
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
@@ -94,7 +94,7 @@ function month() {
 $('#sim').addEventListener('click', e => {
   const b = e.target.closest('#acts .tile'), nx = e.target.closest('[data-next]'), ag = e.target.closest('[data-again]');
   if (ag) { mix(); mi = 0; score = R.scoreBase - pt(30); cash = 0; log.length = 0; month(); return; }
-  if (nx) { mi++; month(); $('#sim').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (nx) { mi++; month(); $('#sim').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' }); return; }
   if (!b || $('#fb').innerHTML) return;
   const a = M[mi].a[+b.dataset.i]; a[3] = Math.round(a[3]); const good = a[2] >= 0 && a[3] >= 0, s0 = score, c0 = cash;
   score += pt(a[2]); cash += a[3]; log[mi] = [M[mi].sub, a[0], good, pt(a[2]), a[3]];

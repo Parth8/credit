@@ -26,7 +26,7 @@ const server = http.createServer((q, s) => {
   const ids = new Map(), hrefs = new Map(); let loads = 0, clicks = 0;
 
   // ---- static: em dash, literal href/src targets ----
-  for (const f of [...['.', 'js', 'css', 'kb', 'chapters'].flatMap(d => ['.html', '.js', '.css', '.svg', '.xml'].flatMap(e => ls(d, e)))].filter(want)) {
+  for (const f of [...['.', 'js', 'css', 'kb', 'chapters', 'guides'].flatMap(d => ['.html', '.js', '.css', '.svg', '.xml'].flatMap(e => ls(d, e)))].filter(want)) {
     const src = read(f);
     src.split('\n').forEach((l, i) => { if (/\u2014|&mdash;|&#8212;|\\u2014/.test(l)) fail(`${f}:${i + 1}`, 'em dash'); });
     for (const m of src.split('</head>')[0].matchAll(/<(?:meta|title)[^\n]*?(\{\$?\w+\})/g)) if (f.endsWith('.html')) fail(f, `raw token ${m[1]} in head`);
@@ -46,7 +46,7 @@ const server = http.createServer((q, s) => {
     // seeded Math.random so a monkey failure can be replayed
     await page.addInitScript(() => { let a = 7; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; window.print = () => {}; });
     await page.goto(url);
-    await page.waitForFunction(() => document.body.classList.contains('ready') && !/^Loading/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 8000 }).catch(() => errs.push('body.ready or content missing'));
+    await page.waitForFunction(() => document.body.classList.contains('ready') && !document.querySelector('[data-loading]'), null, { timeout: 8000 }).catch(() => errs.push('body.ready or content missing'));
     return { page, errs, close: () => ctx.close() };
   };
   const text = page => page.evaluate(() => { const c = document.querySelector('main').cloneNode(true); c.querySelectorAll('script,style').forEach(x => x.remove()); return [c.textContent, ...[...c.querySelectorAll('[style],[class],[href],[aria-label],[placeholder]')].map(e => ['style', 'class', 'href', 'aria-label', 'placeholder'].map(a => e.getAttribute(a) || '').join(' '))].join('\n'); });
@@ -81,6 +81,7 @@ const server = http.createServer((q, s) => {
     }, ls('kb', '.js').filter(f => !f.endsWith('glossary.js')));
     if (!only) { r.out.forEach(x => fail(...x)); if (r.slugs.join() !== labs.join()) fail('js/global.js', 'CH registry and chapters/ differ'); }
     guides = r.guides; await close();
+    if (!only && ls('guides', '.html').map(f => path.basename(f, '.html')).sort().join() !== [...guides].sort().join()) fail('guides/', 'pages and catalog differ: run node tools/heads.js');
   }
 
   // ---- hostile input must neither break a page nor run ----
@@ -89,7 +90,7 @@ const server = http.createServer((q, s) => {
 
   // ---- jobs ----
   const jobs = [];
-  for (const r of REGIONS) for (const p of [...pages, ...guides.map(g => 'read.html?e=' + g)].filter(want)) jobs.push(async () => {
+  for (const r of REGIONS) for (const p of [...pages, ...guides.map(g => `guides/${g}.html`)].filter(want)) jobs.push(async () => {
     const w = `${p} [${r}]`, { page, errs, close } = await open(`${site}${p}${p.includes('?') ? '&' : '?'}r=${r}`, WIDTHS[0]);
     for (const x of WIDTHS) { if (x !== WIDTHS[0]) { await page.setViewportSize({ width: x, height: 800 }); await page.waitForTimeout(60); } await overflow(page, `${w} ${x}px`); }
     await badText(page, w);

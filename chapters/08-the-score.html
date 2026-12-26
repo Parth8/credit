@@ -11,7 +11,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/08-the-score.html">
 <meta property="og:title" content="VIII. Your Credit Score | Decoding Credit Cards">
-<meta property="og:description" content="Learn credit cards by playing with them. Free forever. No card recommendations.">
+<meta property="og:description" content="A number that decides what you are offered and what it costs. It is built from a handful of habits, and you control most of them. Change one and watch the needle.">
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
@@ -140,7 +140,7 @@ const PEOPLE = [['🎓', 22, 'First card at university. Pays late now and then, 
 $('#personas').innerHTML = PEOPLE.map(([ic, age, d], i) => `<button class="tile" data-i="${i}"><span class="tile-icon">${ic}</span><span class="tile-name">${R.people[i]}, ${age}</span><span class="tile-sub">${d}</span><span class="chip is-accent" style="margin-top:6px;align-self:flex-start">Load this file →</span></button>`).join('');
 $('#personas').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; Object.assign(st, PEOPLE[+b.dataset.i][3]);
   $$('#factors .seg').forEach(s => $$('button', s).forEach((x, j) => x.classList.toggle('on', j === st[s.dataset.f])));
-  const u = $('#util'); u.value = st.util; DCC.fillAll(); calc(); DCC.playSuccess(); $('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const u = $('#util'); u.value = st.util; DCC.fillAll(); calc(); DCC.playSuccess(); $('.stage').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' }); });
 calc();
 
 $('#myths').innerHTML = [

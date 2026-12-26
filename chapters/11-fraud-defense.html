@@ -6,12 +6,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3ED">
-<title>XI. Your Defense System | Decoding Credit Cards</title>
+<title>XI. Your Defence System | Decoding Credit Cards</title>
 <meta name="description" content="Six layers sit between a thief and your money. Launch five different attacks and watch which layer stops each one, and find the one attack nothing stops.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://parth8.github.io/credit/chapters/11-fraud-defense.html">
-<meta property="og:title" content="XI. Your Defense System | Decoding Credit Cards">
-<meta property="og:description" content="Learn credit cards by playing with them. Free forever. No card recommendations.">
+<meta property="og:title" content="XI. Your Defence System | Decoding Credit Cards">
+<meta property="og:description" content="Six layers sit between a thief and your money. Launch five different attacks and watch which layer stops each one, and find the one attack nothing stops.">
 <meta property="og:image" content="https://parth8.github.io/credit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'js'</script>
@@ -40,7 +40,7 @@
 <body data-ch="11">
 <main class="ch"><div class="wrap">
 <header class="ch-head">
-  <h1>Your <em>Defense System</em></h1>
+  <h1>Your <em>Defence System</em></h1>
   <p>Six layers sit between a thief and your money. Launch five different attacks and watch which layer stops each one, and find the one attack nothing stops.</p>
 </header>
 
@@ -110,7 +110,7 @@ $('#attacks').addEventListener('click', e => { const b = e.target.closest('.tile
   const bad = i === 4;
   $('#verdict').innerHTML = `<span class="chip ${bad ? 'is-danger' : 'is-success'}">${a[5]}</span><h3 class="h3" style="margin-block:10px">${a[1]}</h3><p>${a[4]}</p>${bad ? '<div class="callout is-danger" style="margin-top:16px"><b>The gap</b>Security has moved from the card to the person holding it. That is why chapter X exists.</div>' : ''}`;
   bad ? DCC.playError() : DCC.playSuccess(); if (seen.size === AT.length) DCC.markDone();
-  if (matchMedia('(max-width: 899px)').matches) $('#stack').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (matchMedia('(max-width: 899px)').matches) $('#stack').scrollIntoView({ behavior: DCC.calm ? 'auto' : 'smooth', block: 'start' });
 });
 
 const SW = [

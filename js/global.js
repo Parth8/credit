@@ -56,7 +56,7 @@
     ['08-the-score', 'Your Credit Score', 'Change your habits and watch the score react. See which factors really move it.', 7],
     ['09-rewards', 'The Rewards Game', 'Six purchases, six cards. Pick the one that pays best, and see what it really cost.', 7],
     ['10-fraud', 'Spot the Fraud', 'Six scams that are running right now. Decide what to do before you see the answer.', 8],
-    ['11-fraud-defense', 'Your Defense System', 'The invisible layers that guard every payment, and the switches you control yourself.', 6],
+    ['11-fraud-defense', 'Your Defence System', 'The invisible layers that guard every payment, and the switches you control yourself.', 6],
     ['12-disputes', 'Disputes & Chargebacks', 'Something went wrong. Walk the exact steps that get your money back.', 6],
     ['13-international', 'Going International', 'Plan a trip, choose how to pay, and see what the “pay in your own currency” button costs.', 6],
     ['14-management', 'Managing Like a Pro', 'Six months of real life. Every decision moves your score and your savings.', 8],
@@ -163,10 +163,19 @@
     }
   };
 
+  // the page's public address, without the region or anything else that belongs to this visitor
+  const share = async () => {
+    const url = $('link[rel=canonical]')?.href || location.origin + location.pathname, title = document.title.split(' | ')[0];
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+    } catch (e) { if (e.name !== 'AbortError') toast(url.replace('https://', '')); }
+  };
+
   // ---------- catalog: labs + guides, tracks ----------
   const item = id => {
     if (/^ch\d+$/.test(id)) { const c = CH[+id.slice(2) - 1]; return c && { id, type: 'lab', title: c.title, desc: c.desc, mins: c.mins, domain: CAT.labDomain[c.n], href: href(c), n: c.n }; }
-    const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}read.html?e=${id}` };
+    const g = own(CAT.guides, id); return g && { id, type: 'guide', title: g[0], domain: g[1], mins: g[2], desc: g[3], href: `${base}guides/${id}.html` };
   };
   // search rank, 0 for no match: whole words beat word starts beat mid-word hits (which short words never get, so "ach" does not find "each"); name beats text
   const at = (s, w) => { let best = 0; for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) best = Math.max(best, i && /[a-z0-9]/.test(s[i - 1]) ? +(w.length > 3) : /[a-z0-9]/.test(s[i + w.length] || ' ') ? 2 : 3); return best; };
@@ -376,11 +385,12 @@
 
     document.addEventListener('click', e => {
       if (e.target.matches('dialog.sheet')) return e.target.close(); // the backdrop
-      const b = e.target.closest('[data-open],[data-close],button[data-region],[data-mute]');
+      const b = e.target.closest('[data-open],[data-close],button[data-region],[data-mute],[data-share]');
       if (!b) return;
       if (b.dataset.open === 'regions') openRegions();
       else if (b.dataset.open === 'chapters') openChapters();
       else if ('close' in b.dataset) closeSheets();
+      else if ('share' in b.dataset) share();
       else if (b.dataset.region) setRegion(b.dataset.region);
       else if ('mute' in b.dataset) { muted = !muted; store.set('mute', muted); $$('[data-mute]').forEach(x => { x.innerHTML = soundHtml(); x.setAttribute('aria-pressed', muted); }); if (!muted) playClick(); }
     });
@@ -391,7 +401,7 @@
       <p>No tracking · No ads · No card recommendations · Free forever</p>
       <p>${R.name} edition · figures checked ${R.asOf}. General education, not financial advice: rules and rates change, so confirm with your issuer.</p>
       <div class="hand">Built with love, coffee (and Claude) by <a href="https://parth8.github.io/portfolio/" target="_blank" rel="noopener">Parth</a></div>
-      <div class="footer-links"><a href="https://linkedin.com/in/aggarwalparth" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://parth8.github.io/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a><a href="https://parthaggarwal8.medium.com/" target="_blank" rel="noopener">Medium ↗</a></div>`;
+      <div class="footer-links"><button data-share>Share this page ↗</button><a href="https://linkedin.com/in/aggarwalparth" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://parth8.github.io/portfolio/" target="_blank" rel="noopener">Portfolio ↗</a><a href="https://parthaggarwal8.medium.com/" target="_blank" rel="noopener">Medium ↗</a></div>`;
     document.body.appendChild(foot);
 
     // .on is how every page marks a chosen toggle; mirror it for screen readers
@@ -491,7 +501,7 @@
       const [to, label] = nx ? [nx.href, `Next: ${nx.title}`] : next ? [`${next.slug}.html`, `Chapter ${next.roman}: ${next.title}`] : [`${base}map.html`, 'See your map'];
       cp.classList.add('reveal');
       cp.insertAdjacentHTML('afterbegin', `<div class="cp-slot" aria-hidden="true">${icon('stamp')}</div>`);
-      cp.insertAdjacentHTML('beforeend', `<div class="row"><a class="btn btn--primary btn--lg" href="${to}">${label} →</a><a class="btn btn--ghost" href="${base}library.html?k=lab">All labs</a></div>`);
+      cp.insertAdjacentHTML('beforeend', `<div class="row"><a class="btn btn--primary btn--lg" href="${to}">${label} →</a><a class="btn btn--ghost" href="${base}library.html?k=lab">All labs</a><button class="btn btn--ghost" data-share>Share</button></div>`);
       cp.addEventListener('click', e => { if (e.target.closest('[data-cp-back]')) ($('main .stage') || wrap).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
       new IntersectionObserver(es => es.forEach(e => {
         onScreen = e.isIntersecting;
