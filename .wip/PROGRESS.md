@@ -55,3 +55,4 @@ judge panel (Opus high) + writers (Sonnet medium); zero waste; push to main.
 - G DONE, reviewed. Only F running; then review F diff, sharded full QA, release 5, final lab-by-lab report (from play-*.md).
 - [RELEASE 5 pushed] play audit complete.
 - [RELEASE 6 pushed] 24 Dec: phone results/peek, a11y, fonts, library search.
+- 26 Dec: guides/ pages, share button, 320px + 160% text, Defence spelling, reduced motion.
